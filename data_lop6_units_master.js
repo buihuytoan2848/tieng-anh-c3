@@ -31,7 +31,7 @@ window._gDataSrcMap = {
   'thpt11': 'data_lop11_units_master.js?v=102',
   'thpt12': 'data_lop12_units_master.js?v=102',
   'daihoc': 'data_thi_dai_hoc.js?v=103',
-  'ielts': 'data_ielts_master.js?v=104',
+  'ielts': 'data_ielts_master.js?v=106',
   'sat': 'data_sat_master.js?v=102',
   'vstep': 'data_vstep_master.js?v=102',
   'toeic': 'data_toeic_master.js?v=102'
@@ -47,7 +47,7 @@ window._gIsDataReady = function(g) {
   if (g === 'thpt11') return Array.isArray(window.THPT11_UNITS_10) && window.THPT11_UNITS_10.length >= 10;
   if (g === 'thpt12') return Array.isArray(window.THPT12_UNITS_10) && window.THPT12_UNITS_10.length >= 10;
   if (g === 'daihoc') return Array.isArray(window.DAIHOC_EXAMS_10) && window.DAIHOC_EXAMS_10.length >= 10 && Array.isArray(window.DAIHOC_TOPICS_10) && window.DAIHOC_TOPICS_10.length >= 10;
-  if (g === 'ielts') return !!(window.IELTS_MASTER && Array.isArray(window.IELTS_MASTER.topics) && window.IELTS_MASTER.topics.length >= 10 && window.IELTS_MASTER.placement_test);
+  if (g === 'ielts') return !!(window.IELTS_MASTER && Array.isArray(window.IELTS_MASTER.topics) && window.IELTS_MASTER.topics.length >= 10 && window.IELTS_MASTER.placement_test && window.IELTS_MASTER.band_banks);
   if (g === 'sat') return !!(window.SAT_MASTER && Array.isArray(window.SAT_MASTER.topics) && window.SAT_MASTER.topics.length >= 10);
   if (g === 'vstep') return !!(window.VSTEP_MASTER && Array.isArray(window.VSTEP_MASTER.topics) && window.VSTEP_MASTER.topics.length >= 10);
   if (g === 'toeic') return !!(window.TOEIC_MASTER && Array.isArray(window.TOEIC_MASTER.parts) && window.TOEIC_MASTER.parts.length >= 7);

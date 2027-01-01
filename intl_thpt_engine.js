@@ -365,12 +365,13 @@
         });
       }
       localIssues.forEach(function(li) { items.push('<li>' + esc(li) + '</li>'); });
+      var purpleHtml = (typeof window.icdBuildPurpleHtml === 'function') ? window.icdBuildPurpleHtml('wlab-editor', 'wlab', text) : '';
       if (!items.length) {
-        out.innerHTML = '<div style="color:#15803d;font-weight:900;">✅ Tuyệt vời! Không phát hiện lỗi ngữ pháp cơ bản nào (' + wc + '/' + targetWords + ' từ — đạt chuẩn!).</div>';
+        out.innerHTML = '<div style="color:#15803d;font-weight:900;">✅ Tuyệt vời! Không phát hiện lỗi ngữ pháp cơ bản nào (' + wc + '/' + targetWords + ' từ — đạt chuẩn!).</div>' + purpleHtml;
       } else {
         out.innerHTML =
           '<div style="font-weight:900;color:#b45309;margin-bottom:4px;">🔍 Kết quả kiểm tra LanguageTool &amp; Học thuật (' + wc + '/' + targetWords + ' từ):</div>' +
-          '<ul style="margin:0 0 0 18px;padding:0;font-size:12.6px;line-height:1.55;">' + items.join('') + '</ul>';
+          '<ul style="margin:0 0 0 18px;padding:0;font-size:12.6px;line-height:1.55;">' + items.join('') + '</ul>' + purpleHtml;
       }
     }
 
@@ -448,6 +449,7 @@
     '</div>';
   }
 
+  window.ltaBuildWritingEditorShell = buildWritingInteractiveShell;
   window.ltaRenderWritingLabHtml = function(grade) {
     var g = String(grade || '');
     if (g === 'ielts' && window.IELTS_MASTER && Array.isArray(window.IELTS_MASTER.writing_lab)) {
@@ -503,6 +505,7 @@
             '<button type="button" onclick="window._ltaWlabFilter=\'all\';window._ltaWlabIdx=0;window.renderG6Content();" style="padding:4px 9px;border-radius:8px;border:1.5px solid #10b981;background:' + (vflt === 'all' ? '#10b981' : '#fff') + ';color:' + (vflt === 'all' ? '#fff' : '#047857') + ';font-weight:800;font-size:12px;cursor:pointer;">Tất cả (' + vlist.length + ')</button>' +
             '<button type="button" onclick="window._ltaWlabFilter=\'task 1\';window._ltaWlabIdx=0;window.renderG6Content();" style="padding:4px 9px;border-radius:8px;border:1.5px solid #10b981;background:' + (vflt === 'task 1' ? '#10b981' : '#fff') + ';color:' + (vflt === 'task 1' ? '#fff' : '#047857') + ';font-weight:800;font-size:12px;cursor:pointer;">Task 1 (≥120w)</button>' +
             '<button type="button" onclick="window._ltaWlabFilter=\'task 2\';window._ltaWlabIdx=0;window.renderG6Content();" style="padding:4px 9px;border-radius:8px;border:1.5px solid #10b981;background:' + (vflt === 'task 2' ? '#10b981' : '#fff') + ';color:' + (vflt === 'task 2' ? '#fff' : '#047857') + ';font-weight:800;font-size:12px;cursor:pointer;">Task 2 (≥250w)</button>' +
+            '<button type="button" onclick="if(typeof window.openFreeWritingModal===\'function\')window.openFreeWritingModal(\'VSTEP Writing Practice\');" style="padding:4px 9px;border-radius:8px;border:none;border-bottom:2.5px solid #4c1d95;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:800;font-size:12px;cursor:pointer;">✨ Tự Viết &amp; Chấm Văn Phong AI</button>' +
           '</div>' +
         '</div>' +
         '<select id="vstep-wlab-sel" onchange="window._ltaWlabIdx=Number(this.value);window.renderG6Content();" style="width:100%;padding:8px 10px;border:2px solid #6ee7b7;border-radius:10px;font-weight:800;font-size:13px;margin-bottom:9px;">' +

@@ -279,6 +279,7 @@
           '<div class="lta-beam-wrap"><button type="button" class="lta-ng-btn c2" onclick="window.ltaToggleNavGroup(\'lta-ng-2\')"><span>🎙️ Nói &amp; Viết AI</span>' + ARROW_BADGE_HTML + '</button></div>' +
           '<div class="lta-ng-menu">' +
             navItemHtml('a', 'href="luyen-noi-thcs.html"', '🎤', 'Luyện Nói AI Chuyên Sâu', 'Chấm từng từ &amp; nghe lại giọng') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.openFreeWritingModal===\'function\')window.openFreeWritingModal();"', '✨', 'Tự Viết &amp; Chấm Văn Phong AI', 'LanguageTool + Nâng Band 8.5 + Viết lại chuẩn') +
             navItemHtml('a', 'href="luyen-viet-thcs.html"', '✍️', 'Luyện Viết AI Thang 10', 'Sửa lỗi ngữ pháp &amp; gợi ý câu') +
             navItemHtml('a', 'href="luyen-nghe-thcs.html"', '🎧', 'Luyện Nghe 7 Dạng Bài', 'Audio chuẩn kèm tapescript') +
             navItemHtml('a', 'href="nghe-chep-truyen.html"', '📚', 'Nghe Chép Song Ngữ', 'Truyện ngắn Anh – Việt dễ nhớ') +

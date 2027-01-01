@@ -193,6 +193,7 @@
           }).join('') +
         '</div>' +
         giuFooter +
+        '<div style="margin-top:8px;"><button type="button" onclick="if(typeof window.openFreeWritingModal===\'function\')window.openFreeWritingModal(\'' + esc(nd.name || '') + '\');" style="width:100%;padding:9px 12px;border-radius:11px;border:none;border-bottom:3.5px solid #4c1d95;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-family:\'Plus Jakarta Sans\',sans-serif;font-weight:800;font-size:12.8px;cursor:pointer;">✨ Phòng Tự Viết Đoạn Văn &amp; Chấm Văn Phong AI (LanguageTool + Nâng Band)</button></div>' +
       '</div>';
     }
     return '';
