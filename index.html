@@ -32,9 +32,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <title>LuyenTiengAnh365.com — Tiếng Anh THCS–THPT (Lớp 6–12), Thi Đại Học &amp; 4 Chứng Chỉ Quốc Tế (IELTS, Digital SAT, VSTEP, TOEIC)</title>
+    <title>LuyenTiengAnh365.com — Luyện Thi Tiếng Anh THCS, Ôn Thi Vào 10 &amp; Luyện Nói AI Miễn Phí</title>
 <link rel="canonical" href="https://luyentienganh365.com/" />
-<meta name="description" content="Nền tảng học và luyện thi tiếng Anh toàn diện chuẩn GDPT 2018 từ Lớp 6–12, Ôn thi Vào 10, Thi Đại Học đến 4 chứng chỉ quốc tế IELTS, Digital SAT, VSTEP (B1–B2), TOEIC. Tích hợp Luyện nói AI, Writing Lab, Game 3D, Góc Giáo Viên 2 Tab và Bảng vàng Firebase." />
+<meta name="description" content="Nền tảng học và luyện đề tiếng Anh chuẩn chương trình GDPT 2018 từ Lớp 6, 7, 8, 9 đến Ôn thi Tuyển sinh Vào 10. Tích hợp Luyện nói AI chấm phát âm từng từ, Mini-game 3D, Góc Giáo Viên ra đề và Bảng vàng đua top." />
 <meta name="keywords" content="luyen tieng anh 365, luyen thi tieng anh thcs, on thi vao 10 mon tieng anh, luyen noi tieng anh ai, de thi tieng anh lop 6 7 8 9, goc giao vien tieng anh" />
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
 <meta property="og:type" content="website" />
@@ -255,7 +255,7 @@
   }
 </style>
 <link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
-<link rel="stylesheet" href="lta365_glass3d_v84.css?v=95">
+<link rel="stylesheet" href="lta365_glass3d_v84.css?v=96">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
 <script src="pdf_zalo_1tap.js?v=86" defer></script>
@@ -643,7 +643,7 @@ function setGrade(g, el){ curGrade = g; document.querySelectorAll('#grade-bar .b
 function refreshTab(){
   const s1Lbl = document.getElementById('step1-grade-label');
   if(s1Lbl) s1Lbl.style.display = (curTab === 'exam') ? 'block' : 'none';
-  const isMasterG = ['6','7','8','9','10','thpt10','thpt11','thpt12','daihoc','ielts','sat','vstep','toeic'].includes(String(curGrade));
+  const isMasterG = ['6','7','8','9','10'].includes(String(curGrade));
   const hUi = document.getElementById('exam-hierarchy-ui');
   if(hUi){
     if(curTab === 'exam' && !isMasterG) hUi.style.removeProperty('display');
@@ -979,7 +979,7 @@ function grade(){
   const sc10 = tot > 0 ? Number(((ok/tot)*10).toFixed(2)) : 0;
   let earnedPts = ok * 5;
   let badgeMsg = '';
-  if(['6','7','8','9','10','thpt10','thpt11','thpt12','daihoc','ielts','sat','vstep','toeic'].includes(String(curGrade))){
+  if(['6','7','8','9','10'].includes(String(curGrade))){
     earnedPts = sc10 >= 8.5 ? 50 : (sc10 >= 7.0 ? 25 : (sc10 >= 5.0 ? 10 : 0));
     if(earnedPts > 0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(earnedPts, 'Đề Lớp ' + curGrade);
     else addScore(earnedPts);
@@ -2165,16 +2165,17 @@ document.addEventListener('click', function(ev){
 <script src="thcs_word_export.js"></script>
 <script src="nav_thcs.js?v=85"></script>
 <section id="seo-guide-box">
-  <h2 style="font-size:16px;color:#0f172a;margin-bottom:6px;">📚 Hệ Sinh Thái Học Liệu &amp; Luyện Thi Tiếng Anh Toàn Diện (Lớp 6–12, Đại Học &amp; IELTS • Digital SAT • VSTEP • TOEIC)</h2>
-  <p>Nền tảng ôn luyện 4 kỹ năng chuẩn GDPT 2018 (<b>Global Success 6–12</b>, <b>Ôn Thi Vào 10</b>, <b>Thực Chiến Thi Đại Học 40 câu/50p</b>) mở rộng trọn bộ <b>4 Chứng Chỉ Quốc Tế</b>: <b>IELTS</b> (Band 4.0–9.0, Speaking 3 Parts &amp; Writing Lab 20 đề), <b>Digital SAT RW</b> (54 câu/2 Module/64p, thang 200–800), <b>VSTEP B1–B2–C1</b> (40 câu Reading + Speaking Mind Map) và <b>TOEIC</b> (Part 1–7, thang 10–990).</p>
+  <h2 style="font-size:16px;color:#0f172a;margin-bottom:6px;">📚 Hệ Sinh Thái Học Liệu &amp; Luyện Thi Tiếng Anh Toàn Diện (Lớp 6–12, Đại Học &amp; 4 Chứng Chỉ Quốc Tế)</h2>
+  <p>Nền tảng ôn luyện toàn diện 4 kỹ năng <b>Nghe – Nói – Đọc – Viết</b> chuẩn GDPT 2018 (<b>Global Success Lớp 6–12</b>), <b>Ôn Thi Vào 10</b>, <b>Thực Chiến Thi Đại Học (40 câu/50 phút)</b> cùng 4 chứng chỉ quốc tế <b>IELTS • Digital SAT • VSTEP (B1–B2) • TOEIC</b>: 30–40 từ vựng có IPA/Từ loại/Câu ví dụ mỗi Unit, 24 chuyên đề <i>Grammar in Use</i>, Luyện Nói AI chấm từng từ, Góc Giáo Viên giao bài 5 phần &amp; Xuất Phiếu Kết Quả PDF 1 chạm.</p>
 </section>
 <script src="daily_gamify_v38.js?v=38"></script>
-<script src="intl_thpt_engine.js?v=95"></script>
-<script src="data_lop6_units_master.js?v=95"></script>
-<script src="teacher_vocab_assign.js?v=95"></script>
+<script src="intl_thpt_engine.js?v=96"></script>
+<script src="data_lop6_units_master.js?v=96"></script>
+<script src="teacher_vocab_assign.js?v=96"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase_cloud_sync.js?v=95"></script>
-<script src="retention_pwa_v83.js?v=95"></script>
+<script src="firebase_cloud_sync.js?v=96"></script>
+<script src="retention_pwa_v83.js?v=96"></script>
+<script src="teacher_shortlink_analytics.js?v=96"></script>
 </body>
 </html>

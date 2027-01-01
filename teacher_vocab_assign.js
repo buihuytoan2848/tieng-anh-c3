@@ -1,6 +1,10 @@
 // ============================================================================
-// TEACHER VOCABULARY ASSIGNMENT & 5-PART STUDENT ROOM (v76)
-// Enhances #g6-tc-modal into 2 Tabs + Student ?vtask=... 5-Part Interactive Room
+// TEACHER VOCABULARY ASSIGNMENT & 5-PART STUDENT ROOM (v90)
+// - Clean 2 Independent Sub-Tabs (2A: Unit SGK | 2B: Pure English Custom Input)
+// - Embedded Textbook Examples (Layer 1) + 3-Layer Moderated API Engine (Layer 2)
+// - School Safety Filter + POS Priority + POS-Matched Natural Fallbacks
+// - Focus Mode + Strict Latin Scramble + Locked Replay Button + Inflected Check
+// - Full 5-Part Detailed A4 PDF Report (Thang 10 + XP + Smart Multi-Page)
 // ============================================================================
 (function() {
   var POS_LABELS = {
@@ -11,27 +15,125 @@
     'phr': 'Cụm từ (phr.)',
     'phr.v': 'Cụm động từ (phr.v.)',
     'prep': 'Giới từ (prep.)',
-    'conj': 'Liên từ (conj.)'
+    'conj': 'Liên từ (conj.)',
+    'n.phr': 'Cụm danh từ (n.phr.)',
+    'v.phr': 'Cụm động từ (v.phr.)',
+    'idiom': 'Thành ngữ (idiom)'
   };
 
+  // Rich built-in offline dictionary with real natural context sentences
+  var BUILTIN_DICT = {
+    'trend': { pos: 'n', ipa: '/trend/', vi: 'xu hướng', ex: 'Short video lessons are a growing trend in modern education.' },
+    'accessory': { pos: 'n', ipa: '/əkˈsesəri/', vi: 'phụ kiện', ex: 'A stylish watch is her favourite daily accessory.' },
+    'software engineer': { pos: 'n', ipa: '/ˈsɒftweər ˌendʒɪˈnɪər/', vi: 'kỹ sư phần mềm', ex: 'My older brother works as a software engineer at a tech company.' },
+    'fashion designer': { pos: 'n', ipa: '/ˈfæʃn dɪˈzaɪnər/', vi: 'nhà thiết kế thời trang', ex: 'She dreams of becoming a famous fashion designer in Paris.' },
+    'destroy': { pos: 'v', ipa: '/dɪˈstrɔɪ/', vi: 'phá hủy, tàn phá', ex: 'Strong storms can destroy old houses near the coast.' },
+    'artisan': { pos: 'n', ipa: '/ˌɑːtɪˈzæn/', vi: 'nghệ nhân', ex: 'The skilled artisan spends hours shaping every clay vase.' },
+    'community helper': { pos: 'n', ipa: '/kəˈmjuːnəti ˈhelpər/', vi: 'người giúp đỡ cộng đồng', ex: 'Firefighters and nurses are brave community helpers.' },
+    'heritage': { pos: 'n', ipa: '/ˈherɪtɪdʒ/', vi: 'di sản', ex: 'Ha Long Bay is a famous world natural heritage site.' },
+    'preserve': { pos: 'v', ipa: '/prɪˈzɜːv/', vi: 'bảo tồn, giữ gìn', ex: 'We must preserve traditional crafts for future generations.' },
+    'pottery': { pos: 'n', ipa: '/ˈpɒtəri/', vi: 'đồ gốm', ex: 'Bat Trang village is well known for handmade pottery.' },
+    'volunteer': { pos: 'n', ipa: '/ˌvɒlənˈtɪər/', vi: 'tình nguyện viên', ex: 'Each volunteer planted five young trees in the park.' },
+    'environment': { pos: 'n', ipa: '/ɪnˈvaɪrənmənt/', vi: 'môi trường', ex: 'Recycling plastic helps keep the environment clean.' },
+    'pollution': { pos: 'n', ipa: '/pəˈluːʃn/', vi: 'sự ô nhiễm', ex: 'Air pollution is a serious problem in crowded cities.' },
+    'sustainable': { pos: 'adj', ipa: '/səˈsteɪnəbl/', vi: 'bền vững', ex: 'Solar panels provide a clean and sustainable source of energy.' },
+    'scholarship': { pos: 'n', ipa: '/ˈskɒləʃɪp/', vi: 'học bổng', ex: 'Minh won a full scholarship to study abroad.' },
+    'fluent': { pos: 'adj', ipa: '/ˈfluːənt/', vi: 'trôi chảy, lưu loát', ex: 'Practising every day helps you become fluent in English.' },
+    'confidence': { pos: 'n', ipa: '/ˈkɒnfɪdəns/', vi: 'sự tự tin', ex: 'Speaking in front of class builds strong confidence.' },
+    'technology': { pos: 'n', ipa: '/tekˈnɒlədʒi/', vi: 'công nghệ', ex: 'Modern technology makes online learning much easier.' },
+    'innovation': { pos: 'n', ipa: '/ˌɪnəˈveɪʃn/', vi: 'sự đổi mới, sáng tạo', ex: 'Innovation helps young students solve real-life problems.' },
+    'opportunity': { pos: 'n', ipa: '/ˌɒpəˈtjuːnəti/', vi: 'cơ hội', ex: 'The summer camp gave us a great opportunity to make friends.' },
+    'responsibility': { pos: 'n', ipa: '/rɪˌspɒnsəˈbɪləti/', vi: 'trách nhiệm', ex: 'Protecting wildlife is everyone\'s shared responsibility.' },
+    'communication': { pos: 'n', ipa: '/kəˌmjuːnɪˈkeɪʃn/', vi: 'sự giao tiếp', ex: 'Clear communication makes teamwork much more effective.' },
+    'recycle': { pos: 'v', ipa: '/ˌriːˈsaɪkl/', vi: 'tái chế', ex: 'Our school encourages students to recycle paper and bottles.' },
+    'protect': { pos: 'v', ipa: '/prəˈtekt/', vi: 'bảo vệ', ex: 'Always wear a helmet to protect your head on the road.' },
+    'improve': { pos: 'v', ipa: '/ɪmˈpruːv/', vi: 'cải thiện', ex: 'Reading English stories will quickly improve your vocabulary.' },
+    'develop': { pos: 'v', ipa: '/dɪˈveləp/', vi: 'phát triển', ex: 'Good habits help teenagers develop independent study skills.' },
+    'achieve': { pos: 'v', ipa: '/əˈtʃiːv/', vi: 'đạt được', ex: 'She worked hard to achieve the highest score in her class.' },
+    'encourage': { pos: 'v', ipa: '/ɪnˈkʌrɪdʒ/', vi: 'khuyến khích', ex: 'Parents always encourage their children to read more books.' },
+    'creative': { pos: 'adj', ipa: '/kriˈeɪtɪv/', vi: 'sáng tạo', ex: 'Our group presented a creative poster about green energy.' },
+    'convenient': { pos: 'adj', ipa: '/kənˈviːniənt/', vi: 'tiện lợi', ex: 'Public buses are very convenient for students going to school.' },
+    'traditional': { pos: 'adj', ipa: '/trəˈdɪʃənl/', vi: 'truyền thống', ex: 'Ao dai is the elegant traditional dress of Viet Nam.' },
+    'put off': { pos: 'phr.v', ipa: '/pʊt ɒf/', vi: 'trì hoãn', ex: 'Never put off your homework until the next morning.' },
+    'look up': { pos: 'phr.v', ipa: '/lʊk ʌp/', vi: 'tra cứu', ex: 'You can look up new English words in this dictionary.' },
+    'carry out': { pos: 'phr.v', ipa: '/ˈkæri aʊt/', vi: 'tiến hành, thực hiện', ex: 'Students will carry out a survey on healthy eating.' },
+    'take care of': { pos: 'phr.v', ipa: '/teɪk keər əv/', vi: 'chăm sóc', ex: 'She helps take care of her little brother after school.' },
+    'give up': { pos: 'phr.v', ipa: '/ɡɪv ʌp/', vi: 'từ bỏ', ex: 'Keep practising every day and never give up on your goals.' },
+    'cut down on': { pos: 'phr.v', ipa: '/kʌt daʊn ɒn/', vi: 'cắt giảm', ex: 'We should cut down on single-use plastic bags.' },
+    'find out': { pos: 'phr.v', ipa: '/faɪnd aʊt/', vi: 'tìm ra, khám phá', ex: 'Read the passage carefully to find out the main idea.' },
+    // High-frequency student adjectives (prevent wrong noun meaning such as 'kind' = type!)
+    'kind': { pos: 'adj', ipa: '/kaɪnd/', vi: 'tốt bụng, tử tế', ex: 'My grandmother is very kind; she always helps poor people in our neighborhood.', hintVi: 'Bà của tôi rất ______; bà luôn giúp đỡ những người nghèo trong khu phố.' },
+    'shy': { pos: 'adj', ipa: '/ʃaɪ/', vi: 'nhút nhát, ngại ngùng', ex: 'Hoa is a bit shy when she meets new friends for the first time.', hintVi: 'Hoa hơi ______ khi lần đầu tiên gặp những người bạn mới.' },
+    'lazy': { pos: 'adj', ipa: '/ˈleɪzi/', vi: 'lười biếng', ex: 'Don\'t be lazy! You should finish your homework before watching TV.', hintVi: 'Đừng ______ nữa! Em nên làm xong bài tập về nhà trước khi xem TV.' },
+    'boring': { pos: 'adj', ipa: '/ˈbɔːrɪŋ/', vi: 'nhàm chán', ex: 'This film is so boring that almost everyone fell asleep.', hintVi: 'Bộ phim này ______ đến nỗi hầu hết mọi người đều ngủ gật.' },
+    'tidy': { pos: 'adj', ipa: '/ˈtaɪdi/', vi: 'gọn gàng, ngăn nắp', ex: 'Nam always puts his books on the shelf to keep his desk tidy.', hintVi: 'Nam luôn xếp sách lên kệ để giữ bàn học của mình ______.' },
+    'neighbourhood': { pos: 'n', ipa: '/ˈneɪbəhʊd/', vi: 'khu dân cư, khu phố', ex: 'Everyone in my neighbourhood is very friendly and always helps each other.', hintVi: 'Mọi người trong ______ của tôi đều rất thân thiện và luôn giúp đỡ lẫn nhau.' },
+    'neighborhood': { pos: 'n', ipa: '/ˈneɪbəhʊd/', vi: 'khu dân cư, khu phố', ex: 'Everyone in my neighborhood is very friendly and always helps each other.', hintVi: 'Mọi người trong ______ của tôi đều rất thân thiện và luôn giúp đỡ lẫn nhau.' },
+    'bright': { pos: 'adj', ipa: '/braɪt/', vi: 'sáng sủa', ex: 'Our classroom has big windows, so it is always warm and bright.', hintVi: 'Lớp học của chúng tôi có cửa sổ lớn nên luôn ấm áp và ______.' },
+    'quiet': { pos: 'adj', ipa: '/ˈkwaɪət/', vi: 'yên tĩnh', ex: 'Everyone reads books silently in the library, so it is very quiet.', hintVi: 'Mọi người đọc sách im lặng trong thư viện nên ở đó rất ______.' }
+  };
+
+  // School safety filter: block inappropriate/sensitive words from external API sentences
+  var BANNED_SENSITIVE_RX = /\b(tobacco|cigarettes?|alcohol|beer|wine|drugs?|murder(?:s|ed|ing)?|kill(?:s|ed|ing)?|weapons?|sex(?:ual)?|blood(?:y)?)\b/i;
+
+  // Common student adjectives where APIs sometimes list noun/verb senses first
+  var COMMON_ADJ_MAP = {
+    'kind': 1, 'shy': 1, 'lazy': 1, 'boring': 1, 'tidy': 1, 'neat': 1, 'nice': 1,
+    'good': 1, 'bad': 1, 'happy': 1, 'sad': 1, 'tall': 1, 'short': 1, 'big': 1, 'small': 1,
+    'quiet': 1, 'loud': 1, 'clean': 1, 'dirty': 1, 'smart': 1, 'clever': 1, 'brave': 1,
+    'calm': 1, 'polite': 1, 'rude': 1, 'strict': 1, 'warm': 1, 'cool': 1, 'cold': 1, 'hot': 1,
+    'rich': 1, 'poor': 1, 'safe': 1, 'hard': 1, 'soft': 1, 'fast': 1, 'slow': 1, 'busy': 1,
+    'free': 1, 'easy': 1, 'sweet': 1, 'sour': 1, 'fresh': 1, 'fair': 1, 'honest': 1, 'proud': 1,
+    'tired': 1, 'bored': 1, 'excited': 1, 'hungry': 1, 'thirsty': 1, 'strong': 1, 'weak': 1,
+    'bright': 1, 'dark': 1, 'sharp': 1, 'thick': 1, 'thin': 1, 'wide': 1, 'deep': 1, 'high': 1,
+    'low': 1, 'new': 1, 'old': 1, 'young': 1, 'long': 1, 'heavy': 1, 'light': 1, 'funny': 1,
+    'friendly': 1, 'caring': 1, 'confident': 1, 'creative': 1, 'active': 1, 'patient': 1,
+    'loving': 1, 'selfish': 1, 'talkative': 1, 'reliable': 1, 'generous': 1, 'cheerful': 1,
+    'helpful': 1, 'careful': 1, 'careless': 1, 'hard-working': 1, 'slim': 1, 'curly': 1,
+    'noisy': 1, 'modern': 1, 'convenient': 1, 'peaceful': 1, 'crowded': 1, 'narrow': 1,
+    'healthy': 1, 'lucky': 1, 'angry': 1, 'messy': 1, 'dusty': 1, 'rainy': 1, 'windy': 1,
+    'sunny': 1, 'cloudy': 1, 'snowy': 1, 'empty': 1, 'pretty': 1, 'ancient': 1, 'popular': 1
+  };
+
+  var EXTRA_MEANING_POOL = [
+    'bảo vệ môi trường', 'tình nguyện viên', 'giao thông đông đúc', 'lưu loát, trôi chảy',
+    'học bổng du học', 'kỹ năng làm việc nhóm', 'nguồn năng lượng sạch', 'phương tiện công cộng',
+    'thói quen lành mạnh', 'nhân vật lịch sử', 'phương pháp học tập', 'sự phát triển bền vững',
+    'cuộc thi sáng tạo', 'nền văn hóa đặc sắc', 'thiết bị thông minh', 'bài kiểm tra định kỳ',
+    'kỳ nghỉ mùa hè', 'sự thay đổi khí hậu', 'cộng đồng địa phương', 'lòng hiếu khách'
+  ];
+
   function esc(s) {
-    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function normW(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9'\s-]/g, '').trim(); }
   function stripNonAlnum(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 
+  function mapPosFromApi(apiPos) {
+    var p = String(apiPos || '').toLowerCase();
+    if (p.indexOf('verb') !== -1 && p.indexOf('adverb') === -1) return 'v';
+    if (p.indexOf('adjective') !== -1) return 'adj';
+    if (p.indexOf('adverb') !== -1) return 'adv';
+    if (p.indexOf('preposition') !== -1) return 'prep';
+    if (p.indexOf('conjunction') !== -1) return 'conj';
+    return 'n';
+  }
+
   function guessPos(word, vi) {
     var w = word.trim().toLowerCase(), v = (vi || '').toLowerCase();
+    if (BUILTIN_DICT[w]) return BUILTIN_DICT[w].pos;
+    if (COMMON_ADJ_MAP[w]) return 'adj';
     if (w.indexOf(' ') !== -1) {
       if (/^(look|put|turn|get|come|run|carry|take|give|keep|break|cut|pick|find|set|make|bring|hold)\b/.test(w)) return 'phr.v';
+      if (/(engineer|designer|teacher|doctor|helper|worker|manager|student|station|center|centre|park|bag|book|school|phone|room)$/.test(w)) return 'n';
       return 'phr';
     }
     if (/(ly)$/.test(w) && w.length > 4) return 'adv';
-    if (/(tion|sion|ment|ness|ity|ship|ence|ance|ism|er|or|ist)$/.test(w)) return 'n';
-    if (/(ful|less|ous|ive|able|ible|al|ic|ing|ed)$/.test(w)) return 'adj';
-    if (/(ate|ize|ise|ify)$/.test(w)) return 'v';
-    if (/^(đi|làm|ăn|uống|xem|nghe|đọc|viết|học|chơi|giúp|bảo vệ|giảm|tăng|gây|tham gia|đăng ký|mua|bán|sử dụng|thực hiện|tìm)/.test(v)) return 'v';
-    if (/(rất|đẹp|xanh|sạch|lớn|nhỏ|nhanh|chậm|cao|thấp|tốt|xấu|mới|cũ|bền vững|trôi chảy|thân thiện|quan trọng)/.test(v)) return 'adj';
+    if (/(tion|sion|ment|ness|ity|ship|ence|ance|ism|er|or|ist|ory|ary)$/.test(w)) return 'n';
+    if (/(ful|less|ous|ive|able|ible|al|ic|ing|ed)$/.test(w) && w.length > 4 && !/^(bring|thing|morning|evening|bed|red)$/.test(w)) return 'adj';
+    if (/(ate|ize|ise|ify|stroy|duce|tain|fect|pect)$/.test(w)) return 'v';
+    if (/^(đi|làm|ăn|uống|xem|nghe|đọc|viết|học|chơi|giúp|bảo vệ|giảm|tăng|phá|xây|tạo|mua|bán|sử dụng|thực hiện|tìm)/.test(v)) return 'v';
+    if (/(tốt bụng|nhút nhát|lười|nhàm chán|gọn gàng|ngăn nắp|rất|đẹp|xanh|sạch|lớn|nhỏ|nhanh|chậm|cao|thấp|tốt|xấu|mới|cũ|bền vững|trôi chảy|thân thiện|quan trọng|vui tính|chăm chỉ|sáng tạo|tự tin)/.test(v)) return 'adj';
     return 'n';
   }
 
@@ -40,62 +142,198 @@
     return POS_LABELS[k] || POS_LABELS[code] || 'Danh từ (n.)';
   }
 
-  function makeExampleSent(item) {
-    if (item.ex) return item.ex;
+  // Strip numbering, Vietnamese tails, bullets — keep ONLY clean English word/phrase!
+  function extractCleanEnglishWord(rawLine) {
+    var s = String(rawLine || '').trim();
+    if (!s) return '';
+    // If pipe-delimited, take first segment
+    if (s.indexOf('|') !== -1) s = s.split('|')[0];
+    // Strip leading bullets/numbers like "1. ", "2) ", "- ", "• "
+    s = s.replace(/^\s*(?:\d+[\.\)\-\:]|[\-\•\*])\s+/, '').trim();
+    // Strip trailing " - Vietnamese", " : Vietnamese", " (Vietnamese)"
+    s = s.replace(/\s+[\-–—:]\s+.*$/, '').replace(/\s*\([^)]*[\u00C0-\u1EF9][^)]*\).*$/, '').trim();
+    // Keep only Latin letters, spaces, apostrophes, hyphens
+    s = s.replace(/[^a-zA-Z\s'\-]/g, ' ').replace(/\s+/g, ' ').trim();
+    return s;
+  }
+
+  // Safe regex mask replacing keyword (and simple inflections) with ______
+  function maskWordInSentence(sent, word) {
+    var w = String(word || '').trim();
+    if (!sent || !w) return '';
+    var escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var rx = new RegExp('\\b' + escaped + '(?:s|es|ed|ing)?\\b', 'i');
+    if (rx.test(sent)) return sent.replace(rx, '______');
+    return '';
+  }
+
+  function makeNaturalExampleSent(item) {
+    if (item.ex && !BANNED_SENSITIVE_RX.test(item.ex)) {
+      return item.ex.indexOf('______') !== -1 ? item.ex.replace(/______/g, item.w) : item.ex;
+    }
     var w = item.w, pos = (item.pos || 'n').toLowerCase().replace(/\.$/, '');
-    if (pos === 'v') return 'Students should practise how to ' + w + ' every day.';
-    if (pos === 'phr.v') return 'Our class decided to ' + w + ' this important task together.';
-    if (pos === 'adj') return 'This is a very ' + w + ' idea for our school project.';
-    if (pos === 'adv') return 'She spoke ' + w + ' during the English speaking club.';
-    if (pos === 'phr') return 'Remember to use "' + w + '" naturally when writing essays.';
-    return 'Learning the word ' + w + ' helps us understand English lessons better.';
+    if (pos === 'v') return 'Students should learn how to ' + w + ' properly in real-life situations.';
+    if (pos === 'phr.v') return 'Our team decided to ' + w + ' that plan before the weekend.';
+    if (pos === 'adj') return 'Everyone likes Mai because she is always ' + w + ' to other people.';
+    if (pos === 'adv') return 'She answered every question in the speaking test very ' + w + '.';
+    return 'We learned about the importance of a good ' + w + ' in today\'s lesson.';
   }
 
-  function makeClozeSent(item, idx) {
-    var pos = (item.pos || 'n').toLowerCase().replace(/\.$/, '');
-    var templates = {
-      'v': [
-        'Every good student tries to ______ carefully before important exams.',
-        'Our teacher asked us to ______ in pairs during today\'s speaking lesson.',
-        'We can ______ our English skills faster by practising ten minutes daily.',
-        'Please remember to ______ the instructions clearly before starting.'
-      ],
-      'phr.v': [
-        'Don\'t ______ today\'s homework until the last minute before class.',
-        'Our team will ______ a quick survey about teen reading habits.',
-        'You should always ______ unfamiliar words in a reliable dictionary.',
-        'We decided not to ______ the outdoor school trip despite light rain.'
-      ],
-      'adj': [
-        'It is really ______ to review key vocabulary right before bed.',
-        'Our neighbourhood feels much more ______ after planting shade trees.',
-        'That was an extremely ______ presentation from Group Two.',
-        'Modern classrooms are becoming more ______ for young learners.'
-      ],
-      'adv': [
-        'She completed the 40-question mock test ______ and calmly.',
-        'Speak ______ so everyone in the hall can hear your answer clearly.',
-        'Technology has changed the way students learn very ______.',
-        'He revised his notes ______ throughout the final semester.'
-      ],
-      'phr': [
-        'Using the expression ______ makes your English conversation sound natural.',
-        'Our school club shared a helpful lesson about ______ this morning.',
-        'Many candidates remembered ______ during the entrance speaking interview.',
-        'Remember to apply ______ correctly inside formal announcements.'
-      ],
-      'n': [
-        'In Unit review, we discussed the role of ______ in modern daily life.',
-        'Protecting local ______ helps keep our community proud and thriving.',
-        'My classmate wrote a short paragraph describing ______ clearly.',
-        'The school library displays useful books explaining ______ in detail.'
-      ]
-    };
-    var pool = templates[pos] || templates['n'];
-    return pool[idx % pool.length];
+  // Strict textbook-quality + school-safety validator for dictionaryapi.dev examples (6–16 words, full sentence)
+  function isValidTextbookSentence(sent) {
+    var s = String(sent || '').trim();
+    if (!/^[A-Z]/.test(s) || !/[.!?]$/.test(s)) return false;
+    if (/\.\.\.|[\/\(\)]/.test(s)) return false;
+    if (BANNED_SENSITIVE_RX.test(s)) return false;
+    var wc = s.split(/\s+/).filter(Boolean).length;
+    return wc >= 6 && wc <= 16;
   }
 
-  // Base64URL UTF-8 helpers (handles Vietnamese diacritics reliably!)
+  // Pedagogical Context-Clue Bank (1 Word = 1 Natural Textbook Sentence + Vietnamese hint!)
+  var CONTEXT_CLUES_DB = {
+    // Core personality & classroom adjectives (exact textbook context clues)
+    'kind': { s: 'My grandmother is very ______; she always helps poor people in our neighborhood.', h: 'Bà của tôi rất ______; bà luôn giúp đỡ những người nghèo trong khu phố.' },
+    'shy': { s: 'Hoa is a bit ______ when she meets new friends for the first time.', h: 'Hoa hơi ______ khi lần đầu tiên gặp những người bạn mới.' },
+    'lazy': { s: 'Don\'t be ______! You should finish your homework before watching TV.', h: 'Đừng ______ nữa! Em nên làm xong bài tập về nhà trước khi xem TV.' },
+    'boring': { s: 'This film is so ______ that almost everyone fell asleep.', h: 'Bộ phim này ______ đến nỗi hầu hết mọi người đều ngủ gật.' },
+    'tidy': { s: 'Nam always puts his books on the shelf to keep his desk ______.', h: 'Nam luôn xếp sách lên kệ để giữ bàn học của mình ______.' },
+    'neighbourhood': { s: 'Everyone in my ______ is very friendly and always helps each other.', h: 'Mọi người trong ______ của tôi đều rất thân thiện và luôn giúp đỡ lẫn nhau.' },
+    'neighborhood': { s: 'Everyone in my ______ is very friendly and always helps each other.', h: 'Mọi người trong ______ của tôi đều rất thân thiện và luôn giúp đỡ lẫn nhau.' },
+    'bright': { s: 'Our classroom has big windows, so it is always warm and ______.', h: 'Lớp học của chúng tôi có cửa sổ lớn nên luôn ấm áp và ______.' },
+    'quiet': { s: 'Everyone reads books silently in the library, so it is very ______.', h: 'Mọi người đọc sách im lặng trong thư viện nên ở đó rất ______.' },
+    // Grade 6 Unit 1 & core school vocabulary
+    'compass': { s: 'We use a ______ to find directions when we are lost in the forest.', h: 'Chúng ta dùng một chiếc ______ để tìm phương hướng khi bị lạc trong rừng.' },
+    'uniform': { s: 'Students at my school wear a white shirt and dark blue trousers as their ______.', h: 'Học sinh trường tôi mặc áo sơ mi trắng và quần xanh đậm làm ______ của mình.' },
+    'canteen': { s: 'At break time, we often go to the school ______ to buy snacks and drinks.', h: 'Vào giờ ra chơi, chúng tôi thường xuống ______ trường để mua đồ ăn nhẹ và nước uống.' },
+    'creative': { s: 'Lan is very ______; she loves drawing pictures and making handmade gifts.', h: 'Lan rất ______; bạn ấy thích vẽ tranh và tự làm những món quà thủ công.' },
+    'clever': { s: 'Nam is a ______ student who can solve difficult math problems very quickly.', h: 'Nam là một học sinh ______ có thể giải các bài toán khó rất nhanh.' },
+    'calculator': { s: 'I need a ______ to check these large numbers during the math test.', h: 'Tôi cần một chiếc ______ để kiểm tra các con số lớn trong bài kiểm tra Toán.' },
+    'subject': { s: 'English is my favourite ______ because I enjoy listening to songs and speaking.', h: 'Tiếng Anh là ______ yêu thích của tôi vì tôi thích nghe nhạc và luyện nói.' },
+    'classmate': { s: 'Hung is my new ______ who sits next to me in room 6A1.', h: 'Hùng là ______ mới ngồi ngay cạnh tôi ở phòng học lớp 6A1.' },
+    'boarding school': { s: 'Students at a ______ study, eat, and sleep on campus from Monday to Friday.', h: 'Học sinh ở một ______ học tập, ăn và ở ngay trong trường từ thứ Hai đến thứ Sáu.' },
+    'library': { s: 'We keep quiet and borrow storybooks from the school ______ every Friday.', h: 'Chúng tôi giữ yên lặng và mượn truyện tại ______ trường vào mỗi thứ Sáu.' },
+    'playground': { s: 'After lunch, children run and play badminton together in the sunny ______.', h: 'Sau bữa trưa, các em chạy nhảy và đánh cầu lông cùng nhau trên ______ đầy nắng.' },
+    'notebook': { s: 'Please open your ______ and write down the new grammar rules neatly.', h: 'Các em hãy mở ______ và ghi chép lại các quy tắc ngữ pháp mới thật sạch sẽ.' },
+    'surround': { s: 'Tall green trees and colourful flower beds ______ our peaceful village school.', h: 'Những hàng cây xanh cao và bồn hoa rực rỡ ______ ngôi trường làng yên bình.' },
+    'pencil sharpener': { s: 'My pencil tip broke, so I borrowed a ______ from my deskmate.', h: 'Đầu bút chì bị gãy nên tôi mượn bạn cùng bàn một chiếc ______.' },
+    'rubber': { s: 'Use your ______ to erase the wrong spelling before rewriting the sentence.', h: 'Hãy dùng chiếc ______ để tẩy lỗi chính tả sai trước khi viết lại câu.' },
+    'school bag': { s: 'Mai packs her textbooks, pencil case, and water bottle inside her heavy ______.', h: 'Mai xếp sách giáo khoa, hộp bút và bình nước vào trong chiếc ______ nặng.' },
+    'bicycle': { s: 'My house is close to school, so I ride my ______ there every morning.', h: 'Nhà tôi gần trường nên mỗi sáng tôi đều đi ______ đến lớp.' },
+    // Custom popular vocabulary
+    'trend': { s: 'Wearing oversized T-shirts is a popular fashion ______ among teenagers this year.', h: 'Mặc áo phông dáng rộng là một ______ thời trang phổ biến ở giới trẻ năm nay.' },
+    'accessory': { s: 'A silver watch or small bracelet is a nice ______ to match your outfit.', h: 'Chiếc đồng hồ bạc hay vòng tay nhỏ là một ______ đẹp để phối với trang phục.' },
+    'software engineer': { s: 'My cousin works as a ______ who builds useful mobile apps for hospitals.', h: 'Anh họ tôi làm nghề ______ chuyên xây dựng ứng dụng di động hữu ích cho bệnh viện.' },
+    'fashion designer': { s: 'She wants to become a ______ and create modern dresses for international shows.', h: 'Cô ấy muốn trở thành một ______ và sáng tạo những mẫu váy hiện đại cho sàn diễn quốc tế.' },
+    'destroy': { s: 'Heavy storms and strong winds can ______ weak wooden houses near the sea.', h: 'Những cơn bão lớn và gió mạnh có thể ______ những ngôi nhà gỗ yếu ven biển.' },
+    'artisan': { s: 'The skilled ______ carefully paints traditional flowers onto each ceramic bowl.', h: 'Người ______ khéo léo vẽ tỉ mỉ hoa văn truyền thống lên từng chiếc bát gốm.' },
+    'community helper': { s: 'A firefighter is a brave ______ who rescues people during emergencies.', h: 'Lính cứu hỏa là một ______ dũng cảm luôn cứu người trong tình huống khẩn cấp.' },
+    'heritage': { s: 'Tourists visit Hue Imperial City to admire Viet Nam\'s rich cultural ______.', h: 'Du khách thăm Cố đô Huế để chiêm ngưỡng ______ văn hóa phong phú của Việt Nam.' },
+    'preserve': { s: 'Local people work together to ______ ancient temples and traditional festivals.', h: 'Người dân địa phương chung tay ______ các ngôi đền cổ và lễ hội truyền thống.' },
+    'pottery': { s: 'Visitors to Bat Trang village can try shaping clay into beautiful ______.', h: 'Khách đến làng Bát Tràng có thể thử nặn đất sét thành đồ ______ đẹp mắt.' },
+    'volunteer': { s: 'Every Sunday, she works as a ______ teaching English to younger children.', h: 'Chủ nhật hàng tuần, bạn ấy làm ______ dạy tiếng Anh cho các em nhỏ.' },
+    'environment': { s: 'Planting more trees and saving electricity help protect our living ______.', h: 'Trồng thêm cây xanh và tiết kiệm điện giúp bảo vệ ______ sống của chúng ta.' },
+    'pollution': { s: 'Too many cars and factories cause serious air ______ in crowded cities.', h: 'Quá nhiều xe cộ và nhà máy gây ra tình trạng ______ không khí nghiêm trọng.' },
+    'sustainable': { s: 'Solar and wind power are ______ energy sources that do not harm nature.', h: 'Năng lượng mặt trời và gió là nguồn năng lượng ______ không gây hại cho thiên nhiên.' },
+    'scholarship': { s: 'Thanks to her top grades, Linh received a full ______ to study in Singapore.', h: 'Nhờ thành tích học tập xuất sắc, Linh nhận được ______ toàn phần du học tại Singapore.' },
+    'fluent': { s: 'Practising speaking every day helps students become ______ in English.', h: 'Luyện nói mỗi ngày giúp học sinh trở nên ______ khi giao tiếp tiếng Anh.' },
+    'confidence': { s: 'Presenting in front of the class regularly helps build your ______.', h: 'Thường xuyên thuyết trình trước lớp giúp rèn luyện sự ______ của em.' },
+    'technology': { s: 'Smartphones and laptops are examples of modern ______ used in online classes.', h: 'Điện thoại thông minh và laptop là ví dụ của ______ hiện đại trong lớp học trực tuyến.' },
+    'recycle': { s: 'We should sort and ______ plastic bottles, cans, and old newspapers at home.', h: 'Chúng ta nên phân loại và ______ chai nhựa, vỏ lon và báo cũ ở nhà.' },
+    'protect': { s: 'Always wear a helmet and seatbelt to ______ yourself while travelling.', h: 'Luôn đội mũ bảo hiểm và thắt dây an toàn để ______ bản thân khi di chuyển.' },
+    'improve': { s: 'Reading ten pages every night will quickly ______ your English vocabulary.', h: 'Đọc mười trang sách mỗi tối sẽ giúp ______ vốn từ vựng tiếng Anh rất nhanh.' },
+    'put off': { s: 'Never ______ your homework until midnight or you will feel exhausted.', h: 'Đừng bao giờ ______ bài tập về nhà đến tận nửa đêm kẻo bị mệt mỏi.' },
+    'look up': { s: 'If you forget a word\'s meaning, just ______ it in an English dictionary.', h: 'Nếu quên nghĩa một từ, em hãy ______ từ đó trong từ điển tiếng Anh.' },
+    'carry out': { s: 'Our class will ______ a clean-up campaign along the canal this weekend.', h: 'Lớp chúng ta sẽ ______ chiến dịch dọn vệ sinh dọc con kênh vào cuối tuần này.' },
+    'take care of': { s: 'Minh stays home to ______ his baby sister while his parents are working.', h: 'Minh ở nhà để ______ em gái nhỏ trong lúc bố mẹ đi làm.' },
+    'give up': { s: 'Keep trying after mistakes and never ______ on your learning goals.', h: 'Hãy tiếp tục cố gắng sau lỗi sai và đừng bao giờ ______ mục tiêu học tập.' },
+    'cut down on': { s: 'Doctors advise teenagers to ______ sugary drinks and fast food.', h: 'Bác sĩ khuyên tuổi teen nên ______ nước ngọt có đường và đồ ăn nhanh.' },
+    'find out': { s: 'Read the notice carefully to ______ when the school festival begins.', h: 'Hãy đọc kỹ thông báo để ______ khi nào lễ hội trường bắt đầu.' }
+  };
+
+  function detectSemanticGroup(w, vi, pos) {
+    var lw = String(w || '').toLowerCase(), lv = String(vi || '').toLowerCase();
+    if (/(engineer|designer|teacher|doctor|helper|worker|manager|artisan|volunteer|nurse|pilot|chef|driver|artist|scientist)/.test(lw) || /(người|nghệ nhân|kỹ sư|bác sĩ|giáo viên|nhà thiết kế|công nhân|tình nguyện viên)/.test(lv)) return 'job';
+    if (/(school|library|canteen|playground|park|museum|hospital|station|shop|market|village|city|room|hall|office)/.test(lw) || /(trường|thư viện|căng tin|sân chơi|công viên|bảo tàng|bệnh viện|làng|phòng|chợ)/.test(lv)) return 'place';
+    if (/(compass|calculator|notebook|bag|pen|pencil|watch|phone|camera|bicycle|shirt|hat|accessory|rubber|sharpener|pottery|uniform)/.test(lw) || /(chiếc|cái|quần|áo|đồng phục|máy tính|bút|sách|vở|phụ kiện|đồ gốm|xe đạp)/.test(lv)) return 'object';
+    if (pos === 'adj' || pos === 'adv') return 'trait';
+    if (pos === 'v' || pos === 'phr.v') return 'action';
+    return 'concept';
+  }
+
+  // POS-matched natural fallback pools (strictly aligned with grammar slot, ZERO filler!)
+  var POS_FALLBACK_POOL = {
+    'adj': [
+      { s: 'Everyone likes Mai because she is always ______ to other people.', h: 'Mọi người đều quý Mai vì bạn ấy luôn ______ với người khác ({vi}).' },
+      { s: 'The teacher praised him for being so ______ in class.', h: 'Thầy giáo khen ngợi bạn ấy vì đã rất ______ trong lớp ({vi}).' },
+      { s: 'My classmates think this story is really ______.', h: 'Các bạn cùng lớp nghĩ rằng câu chuyện này thật sự ______ ({vi}).' },
+      { s: 'Try to stay ______ when working in a group project.', h: 'Hãy cố gắng giữ sự ______ khi làm việc nhóm nhé ({vi}).' }
+    ],
+    'v': [
+      { s: 'Students should learn how to ______ properly in real-life situations.', h: 'Học sinh nên học cách ______ đúng đắn trong tình huống thực tế ({vi}).' },
+      { s: 'Good habits help teenagers ______ better every single day.', h: 'Thói quen tốt giúp tuổi teen ______ tốt hơn mỗi ngày ({vi}).' },
+      { s: 'Our teacher showed us how to ______ carefully during the lesson.', h: 'Cô giáo hướng dẫn chúng tôi cách ______ cẩn thận trong giờ học ({vi}).' }
+    ],
+    'phr.v': [
+      { s: 'Our team decided to ______ that plan before the weekend.', h: 'Nhóm chúng tôi quyết định ______ kế hoạch đó trước cuối tuần ({vi}).' },
+      { s: 'Good learners know when to ______ while doing group work.', h: 'Học sinh giỏi biết khi nào cần ______ lúc làm việc nhóm ({vi}).' }
+    ],
+    'adv': [
+      { s: 'She answered every question in the speaking test very ______.', h: 'Bạn ấy trả lời mọi câu hỏi phần thi nói rất ______ ({vi}).' },
+      { s: 'Please listen ______ so you understand all the instructions.', h: 'Hãy lắng nghe ______ để hiểu rõ tất cả hướng dẫn nhé ({vi}).' }
+    ],
+    'n': [
+      { s: 'We learned about the importance of a good ______ in today\'s lesson.', h: 'Chúng tôi học về tầm quan trọng của một ______ tốt trong bài hôm nay ({vi}).' },
+      { s: 'Our class wrote a short paragraph about this ______ this morning.', h: 'Lớp tôi đã viết một đoạn văn ngắn về ______ này sáng nay ({vi}).' },
+      { s: 'The teacher showed a clear picture of a ______ on the screen.', h: 'Cô giáo chiếu hình ảnh rõ nét về một ______ trên màn hình ({vi}).' }
+    ]
+  };
+
+  // 1 Word = 1 Natural Pedagogical Context-Clue Sentence (Layer 1 embedded -> Bank -> Moderated API -> POS Fallback)
+  function buildContextCloze(words) {
+    var usedCounters = {};
+    return words.map(function(wd) {
+      var lk = String(wd.w || '').toLowerCase().trim();
+      var posKey = String(wd.pos || guessPos(wd.w, wd.vi) || 'n').toLowerCase().replace(/\.$/, '');
+      if (posKey === 'phr') posKey = 'n';
+      // 1. Embedded unit-specific textbook example (already contains ______) — verify school safety!
+      if (wd.ex && wd.ex.indexOf('______') !== -1 && !BANNED_SENSITIVE_RX.test(wd.ex)) {
+        return {
+          sent: wd.ex,
+          hintVi: wd.hintVi || ('Gợi ý: Câu nói về "' + wd.vi + '" (' + fullPosLabel(posKey) + ').'),
+          ans: wd.w, vi: wd.vi
+        };
+      }
+      // 2. Exact textbook context-clue bank
+      if (CONTEXT_CLUES_DB[lk]) {
+        return { sent: CONTEXT_CLUES_DB[lk].s, hintVi: CONTEXT_CLUES_DB[lk].h, ans: wd.w, vi: wd.vi };
+      }
+      // 3. Validated, moderated external dictionary example sentence (6–16 words, safe, full sentence)
+      if (wd.ex && isValidTextbookSentence(wd.ex)) {
+        var masked = maskWordInSentence(wd.ex, wd.w);
+        if (masked && masked !== wd.ex) {
+          return { sent: masked, hintVi: wd.hintVi || ('Gợi ý: Câu nói về "' + wd.vi + '" (' + fullPosLabel(posKey) + ').'), ans: wd.w, vi: wd.vi };
+        }
+      }
+      // 4. Semantic override ONLY for clear job/place/object nouns; else POS-matched grammatical fallback
+      var grp = detectSemanticGroup(wd.w, wd.vi, posKey);
+      if (grp === 'job') {
+        return { sent: 'After graduating from university, she plans to work as a ______.', hintVi: 'Sau khi tốt nghiệp đại học, cô ấy dự định làm nghề ______ (' + wd.vi + ').', ans: wd.w, vi: wd.vi };
+      }
+      if (grp === 'place') {
+        return { sent: 'We arranged to meet our classmates at the local ______ after school.', hintVi: 'Chúng tôi hẹn gặp các bạn cùng lớp tại ______ (' + wd.vi + ') sau giờ học.', ans: wd.w, vi: wd.vi };
+      }
+      if (grp === 'object') {
+        return { sent: 'Before leaving home, Mai put her new ______ neatly inside her bag.', hintVi: 'Trước khi ra khỏi nhà, Mai cất gọn ______ (' + wd.vi + ') vào trong túi.', ans: wd.w, vi: wd.vi };
+      }
+      var pool = POS_FALLBACK_POOL[posKey] || POS_FALLBACK_POOL['n'];
+      var cIdx = (usedCounters[posKey] || 0);
+      usedCounters[posKey] = cIdx + 1;
+      var chosen = pool[cIdx % pool.length];
+      return { sent: chosen.s, hintVi: chosen.h.replace('{vi}', wd.vi), ans: wd.w, vi: wd.vi };
+    });
+  }
+
+  // Base64URL UTF-8 helpers
   function encodeTask(obj) {
     var json = JSON.stringify(obj);
     var bytes = new TextEncoder().encode(json);
@@ -112,20 +350,17 @@
     return JSON.parse(new TextDecoder().decode(bytes));
   }
 
-  // Safe shared MediaRecorder playback cache (no crash without mic!)
   window.tvRecUrls = {};
-  window.tvMediaStream = null;
-  window.tvActiveRecorder = null;
 
-  function findKnownIpa(w) {
+  function findInSgkPools(w) {
     var nk = stripNonAlnum(w);
+    var lk = String(w || '').toLowerCase().trim();
     var pools = [
-      window.G6_UNITS_12, window.G7_UNITS_12, window.G8_UNITS_12, window.G9_UNITS_12,
-      window.G10_TRACK_15, window.THPT10_UNITS_10, window.THPT11_UNITS_10,
-      window.THPT12_UNITS_10, window.DAIHOC_EXAMS_10,
+      window.G6_UNITS_12, window.G7_UNITS_12, window.G8_UNITS_12, window.G9_UNITS_12, window.G10_TRACK_15,
+      window.THPT10_UNITS_10, window.THPT11_UNITS_10, window.THPT12_UNITS_10, window.DAIHOC_EXAMS_10,
       window.IELTS_MASTER && window.IELTS_MASTER.topics,
-      window.SAT_MASTER && window.SAT_MASTER.topics,
       window.VSTEP_MASTER && window.VSTEP_MASTER.topics,
+      window.SAT_MASTER && window.SAT_MASTER.topics,
       window.TOEIC_MASTER && window.TOEIC_MASTER.parts
     ];
     for (var p = 0; p < pools.length; p++) {
@@ -133,67 +368,198 @@
       if (!Array.isArray(arr)) continue;
       for (var i = 0; i < arr.length; i++) {
         var vc = arr[i].vocab || [];
+        var exMap = arr[i].vocab_examples || {};
         for (var j = 0; j < vc.length; j++) {
-          if (stripNonAlnum(vc[j][0]) === nk) return vc[j][1];
+          if (stripNonAlnum(vc[j][0]) === nk) {
+            var foundEx = exMap[lk] || exMap[String(vc[j][0] || '').toLowerCase().trim()] || null;
+            return {
+              w: vc[j][0],
+              pos: (vc[j][3] ? String(vc[j][3]).replace(/\.$/, '') : guessPos(vc[j][0], vc[j][2])),
+              ipa: vc[j][1],
+              vi: vc[j][2],
+              ex: foundEx ? (foundEx.example || '') : '',
+              hintVi: foundEx ? (foundEx.hint || '') : ''
+            };
+          }
         }
       }
     }
-    return '';
+    return null;
   }
 
-  function parseVocabLines(rawText) {
-    var lines = String(rawText || '').split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
-    var out = [];
-    lines.forEach(function(line) {
-      var parts;
-      if (line.indexOf('|') !== -1) parts = line.split('|').map(function(x){ return x.trim(); });
-      else if (line.indexOf(' - ') !== -1) parts = line.split(' - ').map(function(x){ return x.trim(); });
-      else if (line.indexOf(':') !== -1) parts = line.split(':').map(function(x){ return x.trim(); });
-      else parts = [line];
-
-      var w = parts[0] || '', pos = '', ipa = '', vi = '';
-      if (parts.length >= 4) { pos = parts[1]; ipa = parts[2]; vi = parts.slice(3).join(' '); }
-      else if (parts.length === 3) {
-        if (/^\/.*\/$/.test(parts[1])) { ipa = parts[1]; vi = parts[2]; }
-        else { pos = parts[1]; vi = parts[2]; }
-      } else if (parts.length === 2) { vi = parts[1]; }
-      if (!w) return;
-      if (!vi) vi = '(nghĩa tiếng Việt)';
-      if (!pos) pos = guessPos(w, vi);
-      if (!ipa) ipa = findKnownIpa(w) || ('/' + w.toLowerCase() + '/');
-      var item = { w: w, pos: pos.replace(/\.$/, '').toLowerCase(), ipa: ipa, vi: vi };
-      item.ex = makeExampleSent(item);
-      out.push(item);
+  function fetchWithTimeout(url, ms) {
+    return new Promise(function(resolve, reject) {
+      var done = false;
+      var t = setTimeout(function() { if (!done) { done = true; reject(new Error('timeout')); } }, ms || 3500);
+      fetch(url).then(function(r) {
+        if (!done) {
+          done = true; clearTimeout(t);
+          if (!r.ok) reject(new Error('http ' + r.status));
+          else r.json().then(resolve).catch(reject);
+        }
+      }).catch(function(e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
     });
-    return out;
   }
 
-  // ==================== 1. TEACHER CORNER 2-TAB UPGRADE ====================
-  function tvGradeLabel(g) {
-    var m = {
-      '6': 'Lớp 6', '7': 'Lớp 7', '8': 'Lớp 8', '9': 'Lớp 9',
-      '10': 'Ôn Thi Vào 10', 'thpt10': 'Lớp 10 (THPT)',
-      'thpt11': 'Lớp 11 (THPT)', 'thpt12': 'Lớp 12 (THPT)',
-      'daihoc': 'Thực Chiến Thi Đại Học',
-      'ielts': 'Luyện Thi IELTS', 'sat': 'Digital SAT (RW)',
-      'vstep': 'VSTEP (B1 – B2)', 'toeic': 'Luyện Thi TOEIC'
-    };
-    return m[String(g || '6')] || ('Lớp ' + g);
+  // Auto-enrich ONE pure English word/phrase via Built-in -> SGK -> 3-Layer Moderated APIs (dictionaryapi.dev + datamuse.com + MyMemory)
+  function pickBestMeaningAndSafeExample(entries, word, preferPos) {
+    var preferredOrder = preferPos ? [preferPos, 'adjective', 'verb', 'noun', 'adverb'] : ['adjective', 'verb', 'noun', 'adverb'];
+    var bestPos = '', bestSafeEx = '';
+    var candidates = [];
+    for (var ei = 0; ei < entries.length; ei++) {
+      var ms = (entries[ei] && Array.isArray(entries[ei].meanings)) ? entries[ei].meanings : [];
+      for (var mi = 0; mi < ms.length; mi++) {
+        if (ms[mi]) candidates.push(ms[mi]);
+      }
+    }
+    // Sort meanings so preferred POS (e.g. adjective for 'kind') comes first!
+    candidates.sort(function(a, b) {
+      var pa = String(a.partOfSpeech || '').toLowerCase();
+      var pb = String(b.partOfSpeech || '').toLowerCase();
+      var ia = preferredOrder.indexOf(pa); if (ia === -1) ia = 99;
+      var ib = preferredOrder.indexOf(pb); if (ib === -1) ib = 99;
+      return ia - ib;
+    });
+    if (candidates.length) {
+      bestPos = mapPosFromApi(candidates[0].partOfSpeech);
+      for (var ci = 0; ci < candidates.length; ci++) {
+        var defs = Array.isArray(candidates[ci].definitions) ? candidates[ci].definitions : [];
+        for (var di = 0; di < defs.length; di++) {
+          var rawEx = defs[di] && defs[di].example ? String(defs[di].example).trim() : '';
+          if (rawEx && isValidTextbookSentence(rawEx) && maskWordInSentence(rawEx, word)) {
+            bestSafeEx = rawEx;
+            // Also keep the matched POS if we didn't have a preferred one
+            if (!preferPos && ci > 0 && !bestSafeEx) bestPos = mapPosFromApi(candidates[ci].partOfSpeech);
+            return { pos: bestPos, ex: bestSafeEx };
+          }
+        }
+      }
+    }
+    return { pos: bestPos, ex: '' };
   }
+
+  // British-to-American spelling fallback for dictionaryapi.dev lookups (e.g. neighbourhood -> neighborhood)
+  function toUsSpelling(w) {
+    return String(w || '').toLowerCase()
+      .replace(/our(hood|ite|s|ful|ing)?$/, 'or$1')
+      .replace(/neighbourhood/, 'neighborhood')
+      .replace(/neighbour/, 'neighbor')
+      .replace(/colour/, 'color')
+      .replace(/favourite/, 'favorite')
+      .replace(/centre$/, 'center')
+      .replace(/theatre$/, 'theater')
+      .replace(/programme$/, 'program')
+      .replace(/travelling/, 'traveling');
+  }
+
+  function enrichEnglishWord(rawLine) {
+    var w = extractCleanEnglishWord(rawLine);
+    if (!w) return Promise.resolve(null);
+    var lk = w.toLowerCase();
+
+    // 1. Built-in high-precision dictionary (prioritizes student meanings like kind = adj 'tốt bụng')
+    if (BUILTIN_DICT[lk]) {
+      var d = BUILTIN_DICT[lk];
+      return Promise.resolve({ w: w, pos: d.pos, ipa: d.ipa, vi: d.vi, ex: d.ex, hintVi: d.hintVi || '' });
+    }
+    // 2. SGK pools (Grades 6–10) with embedded textbook examples
+    var sgk = findInSgkPools(w);
+    if (sgk) {
+      return Promise.resolve(sgk);
+    }
+
+    // 3. Free public dictionary (dictionaryapi.dev, with UK->US spelling retry) + POS helper (datamuse.com) + Vietnamese translation (MyMemory)
+    var guessedPos = guessPos(w, '');
+    var preferFullPos = COMMON_ADJ_MAP[lk] ? 'adjective' : (guessedPos === 'adj' ? 'adjective' : (guessedPos === 'v' ? 'verb' : ''));
+    var res = { w: w, pos: guessedPos, ipa: '/' + lk + '/', vi: '', ex: '', hintVi: '' };
+
+    function applyDictJson(json) {
+      if (Array.isArray(json) && json[0]) {
+        var e = json[0];
+        if (e.phonetic) res.ipa = e.phonetic;
+        else if (Array.isArray(e.phonetics)) {
+          for (var i = 0; i < e.phonetics.length; i++) {
+            if (e.phonetics[i] && e.phonetics[i].text) { res.ipa = e.phonetics[i].text; break; }
+          }
+        }
+        var picked = pickBestMeaningAndSafeExample(json, w, preferFullPos);
+        if (picked.pos && !COMMON_ADJ_MAP[lk]) res.pos = picked.pos;
+        if (picked.ex) res.ex = picked.ex;
+        return true;
+      }
+      return false;
+    }
+
+    var pDict = (w.indexOf(' ') === -1)
+      ? fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(lk), 3200)
+          .then(applyDictJson)
+          .catch(function() {
+            var us = toUsSpelling(lk);
+            if (us && us !== lk) {
+              return fetchWithTimeout('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(us), 3000)
+                .then(applyDictJson)
+                .catch(function() {});
+            }
+          })
+      : Promise.resolve();
+
+    // Datamuse POS check (useful when dictionaryapi.dev lacks entry or POS)
+    var pDm = (w.indexOf(' ') === -1 && !COMMON_ADJ_MAP[lk])
+      ? fetchWithTimeout('https://api.datamuse.com/words?sp=' + encodeURIComponent(lk) + '&md=p&max=1', 2800).then(function(dm) {
+          if (Array.isArray(dm) && dm[0] && Array.isArray(dm[0].tags) && dm[0].tags.length) {
+            var tag = String(dm[0].tags[0]).toLowerCase();
+            if (!res.pos || res.pos === 'n') {
+              if (tag === 'adj') res.pos = 'adj';
+              else if (tag === 'v') res.pos = 'v';
+              else if (tag === 'adv') res.pos = 'adv';
+            }
+          }
+        }).catch(function() {})
+      : Promise.resolve();
+
+    var pVi = fetchWithTimeout('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(lk) + '&langpair=en|vi', 3200).then(function(json) {
+      var tr = json && json.responseData && json.responseData.translatedText ? String(json.responseData.translatedText).trim() : '';
+      if (tr && tr.toLowerCase() !== lk) res.vi = tr.replace(/\.$/, '');
+    }).catch(function() {});
+
+    return Promise.all([pDict, pDm, pVi]).then(function() {
+      if (COMMON_ADJ_MAP[lk]) res.pos = 'adj';
+      if (!res.vi) res.vi = w + ' (từ vựng chủ đề)';
+      // Final safety check on any external example before returning
+      if (res.ex && (BANNED_SENSITIVE_RX.test(res.ex) || !isValidTextbookSentence(res.ex))) res.ex = '';
+      return res;
+    });
+  }
+
+  // ==================== 1. TEACHER CORNER: 2 CLEAN SUB-TABS (2A | 2B) ====================
   function tvGetGradeUnits(g) {
     g = String(g || '6');
     if (g === '10' && Array.isArray(window.G10_TRACK_15)) return window.G10_TRACK_15;
-    if (g === 'thpt10' && Array.isArray(window.THPT10_UNITS_10)) return window.THPT10_UNITS_10;
-    if (g === 'thpt11' && Array.isArray(window.THPT11_UNITS_10)) return window.THPT11_UNITS_10;
-    if (g === 'thpt12' && Array.isArray(window.THPT12_UNITS_10)) return window.THPT12_UNITS_10;
-    if (g === 'daihoc' && Array.isArray(window.DAIHOC_EXAMS_10)) return window.DAIHOC_EXAMS_10;
-    if (g === 'ielts' && window.IELTS_MASTER && Array.isArray(window.IELTS_MASTER.topics)) return window.IELTS_MASTER.topics;
-    if (g === 'sat' && window.SAT_MASTER && Array.isArray(window.SAT_MASTER.topics)) return window.SAT_MASTER.topics;
-    if (g === 'vstep' && window.VSTEP_MASTER && Array.isArray(window.VSTEP_MASTER.topics)) return window.VSTEP_MASTER.topics;
-    if (g === 'toeic' && window.TOEIC_MASTER && Array.isArray(window.TOEIC_MASTER.parts)) return window.TOEIC_MASTER.parts;
     if (typeof window._gGetUnits === 'function') return window._gGetUnits(g);
     return window.G6_UNITS_12 || [];
   }
+
+  window.tvActiveSubTab = '2a';
+
+  window.tvSwitchSubTab = function(which) {
+    window.tvActiveSubTab = which;
+    var b2a = document.getElementById('tv-box-2a');
+    var b2b = document.getElementById('tv-box-2b');
+    var btn2a = document.getElementById('tv-subtab-2a');
+    var btn2b = document.getElementById('tv-subtab-2b');
+    if (b2a) b2a.style.display = (which === '2a' ? 'block' : 'none');
+    if (b2b) b2b.style.display = (which === '2b' ? 'block' : 'none');
+    if (btn2a) {
+      btn2a.style.background = (which === '2a' ? 'linear-gradient(180deg,#a78bfa,#7c3aed)' : '#f1f5f9');
+      btn2a.style.color = (which === '2a' ? '#fff' : '#334155');
+      btn2a.style.borderBottom = (which === '2a' ? '4px solid #5b21b6' : '3px solid #cbd5e1');
+    }
+    if (btn2b) {
+      btn2b.style.background = (which === '2b' ? 'linear-gradient(180deg,#38bdf8,#0284c7)' : '#f1f5f9');
+      btn2b.style.color = (which === '2b' ? '#fff' : '#334155');
+      btn2b.style.borderBottom = (which === '2b' ? '4px solid #0369a1' : '3px solid #cbd5e1');
+    }
+  };
 
   window.tvSwitchTcTab = function(tabNum) {
     var t1 = document.getElementById('tc-panel-exam');
@@ -212,7 +578,10 @@
       b2.style.color = (tabNum === 2 ? '#fff' : '#334155');
       b2.style.borderBottomColor = (tabNum === 2 ? '#6d28d9' : '#cbd5e1');
     }
-    if (tabNum === 2) window.tvLoadGradeForVocab(document.getElementById('tv-g-sel')?.value || '6');
+    if (tabNum === 2) {
+      window.tvLoadGradeForVocab(document.getElementById('tv-g-sel')?.value || '6');
+      window.tvSwitchSubTab(window.tvActiveSubTab || '2a');
+    }
   };
 
   window.tvLoadGradeForVocab = function(g) {
@@ -231,6 +600,20 @@
     window.tvLoadUnitWords();
   };
 
+  window.tvUpdateSelWordCount = function() {
+    var all = document.querySelectorAll('.tv-src-wchk');
+    var chked = document.querySelectorAll('.tv-src-wchk:checked').length;
+    var el = document.getElementById('tv-sel-word-cnt');
+    if (el) {
+      el.textContent = 'Đã chọn: ' + chked + ' / ' + all.length + ' từ (tối đa 20 từ/bài)';
+      el.style.color = chked > 20 ? '#dc2626' : '#5b21b6';
+    }
+  };
+  window.tvQuickPickWords = function(limit) {
+    var cbs = document.querySelectorAll('.tv-src-wchk');
+    cbs.forEach(function(c, i) { c.checked = (limit > 0 && i < limit); });
+    window.tvUpdateSelWordCount();
+  };
   window.tvLoadUnitWords = function() {
     var g = document.getElementById('tv-g-sel')?.value || '6';
     var uIdx = parseInt(document.getElementById('tv-u-sel')?.value || '0', 10) || 0;
@@ -238,61 +621,56 @@
     if (!box) return;
     var units = tvGetGradeUnits(g);
     var u = units[uIdx];
-    if (!u || !Array.isArray(u.vocab)) { box.innerHTML = '<i>Chưa có từ vựng</i>'; return; }
-    box.innerHTML = u.vocab.map(function(v, vi) {
-      var pos = (v[3] ? String(v[3]).replace(/\.$/, '').toLowerCase() : '') || guessPos(v[0], v[2]);
-      var colNote = v[4] ? (' • ' + v[4]) : '';
-      return '<label style="display:flex;align-items:center;gap:5px;padding:4px 7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">' +
-        '<input type="checkbox" class="tv-src-wchk" data-w="' + esc(v[0]) + '" data-pos="' + esc(pos) + '" data-ipa="' + esc(v[1]) + '" data-vi="' + esc(v[2] + colNote) + '" checked/> ' +
-        '<span>' + esc(v[0]) + ' <small style="color:#64748b;">(' + esc(v[2]) + ')</small></span></label>';
+    if (!u || !Array.isArray(u.vocab) || !u.vocab.length) { box.innerHTML = '<i>Chưa có từ vựng trong mục này</i>'; window.tvUpdateSelWordCount(); return; }
+    var exMap = u.vocab_examples || {};
+    var defPick = Math.min(10, u.vocab.length);
+    box.innerHTML = u.vocab.map(function(v, idx) {
+      var rawPos = v[3] ? String(v[3]).trim() : '';
+      var pos = rawPos ? rawPos.replace(/\.$/, '') : guessPos(v[0], v[2]);
+      var exObj = exMap[String(v[0] || '').toLowerCase().trim()] || {};
+      return '<label style="display:flex;align-items:center;gap:5px;padding:5px 7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">' +
+        '<input type="checkbox" class="tv-src-wchk" onchange="window.tvUpdateSelWordCount()" data-w="' + esc(v[0]) + '" data-pos="' + esc(pos) + '" data-ipa="' + esc(v[1]) + '" data-vi="' + esc(v[2]) + '" data-ex="' + esc(exObj.example || v[5] || '') + '" data-hint="' + esc(exObj.hint || '') + '"' + (idx < defPick ? ' checked' : '') + '/> ' +
+        '<span><b>' + esc(v[0]) + '</b>' + (rawPos ? (' <i style="color:#7c3aed;font-size:11px;">(' + esc(rawPos) + ')</i>') : '') + ' <small style="color:#64748b;">' + esc(v[2]) + '</small></span></label>';
     }).join('');
+    window.tvUpdateSelWordCount();
   };
 
-  window.tvPushSelectedWords = function() {
-    var ta = document.getElementById('tv-custom-ta');
-    if (!ta) return;
-    var lines = [];
-    document.querySelectorAll('.tv-src-wchk:checked').forEach(function(c) {
-      lines.push(c.dataset.w + ' | ' + c.dataset.pos + ' | ' + c.dataset.ipa + ' | ' + c.dataset.vi);
-    });
-    if (!lines.length) return;
-    ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + lines.join('\n');
-    var msg = document.getElementById('tv-export-msg');
-    if (msg) { msg.style.color = '#0369a1'; msg.textContent = '✅ Đã nạp ' + lines.length + ' từ vào danh sách giao bài!'; }
-  };
-
-  function tvCollectConfig() {
-    var title = (document.getElementById('tv-title-inp')?.value || 'Bài Tập Từ Mới & Cụm Từ Mới').trim();
-    var g = document.getElementById('tv-g-sel')?.value || '6';
-    var ta = document.getElementById('tv-custom-ta')?.value || '';
-    var words = parseVocabLines(ta);
-    if (!words.length) {
-      // Auto-grab checked SGK words if textarea is still empty
-      document.querySelectorAll('.tv-src-wchk:checked').forEach(function(c) {
-        var it = { w: c.dataset.w, pos: c.dataset.pos, ipa: c.dataset.ipa, vi: c.dataset.vi };
-        it.ex = makeExampleSent(it);
-        words.push(it);
+  function collectWordsAsync() {
+    if (window.tvActiveSubTab === '2b') {
+      var raw = document.getElementById('tv-custom-ta')?.value || '';
+      var lines = raw.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 20);
+      if (!lines.length) return Promise.resolve([]);
+      return Promise.all(lines.map(enrichEnglishWord)).then(function(arr) {
+        return arr.filter(Boolean);
       });
     }
-    var parts = [];
-    [1, 2, 3, 4, 5].forEach(function(k) {
-      var cb = document.getElementById('tv-part-chk-' + k);
-      if (cb && cb.checked) parts.push(k);
+    var list = [];
+    document.querySelectorAll('.tv-src-wchk:checked').forEach(function(c) {
+      var it = {
+        w: c.dataset.w,
+        pos: c.dataset.pos,
+        ipa: c.dataset.ipa,
+        vi: c.dataset.vi,
+        ex: c.dataset.ex || '',
+        hintVi: c.dataset.hint || ''
+      };
+      list.push(it);
     });
-    return { t: title, g: String(g), parts: parts, words: words.slice(0, 20) };
+    return Promise.resolve(list.slice(0, 20));
   }
 
   function tvBuildWorksheetHtml(cfg) {
     var partTitles = {
       1: 'PHẦN I. NGHE PHÁT ÂM & XẾP CHỮ CÁI',
       2: 'PHẦN II. LUYỆN ĐỌC PHÁT ÂM AI',
-      3: 'PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG (8 CÂU NGỮ CẢNH)',
+      3: 'PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG THEO NGỮ CẢNH',
       4: 'PHẦN IV. ĐẶT 1 CÂU TIẾNG ANH ỨNG DỤNG CHO MỖI TỪ',
       5: 'PHẦN V. TRẮC NGHIỆM KIỂM TRA NGHĨA NHANH'
     };
+    var cloze = buildContextCloze(cfg.words);
     var html = '<div style="font-size:13px;">' +
       '<p style="text-align:center;font-size:16px;font-weight:bold;margin:2px 0;">PHIẾU GIAO TỪ MỚI &amp; CỤM TỪ MỚI — ' + esc(cfg.t.toUpperCase()) + '</p>' +
-      '<p style="text-align:center;font-size:12px;margin:2px 0;"><i>Khối: ' + esc(tvGradeLabel(cfg.g)) + ' • Số lượng: ' + cfg.words.length + ' từ • Nhiệm vụ: ' + cfg.parts.map(function(p){ return 'Phần ' + ['I','II','III','IV','V'][p-1]; }).join(', ') + '</i></p>' +
+      '<p style="text-align:center;font-size:12px;margin:2px 0;"><i>Chuyên mục: ' + (typeof window.ltaTrackLabel === 'function' ? window.ltaTrackLabel(cfg.g) : ('Lớp ' + cfg.g)) + ' • Số lượng: ' + cfg.words.length + ' từ • Nhiệm vụ: ' + cfg.parts.map(function(p){ return 'Phần ' + ['I','II','III','IV','V'][p-1]; }).join(', ') + '</i></p>' +
       '<p style="border-bottom:1px dashed #64748b;padding-bottom:6px;"><b>Họ và tên:</b> .............................................. &nbsp;&nbsp; <b>Lớp:</b> ......... &nbsp;&nbsp; <b>Điểm:</b> ......... / 10</p>' +
       '<table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;"><tr><th>STT</th><th>Từ / Cụm từ</th><th>Từ loại</th><th>Phiên âm IPA</th><th>Nghĩa tiếng Việt</th></tr>' +
       cfg.words.map(function(it, i) {
@@ -304,10 +682,9 @@
       if (p === 2) html += '<p style="font-size:12px;">Học sinh thu âm đọc từng từ bằng AI trên luyentienganh365.com và nghe lại giọng đối chiếu mẫu.</p>';
       if (p === 3) {
         html += '<p style="font-size:12px;"><b>Word bank:</b> ' + cfg.words.map(function(x){ return esc(x.w); }).join(' • ') + '</p>';
-        for (var i = 0; i < 8; i++) {
-          var wd = cfg.words[i % cfg.words.length];
-          html += '<p style="font-size:12px;margin:3px 0;">' + (i+1) + '. ' + esc(makeClozeSent(wd, i)) + '</p>';
-        }
+        cloze.forEach(function(c, i) {
+          html += '<p style="font-size:12px;margin:3px 0;">' + (i+1) + '. ' + esc(c.sent) + '</p>';
+        });
       }
       if (p === 4) {
         cfg.words.forEach(function(it, i) {
@@ -325,51 +702,64 @@
 
   window.tvExport = function(mode) {
     var msg = document.getElementById('tv-export-msg');
-    var cfg = tvCollectConfig();
-    if (!cfg.words.length) {
-      if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ Vui lòng chọn hoặc nhập ít nhất 1 từ mới!'; }
-      return;
-    }
-    if (!cfg.parts.length) {
+    var title = (document.getElementById('tv-title-inp')?.value || 'Bài Tập Từ Mới & Cụm Từ Mới').trim();
+    var g = document.getElementById('tv-g-sel')?.value || '6';
+    var parts = [];
+    [1, 2, 3, 4, 5].forEach(function(k) {
+      var cb = document.getElementById('tv-part-chk-' + k);
+      if (cb && cb.checked) parts.push(k);
+    });
+    if (!parts.length) {
       if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ Vui lòng tích chọn ít nhất 1 nhiệm vụ (Phần I–V)!'; }
-      return;
+      return Promise.resolve(false);
     }
-    try { if (typeof window.gtag === 'function') window.gtag('event', 'teacher_assignment_created', { type: 'vocab', export_mode: String(mode || '') }); } catch (e) {}
-    if (mode === 'zalo') {
-      var token = encodeTask(cfg);
-      var base = (location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname);
-      var url = base + '?vtask=' + token;
-      window._tvLastLink = url;
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(function(){});
-      if (msg) {
-        msg.style.color = '#15803d';
-        msg.innerHTML = '✅ Đã tạo &amp; copy link giao bài (' + cfg.words.length + ' từ • ' + cfg.parts.length + ' phần)!<br/>' +
-          '<a href="' + url + '" style="color:#0284c7;text-decoration:underline;word-break:break-all;">' + esc(url.slice(0, 110)) + '...</a><br/>' +
-          '<button type="button" id="tv-open-preview-btn" onclick="document.getElementById(\'g6-tc-modal\').style.display=\'none\';window.tvOpenStudentRoom(window._tvLastCfg);" style="margin-top:6px;background:#8b5cf6;color:#fff;border:none;border-bottom:3px solid #6d28d9;padding:6px 12px;border-radius:8px;font-weight:800;cursor:pointer;">👁️ Mở Thử Phòng Học Học Sinh</button>';
+    if (msg) { msg.style.color = '#0284c7'; msg.textContent = '⏳ Đang tự động tra từ loại, IPA, nghĩa tiếng Việt & câu ngữ cảnh...'; }
+
+    return collectWordsAsync().then(function(words) {
+      if (!words.length) {
+        if (msg) { msg.style.color = '#dc2626'; msg.textContent = '⚠️ Vui lòng chọn hoặc nhập ít nhất 1 từ tiếng Anh!'; }
+        return false;
       }
-      window._tvLastCfg = cfg;
-      return;
-    }
-    var sheetHtml = tvBuildWorksheetHtml(cfg);
-    if (mode === 'pdf') {
-      if (typeof window.openG6PdfReport === 'function') {
-        window.openG6PdfReport('teacher_exam', sheetHtml, '📚 PHIẾU GIAO TỪ MỚI & CỤM TỪ MỚI');
+      var cfg = { t: title, g: String(g), parts: parts, words: words };
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'teacher_assignment_created', { type: 'vocab', export_mode: String(mode || '') }); } catch (e) {}
+      if (mode === 'zalo') {
+        var token = encodeTask(cfg);
+        var base = (location.protocol === 'file:' ? location.href.split('?')[0] : location.origin + location.pathname);
+        var url = base + '?vtask=' + token;
+        window._tvLastLink = url;
+        window._tvLastCfg = cfg;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(function(){});
+        if (msg) {
+          msg.style.color = '#15803d';
+          msg.innerHTML = '✅ Đã tra từ điển &amp; tạo link giao bài (' + cfg.words.length + ' từ • ' + cfg.parts.length + ' phần)!<br/>' +
+            '<a href="' + url + '" style="color:#0284c7;text-decoration:underline;word-break:break-all;">' + esc(url.slice(0, 95)) + '...</a><br/>' +
+            '<button type="button" id="tv-open-preview-btn" onclick="document.getElementById(\'g6-tc-modal\').style.display=\'none\';window.tvOpenStudentRoom(window._tvLastCfg);" style="margin-top:6px;background:#8b5cf6;color:#fff;border:none;border-bottom:3px solid #6d28d9;padding:6px 12px;border-radius:8px;font-weight:800;cursor:pointer;">👁️ Mở Thử Phòng Học Học Sinh</button>';
+        }
+        return true;
       }
-      if (msg) { msg.style.color = '#0369a1'; msg.textContent = '✅ Đã mở bản xem trước PDF A4 (' + cfg.words.length + ' từ)!'; }
-      return;
-    }
-    if (mode === 'word') {
-      var wordDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Phieu Tu Moi</title><style>body{font-family:Arial,sans-serif;font-size:12pt;}table{border-collapse:collapse;}</style></head><body>' + sheetHtml + '</body></html>';
-      try {
-        var blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'Phieu_Tu_Moi_Lop' + cfg.g + '.doc';
-        document.body.appendChild(a); a.click();
-        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-        if (msg) { msg.style.color = '#1d4ed8'; msg.textContent = '✅ Đã tải file Word: ' + a.download + '!'; }
-      } catch (e) {}
-    }
+      var sheetHtml = tvBuildWorksheetHtml(cfg);
+      if (mode === 'pdf') {
+        if (typeof window.openG6PdfReport === 'function') {
+          window.openG6PdfReport('teacher_exam', sheetHtml, '📚 PHIẾU GIAO TỪ MỚI & CỤM TỪ MỚI');
+        }
+        if (msg) { msg.style.color = '#0369a1'; msg.textContent = '✅ Đã mở bản xem trước PDF A4 (' + cfg.words.length + ' từ)!'; }
+        return true;
+      }
+      if (mode === 'word') {
+        var wordDoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Phieu Tu Moi</title><style>@page{size:A4;margin:1.8cm;}body{font-family:"Times New Roman",serif;font-size:12pt;}table{border-collapse:collapse;}</style></head><body>' + sheetHtml + '</body></html>';
+        try {
+          var blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'Phieu_Tu_Moi_Lop' + cfg.g + '.doc';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+          if (msg) { msg.style.color = '#1d4ed8'; msg.textContent = '✅ Đã tải file Word: ' + a.download + '!'; }
+        } catch (e) {}
+        return true;
+      }
+      return true;
+    });
   };
 
   function upgradeTeacherModalTo2Tabs() {
@@ -380,7 +770,6 @@
     m.dataset.tvUpgraded = '1';
     inner.style.maxWidth = '720px';
 
-    // Keep existing header (child 0), wrap remaining children into #tc-panel-exam
     var header = inner.children[0];
     if (header) {
       var titleEl = header.querySelector('strong');
@@ -400,35 +789,58 @@
     vocabPanel.id = 'tc-panel-vocab';
     vocabPanel.style.display = 'none';
     vocabPanel.innerHTML =
-      '<div style="display:grid;gap:8px;font-size:12.5px;">' +
+      '<div style="display:grid;gap:9px;font-size:12.5px;">' +
         '<div><label style="font-weight:800;display:block;margin-bottom:3px;">1. Tiêu đề bài giao:</label>' +
-          '<input id="tv-title-inp" value="Bài Tập Từ Mới Tuần Này" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;"/></div>' +
-        '<div style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:10px;padding:9px;">' +
-          '<div style="font-weight:800;color:#5b21b6;margin-bottom:5px;">2A. Chọn nhanh từ kho SGK (tích chọn/bỏ từng từ):</div>' +
+          '<input id="tv-title-inp" value="Bài Tập Từ Mới Tuần Này" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;"/></div>' +
+        /* Independent 2A / 2B sub-tab bar */
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+          '<button type="button" id="tv-subtab-2a" onclick="window.tvSwitchSubTab(\'2a\')" style="padding:8px 8px;border:none;border-bottom:4px solid #5b21b6;border-radius:10px;background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;">📚 Từ Có Sẵn Theo Unit</button>' +
+          '<button type="button" id="tv-subtab-2b" onclick="window.tvSwitchSubTab(\'2b\')" style="padding:8px 8px;border:none;border-bottom:3px solid #cbd5e1;border-radius:10px;background:#f1f5f9;color:#334155;font-weight:800;font-size:12.5px;cursor:pointer;">✍️ Từ Mới / Cụm Từ Tự Nhập</button>' +
+        '</div>' +
+        /* Sub-Tab 2A: SGK Unit Words */
+        '<div id="tv-box-2a" style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-radius:10px;padding:9px;">' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
             '<select id="tv-g-sel" onchange="window.tvLoadGradeForVocab(this.value)" style="padding:6px 8px;border:1.5px solid #c4b5fd;border-radius:7px;font-weight:800;">' +
-              '<option value="6">📘 Lớp 6</option><option value="7">📗 Lớp 7</option><option value="8">📙 Lớp 8</option><option value="9">📕 Lớp 9</option><option value="10">🎓 Ôn Thi Vào 10</option>' +
-              '<option value="thpt10">🏛️ Lớp 10 (THPT)</option><option value="thpt11">🚀 Lớp 11 (THPT)</option><option value="thpt12">👑 Lớp 12 (THPT)</option><option value="daihoc">🎯 Thực Chiến Thi Đại Học</option>' +
-              '<option value="ielts">🌍 Luyện Thi IELTS</option><option value="sat">🇺🇸 Digital SAT (RW)</option><option value="vstep">🎓 VSTEP (B1 – B2)</option><option value="toeic">💼 Luyện Thi TOEIC</option>' +
+              '<optgroup label="THCS &amp; Tuyển Sinh 10">' +
+                '<option value="6">📘 Lớp 6</option><option value="7">📗 Lớp 7</option><option value="8">📙 Lớp 8</option><option value="9">📕 Lớp 9</option><option value="10">🎓 Ôn Thi Vào 10</option>' +
+              '</optgroup>' +
+              '<optgroup label="THPT &amp; Thi Đại Học">' +
+                '<option value="thpt10">🏛️ Lớp 10 (THPT)</option><option value="thpt11">🚀 Lớp 11 (THPT)</option><option value="thpt12">👑 Lớp 12 (THPT)</option><option value="daihoc">🎯 Thực Chiến Thi Đại Học</option>' +
+              '</optgroup>' +
+              '<optgroup label="Chứng Chỉ Quốc Tế">' +
+                '<option value="ielts">🌍 Luyện Thi IELTS</option><option value="sat">🇺🇸 Digital SAT (RW)</option><option value="vstep">🎓 VSTEP (B1 – B2)</option><option value="toeic">💼 Luyện Thi TOEIC</option>' +
+              '</optgroup>' +
             '</select>' +
             '<select id="tv-u-sel" onchange="window.tvLoadUnitWords()" style="flex:1;min-width:160px;padding:6px 8px;border:1.5px solid #c4b5fd;border-radius:7px;font-weight:700;"></select>' +
-            '<button type="button" onclick="window.tvPushSelectedWords()" style="background:#8b5cf6;color:#fff;border:none;border-bottom:3px solid #6d28d9;padding:6px 10px;border-radius:8px;font-weight:800;cursor:pointer;">➕ Nạp vào danh sách</button>' +
           '</div>' +
-          '<div id="tv-unit-words-box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px;max-height:130px;overflow-y:auto;"></div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px;">' +
+            '<span id="tv-sel-word-cnt" style="font-size:11.5px;font-weight:800;color:#5b21b6;">Đã chọn: 0 từ</span>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:4px;">' +
+              '<button type="button" onclick="window.tvQuickPickWords(8)" style="padding:3px 7px;border-radius:6px;border:1px solid #c4b5fd;background:#fff;color:#5b21b6;font-size:11px;font-weight:800;cursor:pointer;">Chọn 8 từ</button>' +
+              '<button type="button" onclick="window.tvQuickPickWords(12)" style="padding:3px 7px;border-radius:6px;border:1px solid #c4b5fd;background:#fff;color:#5b21b6;font-size:11px;font-weight:800;cursor:pointer;">Chọn 12 từ</button>' +
+              '<button type="button" onclick="window.tvQuickPickWords(20)" style="padding:3px 7px;border-radius:6px;border:1px solid #c4b5fd;background:#ede9fe;color:#5b21b6;font-size:11px;font-weight:800;cursor:pointer;">Tối đa 20 từ</button>' +
+              '<button type="button" onclick="window.tvQuickPickWords(0)" style="padding:3px 7px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-size:11px;font-weight:800;cursor:pointer;">Bỏ chọn</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="tv-unit-words-box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px;max-height:195px;overflow-y:auto;"></div>' +
         '</div>' +
-        '<div><label style="font-weight:800;display:block;margin-bottom:3px;">2B. Hoặc tự nhập / dán (mẫu: <code>từ | loại | IPA | nghĩa</code> hoặc <code>từ - nghĩa</code>):</label>' +
-          '<textarea id="tv-custom-ta" rows="4" placeholder="VD:\nput off - trì hoãn\nheritage | n | /ˈherɪtɪdʒ/ | di sản" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:12.5px;"></textarea></div>' +
-        '<div style="background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:10px;padding:9px;">' +
-          '<div style="font-weight:800;color:#0369a1;margin-bottom:5px;">3. Tích chọn nhiệm vụ giao cho học sinh (5 Phần):</div>' +
+        /* Sub-Tab 2B: Pure English Custom Words (auto-enriched!) */
+        '<div id="tv-box-2b" style="display:none;background:#f0f9ff;border:1.5px solid #7dd3fc;border-radius:10px;padding:9px;">' +
+          '<div style="font-weight:800;color:#0369a1;margin-bottom:4px;">Chỉ cần gõ / dán mỗi dòng 1 từ hoặc cụm từ tiếng Anh (tự động tra Từ loại, IPA, Nghĩa Việt &amp; Câu ví dụ):</div>' +
+          '<textarea id="tv-custom-ta" rows="5" placeholder="trend\naccessory\nsoftware engineer\nfashion designer\ndestroy" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #38bdf8;border-radius:8px;font-family:inherit;font-size:13px;font-weight:700;"></textarea>' +
+          '<div style="font-size:11px;color:#475569;margin-top:3px;">💡 Nếu thầy cô lỡ dán kèm số thứ tự hay nghĩa cũ, hệ thống tự bóc tách giữ đúng từ tiếng Anh.</div>' +
+        '</div>' +
+        '<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:9px;">' +
+          '<div style="font-weight:800;color:#15803d;margin-bottom:5px;">Tích chọn nhiệm vụ giao cho học sinh (5 Phần):</div>' +
           '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-1" checked/> Phần I. Nghe Phát Âm &amp; Xếp Chữ Cái Nhớ Mặt Từ</label>' +
-          '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-2" checked/> Phần II. Luyện Đọc Phát Âm AI (chấm điểm, chỉ lỗi &amp; nghe lại giọng mình)</label>' +
-          '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-3" checked/> Phần III. Điền Từ Mới Vào Chỗ Trống (8 Câu Ngữ Cảnh)</label>' +
+          '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-2" checked/> Phần II. Luyện Đọc Phát Âm AI &amp; Nghe Lại Giọng Em</label>' +
+          '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-3" checked/> Phần III. Điền Từ Mới Vào Chỗ Trống Theo Ngữ Cảnh (1 từ = 1 câu)</label>' +
           '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-4" checked/> Phần IV. Đặt 1 Câu Tiếng Anh Ứng Dụng Cho Mỗi Từ Mới</label>' +
           '<label style="display:flex;gap:6px;margin:3px 0;font-weight:700;"><input type="checkbox" id="tv-part-chk-5" checked/> Phần V. Trắc Nghiệm Kiểm Tra Nghĩa Nhanh</label>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:7px;">' +
-          '<button type="button" id="tv-btn-zalo" onclick="window.tvExport(\'zalo\')" style="background:#22c55e;color:#fff;border:none;border-bottom:4px solid #15803d;padding:9px 13px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">🔗 Tạo Link Giao Bài (Gửi Zalo)</button>' +
-          '<button type="button" id="tv-btn-pdf" onclick="window.tvExport(\'pdf\')" style="background:#ef4444;color:#fff;border:none;border-bottom:4px solid #b91c1c;padding:9px 13px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">📕 Xuất Phiếu Từ Mới PDF A4</button>' +
+          '<button type="button" id="tv-btn-zalo" onclick="window.tvExport(\'zalo\')" style="background:#22c55e;color:#fff;border:none;border-bottom:4px solid #15803d;padding:9px 13px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">🔗 Tạo Link Zalo</button>' +
+          '<button type="button" id="tv-btn-pdf" onclick="window.tvExport(\'pdf\')" style="background:#ef4444;color:#fff;border:none;border-bottom:4px solid #b91c1c;padding:9px 13px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">📕 Xuất File PDF A4</button>' +
           '<button type="button" id="tv-btn-word" onclick="window.tvExport(\'word\')" style="background:#2563eb;color:#fff;border:none;border-bottom:4px solid #1d4ed8;padding:9px 13px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">📄 Tải File Word (.doc)</button>' +
         '</div>' +
         '<div id="tv-export-msg" style="font-size:12.5px;font-weight:800;word-break:break-all;"></div>' +
@@ -439,7 +851,6 @@
     inner.appendChild(vocabPanel);
   }
 
-  // Wrap openG6TeacherUnitModal so 2-Tab upgrade always applies
   var origOpen = window.openG6TeacherUnitModal;
   window.openG6TeacherUnitModal = function() {
     if (typeof origOpen === 'function') origOpen();
@@ -469,11 +880,23 @@
     return a;
   }
 
+  // STRICT Latin letters only (a-z, A-Z) for Word Scramble!
   function buildScramble(word) {
-    var chars = word.replace(/\s+/g, '').split('');
-    var s = shuf(chars);
-    if (s.join('') === chars.join('') && s.length > 1) s.reverse();
+    var letters = String(word || '').replace(/[^a-zA-Z]/g, '').split('');
+    var s = shuf(letters);
+    if (s.join('') === letters.join('') && s.length > 1) s.reverse();
     return s;
+  }
+  function formatPhraseProgress(word, pickedLetters) {
+    var groups = String(word || '').trim().split(/\s+/);
+    var pos = 0;
+    return groups.map(function(gw) {
+      var len = gw.replace(/[^a-zA-Z]/g, '').length;
+      var chunk = pickedLetters.slice(pos, pos + len);
+      pos += len;
+      if (!chunk.length) return '_'.repeat(Math.min(len, 6));
+      return chunk + (chunk.length < len ? '_'.repeat(Math.min(len - chunk.length, 4)) : '');
+    }).join('   ');
   }
 
   window.tvPlayWord = function(w, rate) {
@@ -485,7 +908,7 @@
     if (!st || st.done || st.picked.indexOf(ci) !== -1) return;
     st.picked.push(ci);
     var built = st.picked.map(function(idx){ return st.pool[idx]; }).join('').toLowerCase();
-    var target = window.tvState.cfg.words[wi].w.replace(/\s+/g, '').toLowerCase();
+    var target = window.tvState.cfg.words[wi].w.replace(/[^a-zA-Z]/g, '').toLowerCase();
     if (built.length === target.length) {
       st.done = (built === target);
       st.bad = !st.done;
@@ -502,7 +925,7 @@
   };
   window.tvScHint = function(wi) {
     var st = window.tvState.scramble[wi];
-    var target = window.tvState.cfg.words[wi].w.replace(/\s+/g, '');
+    var target = window.tvState.cfg.words[wi].w.replace(/[^a-zA-Z]/g, '');
     var okPref = [];
     for (var i = 0; i < st.picked.length; i++) {
       if (st.pool[st.picked[i]].toLowerCase() === target[i].toLowerCase()) okPref.push(st.picked[i]);
@@ -521,14 +944,9 @@
     window.tvRenderRoom();
   };
 
-  // Safe SpeechRecognition + MediaRecorder for Part II (zero crash without physical mic!)
   window.tvReplayOwnVoice = function(wi) {
     var url = window.tvRecUrls[wi];
-    var status = document.getElementById('tv-rec-msg-' + wi);
-    if (!url) {
-      if (status) status.innerHTML = 'ℹ️ Chưa có bản ghi giọng em cho từ này. Hãy bấm <b>🎤 Bấm Để Đọc</b> trên thiết bị có Micro để ghi &amp; nghe lại nhé!';
-      return;
-    }
+    if (!url) return;
     try { new Audio(url).play(); } catch (e) {}
   };
 
@@ -539,8 +957,7 @@
     var sWords = sNorm.split(/\s+/).filter(Boolean);
     var ok = 0, tokensHtml = [], wrongWords = [];
     tWords.forEach(function(tw) {
-      var hit = sWords.indexOf(tw) !== -1;
-      if (hit) {
+      if (sWords.indexOf(tw) !== -1) {
         ok++;
         tokensHtml.push('<span style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:2px 8px;border-radius:7px;font-weight:800;">✅ ' + esc(tw) + '</span>');
       } else {
@@ -549,60 +966,57 @@
       }
     });
     var pct = Math.round((ok / Math.max(1, tWords.length)) * 100);
+    var tip = wrongWords.length ? ('💡 Cần sửa: chạm từ màu đỏ để nghe chậm 0.68× rồi đọc lại rõ âm đầu & âm cuối!') : '🎉 Đọc rất chuẩn!';
     window.tvState.pron[wi] = {
-      pct: pct,
-      heard: spokenTxt || '(chưa nghe rõ)',
-      wrongWords: wrongWords,
-      html: '<div style="margin-top:6px;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;font-size:12.5px;">' +
-        '<b>Điểm phát âm: <span style="color:' + (pct>=80?'#15803d':'#dc2626') + ';">' + pct + '%</span></b> • AI nghe: <i>"' + esc(spokenTxt || '...') + '"</i>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;">' + tokensHtml.join('') + '</div>' +
-        (wrongWords.length ? '<div style="margin-top:5px;color:#b45309;font-weight:700;">💡 Cần sửa: chạm từ màu đỏ để nghe chậm 0.68× rồi đọc rõ lại âm đầu &amp; âm cuối!</div>' : '<div style="margin-top:5px;color:#15803d;font-weight:700;">🌟 Chuẩn xác hoàn toàn!</div>') +
-      '</div>'
+      pct: pct, wrongWords: wrongWords, heard: spokenTxt,
+      html: '<div style="margin-top:6px;padding:8px;background:#fff;border:1.5px solid #cbd5e1;border-radius:9px;">' +
+        '<div style="font-size:12.5px;font-weight:800;margin-bottom:4px;">Điểm phát âm: <span style="color:' + (pct >= 80 ? '#15803d' : (pct >= 50 ? '#b45309' : '#dc2626')) + ';">' + pct + '%</span> • AI nghe: <i>"' + esc(spokenTxt || 'chưa rõ') + '"</i></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + tokensHtml.join('') + '</div>' +
+        '<div style="font-size:11.5px;font-weight:700;color:#92400e;margin-top:4px;">' + tip + '</div></div>'
     };
     window.tvRenderRoom();
   };
 
   window.tvRecordPron = function(wi) {
     var msg = document.getElementById('tv-rec-msg-' + wi);
-    var target = window.tvState.cfg.words[wi].w;
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      if (msg) msg.innerHTML = '⚠️ Trình duyệt/thiết bị này chưa có Micro trực tiếp. Em vẫn bấm <b>🔊 Nghe Giọng Mẫu</b> để luyện đọc nhé!';
+      if (msg) msg.textContent = '⚠️ Thiết bị/trình duyệt không hỗ trợ nhận diện giọng nói. Dùng Chrome để đọc chấm điểm AI nhé!';
       return;
     }
-    // Start MediaRecorder softly (non-blocking, zero crash if denied/missing)
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
-      var chunks = [];
+    var mediaRec = null, chunks = [];
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof window.MediaRecorder === 'function') {
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
-        window.tvMediaStream = stream;
-        var mr = new MediaRecorder(stream);
-        window.tvActiveRecorder = mr;
-        mr.ondataavailable = function(ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-        mr.onstop = function() {
-          try {
-            var blob = new Blob(chunks, { type: 'audio/webm' });
-            window.tvRecUrls[wi] = URL.createObjectURL(blob);
-            stream.getTracks().forEach(function(tr){ tr.stop(); });
-          } catch (e) {}
-        };
-        mr.start();
-        setTimeout(function(){ try { if (mr.state === 'recording') mr.stop(); } catch (e) {} }, 4500);
-      }).catch(function() {
-        // Silent graceful fallback — no JS crash!
-      });
+        try {
+          mediaRec = new window.MediaRecorder(stream);
+          chunks = [];
+          mediaRec.ondataavailable = function(e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          mediaRec.onstop = function() {
+            if (chunks.length) {
+              var blob = new Blob(chunks, { type: 'audio/webm' });
+              if (window.tvRecUrls[wi]) try { URL.revokeObjectURL(window.tvRecUrls[wi]); } catch (e) {}
+              window.tvRecUrls[wi] = URL.createObjectURL(blob);
+              window.tvRenderRoom(); // Unlocks orange Replay Own Voice button!
+            }
+            stream.getTracks().forEach(function(t) { t.stop(); });
+          };
+          mediaRec.start();
+        } catch (err) {}
+      }).catch(function() {});
     }
     try {
       var rec = new SR();
       rec.lang = 'en-US';
       rec.interimResults = false;
-      if (msg) msg.textContent = '🎙️ Đang nghe... Em đọc to "' + target + '" nhé!';
-      rec.onresult = function(e) {
-        try { if (window.tvActiveRecorder && window.tvActiveRecorder.state === 'recording') window.tvActiveRecorder.stop(); } catch (err) {}
-        window.tvEvaluatePron(wi, (e.results[0][0].transcript || '').trim());
+      if (msg) msg.textContent = '🎙️ Đang nghe em đọc "' + window.tvState.cfg.words[wi].w + '"...';
+      rec.onresult = function(ev) {
+        var said = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : '';
+        if (mediaRec && mediaRec.state === 'recording') try { mediaRec.stop(); } catch (e) {}
+        window.tvEvaluatePron(wi, said);
       };
       rec.onerror = function() {
-        try { if (window.tvActiveRecorder && window.tvActiveRecorder.state === 'recording') window.tvActiveRecorder.stop(); } catch (err) {}
-        if (msg) msg.textContent = '⚠️ Không nghe rõ giọng hoặc chưa cấp quyền Micro. Em hãy thử lại nhé!';
+        if (mediaRec && mediaRec.state === 'recording') try { mediaRec.stop(); } catch (e) {}
+        if (msg) msg.textContent = '⚠️ Chưa nghe rõ giọng, em bấm thử lại nhé!';
       };
       rec.start();
     } catch (e) {
@@ -610,46 +1024,277 @@
     }
   };
 
-  // Part IV auto 3-criteria sentence checker
-  window.tvCheckSent = function(wi) {
-    var inp = document.getElementById('tv-sent-inp-' + wi);
-    var val = (inp ? inp.value : '').trim();
-    var target = window.tvState.cfg.words[wi].w.toLowerCase();
-    var hasWord = val.toLowerCase().indexOf(target) !== -1;
+  // ==================== PART IV: VIETLIISH + LANGUAGETOOL AUTO-REWRITE ENGINE (v94) ====================
+  var VIET_ADJS = 'popular|famous|expensive|cheap|beautiful|nice|good|bad|big|small|new|old|modern|ancient|important|useful|helpful|interesting|boring|exciting|friendly|kind|shy|lazy|tidy|clean|dirty|noisy|quiet|bright|dark|crowded|peaceful|convenient|happy|sad|smart|clever|creative|active|confident|healthy|strong|weak|tall|short|long|wide|narrow|heavy|light|fresh|delicious|tasty|funny|amazing|wonderful|dangerous|safe|difficult|easy|hard|soft|warm|cold|hot|cool|young|rich|poor|busy|free|lucky|polite|rude|strict|calm|brave|special|traditional|sustainable|global|local|digital|smart|portable|comfortable|valuable|unique|rare|common|simple|natural|green|blue|red|white|black|yellow|pink|purple|orange';
+  var VIET_NOUN_RX = '(?:software engineer|fashion designer|community helper|boarding school|town house|country house|living room|art gallery|railway station|floating market|space station|nursing home|concert hall|musical instrument|horror film|solar panel|wind turbine|school bag|pencil case|pencil sharpener|trend|accessory|video|movie|film|dress|shirt|book|school|house|home|room|desk|city|town|village|park|river|friend|student|teacher|doctor|engineer|designer|worker|job|career|game|sport|song|story|idea|plan|habit|food|dish|drink|lesson|class|test|exam|app|website|phone|laptop|robot|car|bus|bike|bicycle|bag|watch|hat|shoe|flower|tree|garden|beach|island|mountain|problem|solution|hobby|music|art|festival|energy|planet|animal|pet|library|canteen|playground|wardrobe|experiment|neighbourhood|neighborhood|rubbish|uniform|compass|calculator|notebook|classroom|subject|classmate|artisan|pottery|heritage|environment|pollution|scholarship|confidence|technology)';
+  var COUNTABLE_SG_RX = '^(?:trend|accessory|software engineer|fashion designer|community helper|student|teacher|doctor|engineer|designer|worker|friend|classmate|school|house|home|room|desk|city|town|village|park|river|book|notebook|pen|pencil|bag|watch|phone|laptop|robot|car|bus|bike|bicycle|dress|shirt|hat|film|movie|video|game|sport|song|story|idea|plan|habit|lesson|problem|solution|hobby|festival|planet|animal|pet|library|canteen|playground|wardrobe|experiment|uniform|compass|calculator|classroom|subject|artisan|scholarship|job|career)$';
+
+  function capitalizeAndPunctuate(s) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    s = s.replace(/\s+([.,!?;:])/g, '$1');
+    // Capitalize first letter
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    // Ensure terminal punctuation
+    if (!/[.!?]$/.test(s)) s += '.';
+    return s;
+  }
+
+  // Step 1: Deterministic Vietlish grammar & word-order fixer
+  function applyVietlishFixes(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    var reasons = [];
+    if (!s) return { text: '', reasons: [] };
+
+    // 1a. Social platforms & brand casing / preposition ("in Tiktok" -> "on TikTok")
+    var p1 = s.replace(/\bin\s+(tiktok|facebook|youtube|instagram|zalo)\b/gi, function(_, plat) {
+      var map = { tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', instagram: 'Instagram', zalo: 'Zalo' };
+      reasons.push('Dùng giới từ "on" cho mạng xã hội (on ' + map[plat.toLowerCase()] + ')');
+      return 'on ' + map[plat.toLowerCase()];
+    });
+    if (p1 !== s) s = p1;
+    s = s.replace(/\btiktok\b/gi, 'TikTok').replace(/\bfacebook\b/gi, 'Facebook').replace(/\byoutube\b/gi, 'YouTube').replace(/\binstagram\b/gi, 'Instagram').replace(/\bzalo\b/gi, 'Zalo');
+
+    // 1b. Linking/desire verb missing "to" ("is become" -> "is to become", "want become" -> "want to become")
+    var p2 = s.replace(/\b(is|was|are|were|want|wants|wanted|hope|hopes|decide|decided|try|tries|need|needs|plan|plans|learn|learns|like|likes|love|loves|would like|prefer)\s+(become|be|go|do|make|learn|study|buy|build|create|protect|preserve|help|work|live|travel|visit|play|read|write|speak|listen|watch|eat|drink|save|reduce|recycle|improve|develop|achieve|join|find|give|take|keep)\b/gi, function(_, v1, v2) {
+      reasons.push('Thiếu "to" trước động từ nguyên mẫu (' + v1 + ' to ' + v2 + ')');
+      return v1 + ' to ' + v2;
+    });
+    if (p2 !== s) s = p2;
+
+    // 1c. Vietlish "has/have + very + noun + adj" -> "has/have a very + adj + noun"
+    var rxVeryInv = new RegExp('\\b(very|really|quite|so)\\s+(' + VIET_NOUN_RX + ')\\s+(' + VIET_ADJS + ')\\b', 'gi');
+    var p3 = s.replace(rxVeryInv, function(_, adv, noun, adj) {
+      reasons.push('Lỗi đặt tính từ sau danh từ (' + adv + ' ' + adj + ' ' + noun + ')');
+      return adv + ' ' + adj + ' ' + noun;
+    });
+    if (p3 !== s) s = p3;
+
+    // 1d. Vietlish "noun + adj" inversion (e.g. "software engineer famous" -> "famous software engineer", "trend popular" -> "popular trend")
+    var rxNounAdj = new RegExp('\\b(' + VIET_NOUN_RX + ')\\s+(' + VIET_ADJS + ')\\b', 'gi');
+    var p4 = s.replace(rxNounAdj, function(full, noun, adj, offset, whole) {
+      // Skip valid predicative structures like "The room is very..." (preceded by no noun issue)
+      var before = whole.slice(0, offset).trim().toLowerCase();
+      // Keep valid "make/keep/find/consider + noun + adj" (e.g. "keep his desk tidy", "make the room bright")
+      if (/\b(make|makes|made|keep|keeps|kept|find|finds|found|feel|feels|consider|paint|painted|call|called)\s+(?:my|your|his|her|our|their|the|this|that|a|an)?$/.test(before)) {
+        return full;
+      }
+      // Keep valid "to be + noun" not matching here; here noun is followed directly by standalone adjective
+      // Also avoid flipping if followed by a preposition indicating valid complement like "famous for" / "good at" / "full of"
+      var after = whole.slice(offset + full.length).trim().toLowerCase();
+      if (/^(for|at|with|of|to|about|from|in)\b/.test(after) && /\b(famous|good|bad|interested|excited|proud|afraid|fond|keen|ready|full|different|similar|familiar|popular)\b/i.test(adj)) {
+        // Still flip when immediately after article/linking verb like "a software engineer famous for..." -> "a famous software engineer for" only if clearly Vietlish? Keep simple: flip if no preposition OR preceded by is/has/a/an
+        if (!/\b(a|an|is|was|are|were|very|really)\s*$/.test(before)) return full;
+      }
+      reasons.push('Lỗi đặt tính từ sau danh từ (' + adj + ' ' + noun + ')');
+      return adj + ' ' + noun;
+    });
+    if (p4 !== s) s = p4;
+
+    // 1e. Missing article "a/an" before singular countable (adj/adv+adj) + noun phrase
+    var rxMissingArt = new RegExp('\\b(is|was|has|have|am|are|become|became|want to be|wants to be)\\s+((?:(?:very|really|quite)\\s+)?(?:' + VIET_ADJS + ')\\s+)?(' + VIET_NOUN_RX + ')\\b', 'gi');
+    var p5 = s.replace(rxMissingArt, function(full, verb, mod, noun, offset, whole) {
+      mod = mod || '';
+      var nLow = noun.toLowerCase();
+      if (!new RegExp(COUNTABLE_SG_RX, 'i').test(nLow)) return full;
+      var beforeCheck = (mod + noun).trim().toLowerCase();
+      var nextPart = whole.slice(offset + full.length);
+      // Skip if pluralized noun immediately or followed by another noun modifier (e.g. "is trend video")
+      if (/^s\b/i.test(nextPart)) return full;
+      var firstWord = beforeCheck.split(/\s+/)[0];
+      var art = /^[aeiou]/i.test(firstWord) ? 'an' : 'a';
+      reasons.push('Thiếu mạo từ "' + art + '" trước cụm danh từ đếm được số ít');
+      return verb + ' ' + art + ' ' + (mod + noun).trim();
+    });
+    if (p5 !== s) s = p5;
+
+    // Avoid accidental double articles ("a a", "an a")
+    s = s.replace(/\b(a|an|the)\s+(a|an)\b/gi, '$1');
+
+    // Clean punctuation/capitalization
+    var origTrim = String(raw || '').trim();
+    s = capitalizeAndPunctuate(s);
+    if (!reasons.length && origTrim && s !== origTrim) {
+      if (!/^[A-Z]/.test(origTrim)) reasons.push('Viết hoa chữ cái đầu câu');
+      if (!/[.!?]$/.test(origTrim)) reasons.push('Thiếu dấu chấm kết thúc câu');
+    }
+    return { text: s, reasons: reasons };
+  }
+
+  // Step 2: LanguageTool API (reverse-offset replacement so indices never drift!)
+  function fetchLanguageToolFixes(text) {
+    return new Promise(function(resolve) {
+      var done = false;
+      var timer = setTimeout(function() { if (!done) { done = true; resolve(null); } }, 3600);
+      try {
+        var body = 'text=' + encodeURIComponent(text) + '&language=en-US';
+        fetch('https://api.languagetool.org/v2/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body
+        }).then(function(r) {
+          if (!r.ok) throw new Error('lt ' + r.status);
+          return r.json();
+        }).then(function(json) {
+          if (!done) { done = true; clearTimeout(timer); resolve(json); }
+        }).catch(function() {
+          if (!done) { done = true; clearTimeout(timer); resolve(null); }
+        });
+      } catch (e) {
+        if (!done) { done = true; clearTimeout(timer); resolve(null); }
+      }
+    });
+  }
+
+  function applyLanguageToolMatches(text, ltJson) {
+    if (!ltJson || !Array.isArray(ltJson.matches) || !ltJson.matches.length) {
+      return { text: text, ltReasons: [] };
+    }
+    // Filter out noisy stylistic rules & sort DESCENDING by offset!
+    var ignoredRules = {
+      'WHITESPACE_RULE': 1,
+      'EN_QUOTES': 1,
+      'UPPERCASE_SENTENCE_START': 1,
+      'MORFOLOGIK_RULE_EN_US': 0
+    };
+    var matches = ltJson.matches.filter(function(m) {
+      if (!m || !Array.isArray(m.replacements) || !m.replacements[0] || typeof m.offset !== 'number') return false;
+      var rid = m.rule && m.rule.id ? m.rule.id : '';
+      if (ignoredRules[rid]) return false;
+      // Don't corrupt brand names like TikTok/Viet Nam/Zalo or common VN names
+      var frag = text.slice(m.offset, m.offset + m.length);
+      if (/^(TikTok|Zalo|Viet|Nam|Mai|Lan|Hoa|Minh|Phong|Hanoi|Ha Noi|Da Nang|Pho|Ao dai)$/i.test(frag)) return false;
+      return true;
+    }).sort(function(a, b) { return b.offset - a.offset; });
+
+    var out = text;
+    var ltReasons = [];
+    var lastEnd = out.length + 1;
+    matches.forEach(function(m) {
+      if (m.offset + m.length > lastEnd) return; // avoid overlapping edits
+      var rep = String(m.replacements[0].value || '');
+      if (!rep) return;
+      var orig = out.slice(m.offset, m.offset + m.length);
+      if (orig === rep) return;
+      out = out.slice(0, m.offset) + rep + out.slice(m.offset + m.length);
+      lastEnd = m.offset;
+      ltReasons.push('Sửa "' + orig + '" → "' + rep + '"');
+    });
+    return { text: capitalizeAndPunctuate(out), ltReasons: ltReasons };
+  }
+
+  window.rewriteStudentSentence = function(sentence, targetWord) {
+    var orig = String(sentence || '').trim();
+    if (!orig) {
+      return Promise.resolve({ original: '', rewritten: '', grammarOk: false, errorCount: 1, reasons: ['Chưa nhập câu'], usedApi: false });
+    }
+    var step1 = applyVietlishFixes(orig);
+    var curText = step1.text;
+    var allReasons = step1.reasons.slice();
+    return fetchLanguageToolFixes(curText).then(function(ltJson) {
+      var usedApi = !!ltJson;
+      if (ltJson) {
+        var step2 = applyLanguageToolMatches(curText, ltJson);
+        if (step2.ltReasons.length) {
+          curText = step2.text;
+          step2.ltReasons.forEach(function(r) {
+            if (allReasons.indexOf(r) === -1) allReasons.push(r);
+          });
+        }
+      }
+      var normOrig = orig.replace(/\s+/g, ' ').trim();
+      var grammarOk = (allReasons.length === 0) && (curText === normOrig);
+      return {
+        original: orig,
+        rewritten: curText,
+        grammarOk: grammarOk,
+        errorCount: allReasons.length,
+        reasons: allReasons,
+        usedApi: usedApi
+      };
+    });
+  };
+
+  // Part IV: smart keyword matcher supporting simple inflections (-s/-es/-ed/-ing/-ies)
+  function sentenceContainsInflected(sentence, word) {
+    var sLow = String(sentence || '').toLowerCase();
+    var wLow = String(word || '').toLowerCase().trim();
+    if (!wLow) return false;
+    if (sLow.indexOf(wLow) !== -1) return true;
+    // Inflected single-word stem match
+    if (wLow.indexOf(' ') === -1 && wLow.length >= 3) {
+      var stem = wLow.replace(/(y|e)$/, '');
+      var escStem = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var rx = new RegExp('\\b' + escStem + '(?:y|e|s|es|ies|ed|ied|ing)\\b', 'i');
+      return rx.test(sLow);
+    }
+    return false;
+  }
+
+  function buildSentCheckObj(val, target, step1, ltRes) {
+    var hasWord = sentenceContainsInflected(val, target);
     var capAndPunct = /^[A-Z]/.test(val) && /[.!?]$/.test(val);
     var wordCnt = val.split(/\s+/).filter(Boolean).length;
     var lenOk = wordCnt >= 5;
-    window.tvState.sents[wi] = { text: val, hasWord: hasWord, capAndPunct: capAndPunct, lenOk: lenOk, wordCnt: wordCnt, ok: hasWord && capAndPunct && lenOk, checked: true };
+    var reasons = (ltRes ? ltRes.reasons : (step1 ? step1.reasons : [])) || [];
+    var rewritten = ltRes ? ltRes.rewritten : (step1 ? step1.text : capitalizeAndPunctuate(val));
+    var normVal = String(val || '').replace(/\s+/g, ' ').trim();
+    var grammarOk = ltRes ? ltRes.grammarOk : (reasons.length === 0 && rewritten === normVal);
+    var ok = hasWord && lenOk && capAndPunct && grammarOk;
+    return {
+      text: val,
+      hasWord: hasWord,
+      capAndPunct: capAndPunct,
+      lenOk: lenOk,
+      wordCnt: wordCnt,
+      grammarOk: grammarOk,
+      errorCount: reasons.length,
+      reasons: reasons,
+      rewritten: rewritten,
+      usedApi: !!(ltRes && ltRes.usedApi),
+      apiChecking: !ltRes,
+      ok: ok,
+      checked: true
+    };
+  }
+
+  window.tvCheckSent = function(wi) {
+    var inp = document.getElementById('tv-sent-inp-' + wi);
+    var val = (inp ? inp.value : '').trim();
+    var target = window.tvState.cfg.words[wi].w;
+    var step1 = applyVietlishFixes(val);
+    // Immediate sync render with Vietlish Layer 1 rewrite
+    window.tvState.sents[wi] = buildSentCheckObj(val, target, step1, null);
     window.tvRenderRoom();
+    if (!val) return Promise.resolve(window.tvState.sents[wi]);
+    // Async LanguageTool Layer 2 refinement
+    return window.rewriteStudentSentence(val, target).then(function(ltRes) {
+      if (window.tvState && window.tvState.sents) {
+        window.tvState.sents[wi] = buildSentCheckObj(val, target, step1, ltRes);
+        window.tvRenderRoom();
+        return window.tvState.sents[wi];
+      }
+      return ltRes;
+    });
   };
 
   window.tvGradeCloze = function() {
     var st = window.tvState;
     st.clozeGraded = true;
-    var ok = 0;
-    st.cloze.forEach(function(c, i) {
-      var val = (st.clozeAns[i] || '').trim().toLowerCase();
-      if (val === c.ans.toLowerCase()) ok++;
-    });
-    st.clozeScore = ok;
+    st.clozeScore = st.cloze.filter(function(c, i) { return (st.clozeAns[i] || '').trim().toLowerCase() === c.ans.toLowerCase(); }).length;
     window.tvRenderRoom();
   };
 
   window.tvGradeMcq = function() {
     var st = window.tvState;
     st.mcqGraded = true;
-    var ok = 0;
-    st.mcq.forEach(function(q, i) {
-      if (st.mcqAns[i] === q.ans) ok++;
-    });
-    st.mcqScore = ok;
+    st.mcqScore = st.mcq.filter(function(q, i) { return st.mcqAns[i] === q.ans; }).length;
     window.tvRenderRoom();
   };
 
   window.tvCompleteAll = function() {
     var st = window.tvState;
     if (st.completed) return;
-    // Grade Part III/IV/V automatically if not yet graded
     if (st.cfg.parts.indexOf(3) !== -1 && !st.clozeGraded) {
       st.clozeGraded = true;
       st.clozeScore = st.cloze.filter(function(c, i){ return (st.clozeAns[i]||'').trim().toLowerCase() === c.ans.toLowerCase(); }).length;
@@ -657,10 +1302,19 @@
     if (st.cfg.parts.indexOf(4) !== -1) {
       st.cfg.words.forEach(function(wd, wi) {
         var inp = document.getElementById('tv-sent-inp-' + wi);
-        if (inp) {
-          var val = (inp.value || '').trim() || (st.sents[wi] && st.sents[wi].text) || '', target = wd.w.toLowerCase();
-          var hasW = val.toLowerCase().indexOf(target) !== -1, cp = /^[A-Z]/.test(val) && /[.!?]$/.test(val), wc = val.split(/\s+/).filter(Boolean).length;
-          st.sents[wi] = { text: val, hasWord: hasW, capAndPunct: cp, lenOk: wc >= 5, wordCnt: wc, ok: hasW && cp && wc >= 5, checked: true };
+        var val = (inp ? (inp.value || '').trim() : '') || (st.sents[wi] && st.sents[wi].text) || '';
+        var step1 = applyVietlishFixes(val);
+        st.sents[wi] = buildSentCheckObj(val, wd.w, step1, null);
+        // Fire async LanguageTool polish for each non-empty sentence
+        if (val) {
+          (function(idx, v, target) {
+            window.rewriteStudentSentence(v, target).then(function(ltRes) {
+              if (window.tvState && window.tvState.sents) {
+                window.tvState.sents[idx] = buildSentCheckObj(v, target, step1, ltRes);
+                window.tvRenderRoom();
+              }
+            });
+          })(wi, val, wd.w);
         }
       });
     }
@@ -676,7 +1330,7 @@
     if (elapsed < 30) {
       st.rewardMsg = '⛔ Hoàn thành quá nhanh (' + elapsed + 's / tối thiểu 30s) — Không cộng điểm Đua Top.';
     } else if (used >= 3) {
-      st.rewardMsg = 'ℹ️ Đã đủ 3 lượt cộng điểm Giao Từ Mới hôm nay (vẫn xuất PDF gửi thầy cô bình thường).';
+      st.rewardMsg = 'ℹ️ Đã đủ 3 lượt cộng điểm Giao Từ Mới hôm nay (vẫn xuất PDF bình thường).';
     } else {
       try { localStorage.setItem(capKey, String(used + 1)); } catch (e) {}
       if (typeof window.awardThcsPoints === 'function') window.awardThcsPoints(25, 'Hoàn thành Giao Từ Mới');
@@ -685,12 +1339,11 @@
     window.tvRenderRoom();
   };
 
+  // Full 5-part detailed A4 PDF Report (preserves v86 enhancements!)
   window.tvExportPdfReport = function() {
     var st = window.tvState;
     var cfg = st.cfg;
     var gLbl = cfg.g === '10' ? 'Ôn Thi Vào 10' : ('Lớp ' + cfg.g);
-
-    // Auto-pull student name & class from logged-in Firebase profile or legacy profile
     var defName = '', defCls = cfg.g === '10' ? '9A' : (cfg.g + 'A');
     try {
       var fbProf = JSON.parse(localStorage.getItem('fb_cur_profile_cache') || 'null');
@@ -703,10 +1356,9 @@
         if (u && u.name) defName = u.name;
       }
       if (!defName) defName = localStorage.getItem('g' + cfg.g + '_student_name') || localStorage.getItem('tv_student_name') || '';
-      if (!fbProf || !fbProf.className) defCls = localStorage.getItem('g' + cfg.g + '_student_class') || localStorage.getItem('tv_student_class') || defCls;
+      if (!defCls) defCls = localStorage.getItem('g' + cfg.g + '_student_class') || (cfg.g + 'A');
     } catch (e) {}
 
-    // Score calculations across ONLY assigned parts (Thang 10)
     var partScores = [];
     var xpEarned = st.completed ? 25 : 0;
     var sc1 = cfg.words.filter(function(_, i){ return st.scramble[i] && st.scramble[i].done; }).length;
@@ -719,9 +1371,7 @@
     });
     if (cfg.parts.indexOf(2) !== -1) partScores.push(p2ReadCnt ? (p2Sum / cfg.words.length) / 10 : 0);
 
-    var clozeOk = st.cloze.filter(function(c, i) {
-      return (st.clozeAns[i] || '').trim().toLowerCase() === c.ans.toLowerCase();
-    }).length;
+    var clozeOk = st.cloze.filter(function(c, i) { return (st.clozeAns[i] || '').trim().toLowerCase() === c.ans.toLowerCase(); }).length;
     if (cfg.parts.indexOf(3) !== -1) partScores.push((clozeOk / Math.max(1, st.cloze.length)) * 10);
 
     var sentOk = cfg.words.filter(function(_, i){ return st.sents[i] && st.sents[i].ok; }).length;
@@ -730,13 +1380,10 @@
     var mcqOk = st.mcq.filter(function(q, i){ return st.mcqAns[i] === q.ans; }).length;
     if (cfg.parts.indexOf(5) !== -1) partScores.push((mcqOk / Math.max(1, st.mcq.length)) * 10);
 
-    var avg10 = partScores.length
-      ? (partScores.reduce(function(a, b){ return a + b; }, 0) / partScores.length).toFixed(1)
-      : '0.0';
+    var avg10 = partScores.length ? (partScores.reduce(function(a, b){ return a + b; }, 0) / partScores.length).toFixed(1) : '0.0';
     var totalXpNow = 0;
     try { totalXpNow = parseInt(localStorage.getItem('tath365_score') || localStorage.getItem('thcs_points') || '0', 10) || 0; } catch (e) {}
 
-    // Header student meta & summary score box
     var html =
       '<div class="g6-pdf-meta pdf-summary-box">' +
         '<div><b>👤 Học sinh:</b> <span id="g6-pdf-name-val">' + esc(defName || ('Học sinh ' + gLbl)) + '</span> &nbsp;|&nbsp; <b>🏫 Lớp:</b> <span id="g6-pdf-class-val">' + esc(defCls) + '</span></div>' +
@@ -745,88 +1392,60 @@
           '<span style="font-size:14px;font-weight:900;color:#0369a1;">🏆 TỔNG KẾT ĐIỂM TRUNG BÌNH: <span style="color:#dc2626;font-size:18px;">' + avg10 + ' / 10</span></span>' +
           '<span style="font-size:12.5px;font-weight:800;color:#15803d;">⭐ Điểm Đua Top XP: ' + (xpEarned ? ('+' + xpEarned + ' XP • ') : '') + 'Tổng ' + totalXpNow + ' XP</span>' +
         '</div>' +
-      '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-weight:800;font-size:12px;">' +
-        (cfg.parts.indexOf(1)!==-1 ? '<span style="background:#e0f2fe;border:1px solid #7dd3fc;padding:4px 9px;border-radius:8px;color:#0369a1;">Phần I: ' + sc1 + '/' + cfg.words.length + '</span>' : '') +
-        (cfg.parts.indexOf(2)!==-1 ? '<span style="background:#f3e8ff;border:1px solid #c4b5fd;padding:4px 9px;border-radius:8px;color:#6d28d9;">Phần II: ' + p2ReadCnt + '/' + cfg.words.length + ' từ đọc</span>' : '') +
-        (cfg.parts.indexOf(3)!==-1 ? '<span style="background:#fef3c7;border:1px solid #fcd34d;padding:4px 9px;border-radius:8px;color:#92400e;">Phần III: ' + clozeOk + '/' + st.cloze.length + '</span>' : '') +
-        (cfg.parts.indexOf(4)!==-1 ? '<span style="background:#dcfce7;border:1px solid #86efac;padding:4px 9px;border-radius:8px;color:#15803d;">Phần IV: ' + sentOk + '/' + cfg.words.length + '</span>' : '') +
-        (cfg.parts.indexOf(5)!==-1 ? '<span style="background:#fce7f3;border:1px solid #f9a8d4;padding:4px 9px;border-radius:8px;color:#9d174d;">Phần V: ' + mcqOk + '/' + st.mcq.length + '</span>' : '') +
       '</div>';
 
-    // Part I detailed table
     if (cfg.parts.indexOf(1) !== -1) {
-      var p1Rows = cfg.words.map(function(wd, i) {
-        var done = !!(st.scramble[i] && st.scramble[i].done);
-        return '<tr style="background:' + (done ? '#f0fdf4' : '#fef2f2') + ';">' +
-          '<td align="center" style="font-weight:800;">' + (i + 1) + '</td>' +
-          '<td><b>' + esc(wd.w) + '</b> <small style="color:#64748b;">' + esc(wd.ipa || '') + '</small></td>' +
-          '<td>' + esc(wd.vi) + '</td>' +
-          '<td align="center" style="font-weight:800;color:' + (done ? '#15803d' : '#dc2626') + ';">' + (done ? '✅ Đã xếp đúng' : '❌ Chưa hoàn thành') + '</td></tr>';
-      }).join('');
       html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#0369a1;">🎧 PHẦN I. NGHE PHÁT ÂM &amp; XẾP CHỮ CÁI NHỚ MẶT TỪ (' + sc1 + '/' + cfg.words.length + ')</h4>' +
-        '<table class="g6-pdf-tbl"><thead><tr><th style="width:42px;">STT</th><th>Từ / Cụm từ</th><th>Nghĩa tiếng Việt</th><th style="width:140px;">Trạng thái</th></tr></thead><tbody>' + p1Rows + '</tbody></table></div>';
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:42px;">STT</th><th>Từ / Cụm từ</th><th>Nghĩa tiếng Việt</th><th style="width:140px;">Trạng thái</th></tr></thead><tbody>' +
+        cfg.words.map(function(wd, i) {
+          var done = !!(st.scramble[i] && st.scramble[i].done);
+          return '<tr style="background:' + (done ? '#f0fdf4' : '#fef2f2') + ';"><td align="center">' + (i + 1) + '</td><td><b>' + esc(wd.w) + '</b> <small>' + esc(wd.ipa || '') + '</small></td><td>' + esc(wd.vi) + '</td><td align="center" style="font-weight:800;color:' + (done ? '#15803d' : '#dc2626') + ';">' + (done ? '✅ Đã xếp đúng' : '❌ Chưa hoàn thành') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
     }
-
-    // Part II detailed table
     if (cfg.parts.indexOf(2) !== -1) {
-      var p2Rows = cfg.words.map(function(wd, i) {
-        var pr = st.pron[i];
-        var ok = pr && pr.pct >= 70;
-        return '<tr style="background:' + (!pr ? '#f8fafc' : (ok ? '#f0fdf4' : '#fef2f2')) + ';">' +
-          '<td><b>' + esc(wd.w) + '</b></td>' +
-          '<td align="center" style="font-weight:800;">' + (pr ? pr.pct + '%' : 'Chưa đọc') + '</td>' +
-          '<td>' + (pr ? esc(pr.wrongWords && pr.wrongWords.length ? 'Cần sửa: ' + pr.wrongWords.join(', ') : 'Đọc chuẩn') : '—') + '</td></tr>';
-      }).join('');
       html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#5b21b6;">🎤 PHẦN II. KẾT QUẢ LUYỆN ĐỌC PHÁT ÂM AI (' + p2ReadCnt + '/' + cfg.words.length + ' từ)</h4>' +
-        '<table class="g6-pdf-tbl"><thead><tr><th>Từ mới</th><th style="width:95px;">Điểm (%)</th><th>Ghi chú lỗi</th></tr></thead><tbody>' + p2Rows + '</tbody></table></div>';
+        '<table class="g6-pdf-tbl"><thead><tr><th>Từ mới</th><th style="width:95px;">Điểm (%)</th><th>Ghi chú lỗi</th></tr></thead><tbody>' +
+        cfg.words.map(function(wd, i) {
+          var pr = st.pron[i];
+          return '<tr style="background:' + (!pr ? '#f8fafc' : (pr.pct >= 70 ? '#f0fdf4' : '#fef2f2')) + ';"><td><b>' + esc(wd.w) + '</b></td><td align="center">' + (pr ? pr.pct + '%' : 'Chưa đọc') + '</td><td>' + (pr ? esc(pr.wrongWords.length ? 'Cần sửa: ' + pr.wrongWords.join(', ') : 'Đọc chuẩn') : '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
     }
-
-    // Part III detailed table (all 8 context cloze sentences)
     if (cfg.parts.indexOf(3) !== -1) {
-      var p3Rows = st.cloze.map(function(c, i) {
-        var picked = (st.clozeAns[i] || '').trim();
-        var ok = picked && picked.toLowerCase() === c.ans.toLowerCase();
-        return '<tr style="background:' + (ok ? '#f0fdf4' : '#fef2f2') + ';">' +
-          '<td align="center" style="font-weight:800;">' + (i + 1) + '</td>' +
-          '<td>' + esc(c.sent) + '</td>' +
-          '<td>' + esc(picked || '(Chưa chọn)') + '</td>' +
-          '<td style="font-weight:700;color:#15803d;">' + esc(c.ans) + '</td>' +
-          '<td align="center" style="font-weight:800;color:' + (ok ? '#15803d' : '#dc2626') + ';">' + (ok ? '✅ Đúng' : '❌ Sai') + '</td></tr>';
-      }).join('');
-      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#92400e;">✏️ PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG — 8 CÂU NGỮ CẢNH (' + clozeOk + '/' + st.cloze.length + ')</h4>' +
-        '<table class="g6-pdf-tbl"><thead><tr><th style="width:38px;">Câu</th><th>Câu ngữ cảnh</th><th style="width:105px;">HS chọn</th><th style="width:105px;">Đáp án</th><th style="width:74px;">Kết quả</th></tr></thead><tbody>' + p3Rows + '</tbody></table></div>';
+      html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#92400e;">✏️ PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG THEO NGỮ CẢNH (' + clozeOk + '/' + st.cloze.length + ')</h4>' +
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:38px;">Câu</th><th>Câu ngữ cảnh</th><th style="width:105px;">HS chọn</th><th style="width:105px;">Đáp án</th><th style="width:74px;">Kết quả</th></tr></thead><tbody>' +
+        st.cloze.map(function(c, i) {
+          var picked = (st.clozeAns[i] || '').trim();
+          var ok = picked && picked.toLowerCase() === c.ans.toLowerCase();
+          return '<tr style="background:' + (ok ? '#f0fdf4' : '#fef2f2') + ';"><td align="center">' + (i + 1) + '</td><td>' + esc(c.sent) + '</td><td>' + esc(picked || '(Chưa chọn)') + '</td><td style="font-weight:700;color:#15803d;">' + esc(c.ans) + '</td><td align="center" style="font-weight:800;color:' + (ok ? '#15803d' : '#dc2626') + ';">' + (ok ? '✅ Đúng' : '❌ Sai') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
     }
-
-    // Part IV detailed table (verbatim student sentences)
     if (cfg.parts.indexOf(4) !== -1) {
-      var p4Rows = cfg.words.map(function(wd, i) {
-        var sn = st.sents[i] || { text: '' };
-        return '<tr style="background:' + (sn.ok ? '#f0fdf4' : (sn.text ? '#fefce8' : '#fef2f2')) + ';">' +
-          '<td><b>' + esc(wd.w) + '</b></td>' +
-          '<td>' + esc(sn.text || '(Chưa đặt câu)') + '</td>' +
-          '<td align="center" style="font-weight:800;">' + (sn.ok ? '✅ Đạt 3/3' : (sn.text ? '⚠️ Cần chỉnh' : '❌ Chưa làm')) + '</td></tr>';
-      }).join('');
       html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#15803d;">✍️ PHẦN IV. CÁC CÂU TIẾNG ANH HỌC SINH TỰ ĐẶT (' + sentOk + '/' + cfg.words.length + ')</h4>' +
-        '<table class="g6-pdf-tbl"><thead><tr><th style="width:130px;">Từ mới</th><th>Câu học sinh viết</th><th style="width:105px;">Đánh giá</th></tr></thead><tbody>' + p4Rows + '</tbody></table></div>';
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:120px;">Từ mới</th><th>Câu học sinh viết</th><th style="width:240px;">Đánh giá &amp; Gợi ý sửa</th></tr></thead><tbody>' +
+        cfg.words.map(function(wd, i) {
+          var sn = st.sents[i] || { text: '' };
+          var statusCell = '';
+          if (!sn.text) {
+            statusCell = '<span style="color:#dc2626;font-weight:800;">❌ Chưa làm</span>';
+          } else if (sn.grammarOk && sn.ok) {
+            statusCell = '<span style="color:#15803d;font-weight:800;">✅ Chuẩn ngữ pháp (Đạt 100%)</span>';
+          } else {
+            statusCell = '<div style="color:#b45309;font-weight:800;">⚠️ Cần sửa ngữ pháp</div>' +
+              (sn.reasons && sn.reasons.length ? '<div style="font-size:10.5px;color:#475569;">' + esc(sn.reasons.join(' • ')) + '</div>' : '') +
+              (sn.rewritten ? '<div style="margin-top:2px;color:#0369a1;font-weight:800;font-size:11px;">✨ Viết lại chuẩn: &ldquo;' + esc(sn.rewritten) + '&rdquo;</div>' : '');
+          }
+          return '<tr style="background:' + (sn.ok && sn.grammarOk ? '#f0fdf4' : (sn.text ? '#fefce8' : '#fef2f2')) + ';"><td><b>' + esc(wd.w) + '</b></td><td>' + esc(sn.text || '(Chưa đặt câu)') + '</td><td>' + statusCell + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
     }
-
-    // Part V detailed table (quick meaning MCQ)
     if (cfg.parts.indexOf(5) !== -1) {
-      var p5Rows = st.mcq.map(function(q, i) {
-        var pIdx = st.mcqAns[i];
-        var pickedTxt = (pIdx !== undefined && q.opts[pIdx] !== undefined) ? (['A','B','C','D'][pIdx] + '. ' + q.opts[pIdx]) : '(Chưa chọn)';
-        var correctTxt = ['A','B','C','D'][q.ans] + '. ' + q.opts[q.ans];
-        var ok = (pIdx === q.ans);
-        return '<tr style="background:' + (ok ? '#f0fdf4' : '#fef2f2') + ';">' +
-          '<td align="center" style="font-weight:800;">' + (i + 1) + '</td>' +
-          '<td>Nghĩa của từ <b>"' + esc(q.w) + '"</b></td>' +
-          '<td>' + esc(pickedTxt) + '</td>' +
-          '<td style="font-weight:700;color:#15803d;">' + esc(correctTxt) + '</td>' +
-          '<td align="center" style="font-weight:800;color:' + (ok ? '#15803d' : '#dc2626') + ';">' + (ok ? '✅ Đúng' : '❌ Sai') + '</td></tr>';
-      }).join('');
       html += '<div class="pdf-section-block"><h4 style="margin:10px 0 4px;color:#9d174d;">⚡ PHẦN V. TRẮC NGHIỆM KIỂM TRA NGHĨA NHANH (' + mcqOk + '/' + st.mcq.length + ')</h4>' +
-        '<table class="g6-pdf-tbl"><thead><tr><th style="width:38px;">Câu</th><th>Nội dung</th><th style="width:125px;">HS chọn</th><th style="width:125px;">Đáp án chuẩn</th><th style="width:74px;">Kết quả</th></tr></thead><tbody>' + p5Rows + '</tbody></table></div>';
+        '<table class="g6-pdf-tbl"><thead><tr><th style="width:38px;">Câu</th><th>Nội dung</th><th style="width:125px;">HS chọn</th><th style="width:125px;">Đáp án chuẩn</th><th style="width:74px;">Kết quả</th></tr></thead><tbody>' +
+        st.mcq.map(function(q, i) {
+          var pIdx = st.mcqAns[i];
+          var pickedTxt = (pIdx !== undefined && q.opts[pIdx] !== undefined) ? (['A','B','C','D'][pIdx] + '. ' + q.opts[pIdx]) : '(Chưa chọn)';
+          var ok = (pIdx === q.ans);
+          return '<tr style="background:' + (ok ? '#f0fdf4' : '#fef2f2') + ';"><td align="center">' + (i + 1) + '</td><td>Nghĩa của <b>"' + esc(q.w) + '"</b></td><td>' + esc(pickedTxt) + '</td><td style="font-weight:700;color:#15803d;">' + esc(['A','B','C','D'][q.ans] + '. ' + q.opts[q.ans]) + '</td><td align="center" style="font-weight:800;color:' + (ok ? '#15803d' : '#dc2626') + ';">' + (ok ? '✅ Đúng' : '❌ Sai') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
     }
 
     if (typeof window.openG6PdfReport === 'function') {
@@ -839,21 +1458,22 @@
     var st = window.tvState;
     if (!box || !st) return;
     var cfg = st.cfg;
-    var out = '<div style="background:var(--et-card,#fff);border:2px solid #c4b5fd;border-bottom:5px solid #8b5cf6;border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(139,92,246,0.14);">' +
+    var out = '<div style="background:var(--et-card,#fff);border:2.5px solid #a78bfa;border-bottom:6px solid #7c3aed;border-radius:18px;padding:14px;box-shadow:0 10px 26px rgba(139,92,246,0.16);">' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;border-bottom:2px dashed #ddd6fe;padding-bottom:8px;">' +
         '<div><strong style="font-size:17px;color:#5b21b6;">📚 Phòng Học Từ Mới: ' + esc(cfg.t) + '</strong>' +
         '<div style="font-size:12.5px;color:#64748b;font-weight:700;">' + cfg.words.length + ' từ/cụm từ • ' + cfg.parts.length + ' phần được giao</div></div>' +
-        '<button type="button" onclick="window.tvCloseStudentRoom()" style="background:#e2e8f0;color:#334155;border:none;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer;">⬅️ Về Trang Chủ</button>' +
+        '<button type="button" onclick="window.tvCloseStudentRoom()" style="background:#e2e8f0;color:#334155;border:none;border-radius:9px;padding:7px 12px;font-weight:800;cursor:pointer;">⬅️ Về Trang Chủ</button>' +
       '</div>';
 
-    // Part I: Listen + IPA + Full POS + Word Scramble
+    // Part I
     if (cfg.parts.indexOf(1) !== -1) {
       out += '<div class="g6-part-head"><span>🎧 Phần I. Nghe Phát Âm &amp; Xếp Chữ Cái Nhớ Mặt Từ</span><span>' + cfg.words.length + ' từ</span></div>';
       out += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:9px;margin-bottom:12px;">';
       out += cfg.words.map(function(wd, wi) {
         var sc = st.scramble[wi];
-        var placed = sc.picked.map(function(ci){ return sc.pool[ci]; }).join('');
-        return '<div style="background:#f8fafc;border:2px solid ' + (sc.done ? '#22c55e' : '#cbd5e1') + ';border-radius:12px;padding:10px;">' +
+        var placedLetters = sc.picked.map(function(ci){ return sc.pool[ci]; }).join('');
+        var dispProgress = sc.done ? ('✅ ' + esc(wd.w)) : (wd.w.indexOf(' ') !== -1 ? esc(formatPhraseProgress(wd.w, placedLetters)) : (placedLetters ? esc(placedLetters) : '<span style="font-size:11.5px;letter-spacing:0;color:#94a3b8;">Bấm chữ cái bên dưới...</span>'));
+        return '<div style="background:#f8fafc;border:2px solid ' + (sc.done ? '#22c55e' : '#bae6fd') + ';border-left:4px solid ' + (sc.done ? '#16a34a' : '#0ea5e9') + ';border-radius:12px;padding:10px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">' +
             '<span style="font-size:11px;font-weight:800;background:#ede9fe;color:#6d28d9;padding:2px 7px;border-radius:99px;">' + esc(fullPosLabel(wd.pos)) + '</span>' +
             '<span style="font-size:12px;color:#64748b;font-weight:700;">' + esc(wd.ipa) + '</span>' +
@@ -863,9 +1483,7 @@
             '<button type="button" class="g6-spk-mini-btn" onclick="window.tvPlayWord(\'' + esc(wd.w).replace(/'/g,"\\'") + '\',0.92)">🔊 Nghe chuẩn</button>' +
             '<button type="button" class="g6-spk-mini-btn is-slow" onclick="window.tvPlayWord(\'' + esc(wd.w).replace(/'/g,"\\'") + '\',0.68)">🐢 Nghe chậm</button>' +
           '</div>' +
-          '<div style="min-height:36px;background:#fff;border:2px dashed ' + (sc.done ? '#22c55e' : (sc.bad ? '#ef4444' : '#93c5fd')) + ';border-radius:8px;padding:5px 8px;font-size:16px;font-weight:900;letter-spacing:2px;color:' + (sc.done ? '#15803d' : (sc.bad ? '#dc2626' : '#0f172a')) + ';margin-bottom:6px;">' +
-            (sc.done ? ('✅ ' + esc(wd.w)) : (placed ? esc(placed) : '<span style="font-size:11.5px;letter-spacing:0;color:#94a3b8;">Bấm chữ cái bên dưới...</span>')) +
-          '</div>' +
+          '<div style="min-height:36px;background:#fff;border:2px dashed ' + (sc.done ? '#22c55e' : (sc.bad ? '#ef4444' : '#93c5fd')) + ';border-radius:8px;padding:5px 8px;font-size:15px;font-weight:900;letter-spacing:1.5px;color:' + (sc.done ? '#15803d' : (sc.bad ? '#dc2626' : '#0f172a')) + ';margin-bottom:6px;white-space:pre-wrap;">' + dispProgress + '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">' +
             sc.pool.map(function(ch, ci) {
               var used = sc.picked.indexOf(ci) !== -1;
@@ -879,18 +1497,19 @@
       }).join('') + '</div>';
     }
 
-    // Part II: AI Pronunciation + Error Highlight + Replay Own Voice
+    // Part II: Replay button locked until audio recorded!
     if (cfg.parts.indexOf(2) !== -1) {
       out += '<div class="g6-part-head"><span>🎤 Phần II. Luyện Đọc Phát Âm AI &amp; Nghe Lại Giọng Em</span><span>' + cfg.words.length + ' từ</span></div>';
       out += cfg.words.map(function(wd, wi) {
         var pr = st.pron[wi];
+        var hasRec = !!window.tvRecUrls[wi];
         return '<div style="background:#f5f3ff;border:1.5px solid #ddd6fe;border-left:5px solid #8b5cf6;border-radius:11px;padding:10px;margin-bottom:7px;">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">' +
             '<div><b style="font-size:17px;color:#5b21b6;">' + esc(wd.w) + '</b> <small style="color:#64748b;font-weight:700;">' + esc(wd.ipa) + '</small> — <span style="font-size:13px;font-weight:700;">' + esc(wd.vi) + '</span></div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:5px;">' +
               '<button type="button" class="g6-spk-mini-btn" onclick="window.tvPlayWord(\'' + esc(wd.w).replace(/'/g,"\\'") + '\',0.92)">🔊 Nghe Giọng Mẫu AI</button>' +
               '<button type="button" class="g6-spk-mini-btn is-mic" onclick="window.tvRecordPron(' + wi + ')">🎤 Bấm Để Đọc</button>' +
-              '<button type="button" class="tv-replay-btn g6-spk-mini-btn is-vi" onclick="window.tvReplayOwnVoice(' + wi + ')">🎧 Nghe Lại Giọng Em</button>' +
+              '<button type="button" class="tv-replay-btn g6-spk-mini-btn" ' + (hasRec ? 'style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;border-bottom:3px solid #9a3412;cursor:pointer;"' : 'disabled style="background:#cbd5e1;color:#475569;opacity:0.45;cursor:not-allowed;"') + ' onclick="window.tvReplayOwnVoice(' + wi + ')">🎧 Nghe Lại Giọng Em</button>' +
             '</div>' +
           '</div>' +
           '<div id="tv-rec-msg-' + wi + '" style="font-size:12px;color:#64748b;font-weight:700;margin-top:4px;"></div>' +
@@ -899,9 +1518,9 @@
       }).join('');
     }
 
-    // Part III: 8 Context Cloze Sentences
+    // Part III: 1 Word = 1 Natural Context-Clue Sentence + Optional Vietnamese Meaning Hint
     if (cfg.parts.indexOf(3) !== -1) {
-      out += '<div class="g6-part-head"><span>✏️ Phần III. Điền Từ Mới Vào Chỗ Trống (8 Câu Ngữ Cảnh)</span><span>8 câu</span></div>';
+      out += '<div class="g6-part-head"><span>✏️ PHẦN III. ĐIỀN TỪ MỚI VÀO CHỖ TRỐNG THEO NGỮ CẢNH</span><span>' + st.cloze.length + ' câu</span></div>';
       out += '<div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:8px 10px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:5px;">' +
         '<b style="width:100%;font-size:12px;color:#92400e;">📦 Ngân hàng từ gợi ý:</b>' +
         cfg.words.map(function(wd){ return '<span style="background:#fff;border:1.5px solid #f59e0b;border-radius:7px;padding:2px 8px;font-weight:800;font-size:12.5px;color:#b45309;">' + esc(wd.w) + '</span>'; }).join('') +
@@ -910,20 +1529,24 @@
         var cur = st.clozeAns[i] || '';
         var ok = st.clozeGraded && cur.toLowerCase() === c.ans.toLowerCase();
         var bad = st.clozeGraded && !ok;
-        return '<div class="tv-cloze-row" style="background:' + (ok?'#dcfce7':(bad?'#fee2e2':'#f8fafc')) + ';border:1.5px solid #cbd5e1;border-radius:10px;padding:9px;margin-bottom:6px;font-size:13.5px;">' +
-          '<b>Câu ' + (i+1) + ':</b> ' + esc(c.sent).replace('______',
-            '<select onchange="window.tvState.clozeAns[' + i + ']=this.value" style="padding:3px 7px;border:2px solid #0ea5e9;border-radius:7px;font-weight:800;">' +
-              '<option value="">-- chọn từ --</option>' +
-              cfg.words.map(function(wd){ return '<option value="' + esc(wd.w) + '"' + (cur===wd.w?' selected':'') + '>' + esc(wd.w) + '</option>'; }).join('') +
-            '</select>'
-          ) +
+        return '<div class="tv-cloze-row" style="background:' + (ok?'#dcfce7':(bad?'#fee2e2':'#f8fafc')) + ';border:1.5px solid #cbd5e1;border-radius:10px;padding:9px;margin-bottom:6px;font-size:13.5px;line-height:1.55;">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<div style="flex:1;min-width:220px;"><b>Câu ' + (i+1) + ':</b> ' + esc(c.sent).replace('______',
+              '<select onchange="window.tvState.clozeAns[' + i + ']=this.value" style="padding:3px 7px;border:2px solid #0ea5e9;border-radius:7px;font-weight:800;">' +
+                '<option value="">-- chọn từ --</option>' +
+                cfg.words.map(function(wd){ return '<option value="' + esc(wd.w) + '"' + (cur===wd.w?' selected':'') + '>' + esc(wd.w) + '</option>'; }).join('') +
+              '</select>'
+            ) + '</div>' +
+            '<button type="button" class="tv-hint-btn" onclick="var h=document.getElementById(\'tv-chint-' + i + '\');if(h)h.style.display=(h.style.display===\'none\'?\'block\':\'none\');" style="padding:4px 9px;border-radius:8px;border:1.5px solid #fcd34d;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;">💡 Gợi ý nghĩa câu</button>' +
+          '</div>' +
+          '<div id="tv-chint-' + i + '" style="display:none;margin-top:5px;padding:5px 8px;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:6px;font-size:12px;color:#78350f;font-weight:700;">💡 ' + esc(c.hintVi || ('Câu gợi ý ngữ cảnh cho từ mang nghĩa: ' + c.vi)) + '</div>' +
           (st.clozeGraded ? ('<div style="font-size:12px;font-weight:700;margin-top:4px;color:' + (ok?'#15803d':'#b91c1c') + ';">' + (ok?'✅ Đúng! ':'❌ Đáp án đúng: <b>' + esc(c.ans) + '</b> • ') + 'Nghĩa từ: ' + esc(c.vi) + '</div>') : '') +
         '</div>';
       }).join('');
-      out += '<button type="button" onclick="window.tvGradeCloze()" style="background:#f59e0b;color:#fff;border:none;border-bottom:3px solid #b45309;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer;margin-bottom:10px;">✅ Chấm Phần III' + (st.clozeGraded ? (' (' + st.clozeScore + '/8)') : '') + '</button>';
+      out += '<button type="button" onclick="window.tvGradeCloze()" style="background:#f59e0b;color:#fff;border:none;border-bottom:3px solid #b45309;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer;margin-bottom:10px;">✅ Chấm Phần III' + (st.clozeGraded ? (' (' + st.clozeScore + '/' + st.cloze.length + ')') : '') + '</button>';
     }
 
-    // Part IV: Write 1 Sentence per Word (3-criteria auto check)
+    // Part IV
     if (cfg.parts.indexOf(4) !== -1) {
       out += '<div class="g6-part-head"><span>✍️ Phần IV. Đặt 1 Câu Tiếng Anh Ứng Dụng Cho Mỗi Từ Mới</span><span>' + cfg.words.length + ' câu</span></div>';
       out += cfg.words.map(function(wd, wi) {
@@ -935,11 +1558,30 @@
             '<button type="button" onclick="window.tvCheckSent(' + wi + ')" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0284c7;padding:6px 11px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">Kiểm tra</button>' +
             '<button type="button" onclick="var el=document.getElementById(\'tv-ex-' + wi + '\');el.style.display=(el.style.display===\'none\'?\'block\':\'none\');" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:6px 9px;border-radius:8px;font-weight:800;font-size:11.5px;cursor:pointer;">💡 Câu mẫu</button>' +
           '</div>' +
-          '<div id="tv-ex-' + wi + '" style="display:none;margin-top:5px;font-size:12px;color:#0369a1;font-weight:700;">💡 Tham khảo: <i>"' + esc(wd.ex || makeExampleSent(wd)) + '"</i></div>' +
-          (sn.checked ? ('<div style="font-size:11.5px;font-weight:800;margin-top:5px;display:flex;flex-wrap:wrap;gap:8px;">' +
-            '<span style="color:' + (sn.hasWord?'#15803d':'#dc2626') + ';">' + (sn.hasWord?'✅':'❌') + ' Chứa "' + esc(wd.w) + '"</span>' +
-            '<span style="color:' + (sn.capAndPunct?'#15803d':'#dc2626') + ';">' + (sn.capAndPunct?'✅':'❌') + ' Viết hoa đầu &amp; dấu cuối</span>' +
-            '<span style="color:' + (sn.lenOk?'#15803d':'#dc2626') + ';">' + (sn.lenOk?'✅':'❌') + ' ≥5 từ (' + sn.wordCnt + ' từ)</span></div>') : '') +
+          '<div id="tv-ex-' + wi + '" style="display:none;margin-top:5px;font-size:12px;color:#0369a1;font-weight:700;">💡 Tham khảo: <i>"' + esc(wd.ex || makeNaturalExampleSent(wd)) + '"</i></div>' +
+          (sn.checked ? (
+            '<div style="margin-top:6px;">' +
+              ((sn.grammarOk && sn.hasWord && sn.lenOk)
+                ? '<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#dcfce7;border:1.5px solid #22c55e;color:#15803d;font-size:12px;font-weight:900;">✅ Chuẩn ngữ pháp (Đạt 100%)</div>' +
+                  '<div style="font-size:11.5px;color:#166534;font-weight:700;margin-top:3px;">🎉 Tuyệt vời! Câu của em đúng ngữ pháp và sử dụng từ rất tự nhiên.</div>'
+                : ('<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+                    '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:#fef3c7;border:1.5px solid #f59e0b;color:#b45309;font-size:12px;font-weight:900;">⚠️ Cần sửa ngữ pháp</span>' +
+                    (sn.reasons && sn.reasons.length ? '<span style="font-size:11.5px;font-weight:700;color:#991b1b;">' + esc(sn.reasons.join(' • ')) + '</span>' : '') +
+                  '</div>' +
+                  (sn.rewritten ? ('<div style="margin-top:6px;padding:8px 11px;background:linear-gradient(90deg,#ecfeff,#f0f9ff);border:2px solid #06b6d4;border-left:5px solid #0284c7;border-radius:10px;font-size:13px;color:#0f172a;">' +
+                    '<b style="color:#0369a1;">✨ Câu viết lại chuẩn từ ý của em:</b> &ldquo;<b>' + esc(sn.rewritten) + '</b>&rdquo;' +
+                  '</div>') : '') +
+                  '<div style="margin-top:5px;">' +
+                    '<button type="button" onclick="var el=document.getElementById(\'tv-ex-' + wi + '\');el.style.display=(el.style.display===\'none\'?\'block\':\'none\');" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:3px 9px;border-radius:7px;font-weight:800;font-size:11px;cursor:pointer;">💡 Xem thêm câu mẫu tham khảo</button>' +
+                  '</div>')
+              ) +
+              '<div style="font-size:11px;font-weight:700;margin-top:5px;display:flex;flex-wrap:wrap;gap:8px;">' +
+                '<span style="color:' + (sn.hasWord?'#15803d':'#dc2626') + ';">' + (sn.hasWord?'✅':'❌') + ' Chứa "' + esc(wd.w) + '" (kể cả dạng chia)</span>' +
+                '<span style="color:' + (sn.capAndPunct?'#15803d':'#dc2626') + ';">' + (sn.capAndPunct?'✅':'❌') + ' Viết hoa đầu &amp; dấu cuối</span>' +
+                '<span style="color:' + (sn.lenOk?'#15803d':'#dc2626') + ';">' + (sn.lenOk?'✅':'❌') + ' ≥5 từ (' + (sn.wordCnt || 0) + ' từ)</span>' +
+              '</div>' +
+            '</div>'
+          ) : '') +
         '</div>';
       }).join('');
     }
@@ -960,7 +1602,6 @@
       out += '<button type="button" onclick="window.tvGradeMcq()" style="background:#8b5cf6;color:#fff;border:none;border-bottom:3px solid #6d28d9;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer;margin-bottom:10px;">✅ Chấm Phần V' + (st.mcqGraded ? (' (' + st.mcqScore + '/' + st.mcq.length + ')') : '') + '</button>';
     }
 
-    // Final Summary + PDF Export
     out += '<div style="margin-top:14px;padding:12px;background:#f0fdf4;border:2px solid #86efac;border-radius:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
         '<button type="button" id="tv-finish-btn" onclick="window.tvCompleteAll()"' + (st.completed ? ' disabled style="background:#64748b;color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:800;cursor:not-allowed;"' : ' style="background:#22c55e;color:#fff;border:none;border-bottom:4px solid #15803d;padding:9px 16px;border-radius:10px;font-weight:800;cursor:pointer;"') + '>' + (st.completed ? '🔒 Đã Hoàn Thành' : '✅ Hoàn Thành &amp; Nhận Điểm Đua Top') + '</button>' +
@@ -972,28 +1613,52 @@
     box.innerHTML = out;
   };
 
+  function setFocusMode(active) {
+    if (document.body) document.body.classList.toggle('tv-focus-active', !!active);
+    ['g6-roadmap-box', 'edtech-hero-wrap', 'lta-smart-nav', 'rank-badge-strip', 'seo-guide-box', 'lta-retention-grid'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (active) el.style.setProperty('display', 'none', 'important');
+      else el.style.removeProperty('display');
+    });
+    if (!active) {
+      var rb = document.getElementById('g6-roadmap-box');
+      if (rb) rb.style.setProperty('display', 'block', 'important');
+    }
+  }
+
   window.tvOpenStudentRoom = function(cfg) {
     if (!cfg || !Array.isArray(cfg.words) || !cfg.words.length) return;
-    var extraMeanings = ['bảo vệ môi trường', 'tình nguyện viên', 'tắc nghẽn giao thông', 'trôi chảy', 'học bổng', 'địa điểm tổ chức', 'sự mạch lạc', 'bắt buộc'];
-    var allMeanings = cfg.words.map(function(x){ return x.vi; }).concat(extraMeanings);
-    var cloze = [];
-    for (var i = 0; i < 8; i++) {
-      var wd = cfg.words[i % cfg.words.length];
-      cloze.push({ sent: makeClozeSent(wd, i), ans: wd.w, vi: wd.vi });
-    }
-    var mcq = cfg.words.map(function(wd) {
-      var pool = shuf(allMeanings.filter(function(m){ return m !== wd.vi; }));
+    // Normalize legacy keys (meaning -> vi, word -> w)
+    var normWords = cfg.words.map(function(x) {
+      return {
+        w: x.w || x.word || '',
+        pos: x.pos || guessPos(x.w || x.word || '', x.vi || x.meaning || ''),
+        ipa: x.ipa || ('/' + String(x.w || x.word || '').toLowerCase() + '/'),
+        vi: x.vi || x.meaning || '',
+        ex: x.ex || '',
+        hintVi: x.hintVi || x.hint || ''
+      };
+    });
+    var normCfg = { t: cfg.t || 'Bài Tập Từ Mới', g: String(cfg.g || '6'), parts: cfg.parts || [1,2,3,4,5], words: normWords };
+    var allMeanings = normWords.map(function(x){ return x.vi; }).concat(EXTRA_MEANING_POOL);
+    var cloze = buildContextCloze(normWords);
+    var mcq = normWords.map(function(wd, qi) {
+      var cand = allMeanings.filter(function(m){ return m && m !== wd.vi; });
+      // Rotate pool offset per question so distractors vary across questions!
+      var rot = shuf(cand.slice(qi % Math.max(1, cand.length)).concat(cand.slice(0, qi % Math.max(1, cand.length))));
       var uniq = [];
-      for (var k = 0; k < pool.length && uniq.length < 3; k++) {
-        if (uniq.indexOf(pool[k]) === -1) uniq.push(pool[k]);
+      for (var k = 0; k < rot.length && uniq.length < 3; k++) {
+        if (uniq.indexOf(rot[k]) === -1) uniq.push(rot[k]);
       }
       var opts = shuf([wd.vi].concat(uniq));
       return { w: wd.w, opts: opts, ans: opts.indexOf(wd.vi) };
     });
+
     window.tvState = {
-      cfg: cfg,
+      cfg: normCfg,
       startTime: Date.now(),
-      scramble: cfg.words.map(function(wd){ return { pool: buildScramble(wd.w), picked: [], done: false, bad: false }; }),
+      scramble: normWords.map(function(wd){ return { pool: buildScramble(wd.w), picked: [], done: false, bad: false }; }),
       pron: {},
       cloze: cloze,
       clozeAns: {},
@@ -1015,8 +1680,7 @@
       var anc = document.getElementById('g6-roadmap-box') || document.getElementById('edtech-hero-wrap') || document.body.firstChild;
       anc.parentNode.insertBefore(room, anc);
     }
-    var rb = document.getElementById('g6-roadmap-box');
-    if (rb) rb.style.display = 'none';
+    setFocusMode(true);
     room.style.display = 'block';
     window.tvRenderRoom();
   };
@@ -1024,11 +1688,9 @@
   window.tvCloseStudentRoom = function() {
     var room = document.getElementById('tv-student-room');
     if (room) room.style.display = 'none';
-    var rb = document.getElementById('g6-roadmap-box');
-    if (rb) rb.style.display = 'block';
+    setFocusMode(false);
   };
 
-  // Auto-open student room when URL has ?vtask=...
   function checkUrlVTask() {
     var m = location.search.match(/[?&]vtask=([A-Za-z0-9\-_]+)/);
     if (!m) return;

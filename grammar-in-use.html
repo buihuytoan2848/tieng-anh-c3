@@ -245,7 +245,33 @@ function checkGrammarExercises() {
   }
 }
 
+// Support deep-link ?unit=<id> from Unit Knowledge Box (Tab 1)
+(function() {
+  try {
+    var params = new URLSearchParams(window.location.search || '');
+    var rawU = params.get('unit') || params.get('topic') || params.get('u');
+    if (rawU) {
+      var parsed = parseInt(rawU, 10);
+      if (parsed >= 1 && parsed <= GRAMMAR_UNITS.length) {
+        curUnitId = parsed;
+      }
+    }
+  } catch (e) {}
+})();
 renderUnitList();
+(function() {
+  try {
+    var params = new URLSearchParams(window.location.search || '');
+    if (params.get('unit') || params.get('topic') || params.get('u')) {
+      setTimeout(function() {
+        var actBtn = document.querySelector('.unit-item.active');
+        if (actBtn && actBtn.scrollIntoView) actBtn.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        var d = document.getElementById('unit-detail');
+        if (d && window.innerWidth <= 900 && d.scrollIntoView) d.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }, 160);
+    }
+  } catch (e) {}
+})();
 </script>
 <script src="thcs_score_bridge.js"></script>
 <script src="nav_thcs.js?v=42"></script>

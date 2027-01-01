@@ -153,9 +153,6 @@
     st.textContent = [
       /* Beta approval ribbon */
       '#lta365-beta-badge { display:flex; align-items:center; justify-content:center; gap:6px; background:linear-gradient(90deg,#fef08a,#fde047,#fef08a); color:#713f12; font-size:11.5px; font-weight:900; padding:5px 10px; border-bottom:2px solid #eab308; text-align:center; letter-spacing:0.2px; }',
-      /* THPT & University Test Corner Badge */
-      '#lta365-thpt-test-badge { position:fixed; bottom:10px; left:10px; z-index:9995; background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(30,58,138,0.94)); color:#fde047; border:2px solid #f59e0b; border-bottom:3.5px solid #b45309; border-radius:99px; padding:5px 12px; font-size:11px; font-weight:900; letter-spacing:0.3px; box-shadow:0 6px 18px rgba(15,23,42,0.32); pointer-events:none; max-width:calc(100vw - 20px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:"Be Vietnam Pro","Nunito",sans-serif; }',
-      '@media (max-width:480px) { #lta365-thpt-test-badge { font-size:10px; padding:4px 9px; bottom:6px; left:6px; } }',
       /* Fix sticky header scroll-off bug observed on live site */
       'html body #edtech-sticky-hdr { position:fixed !important; top:0 !important; left:0 !important; right:0 !important; width:100% !important; z-index:9990 !important; }',
       'html body { padding-top:60px !important; }',
@@ -183,8 +180,8 @@
       'body.edtech-dark .lta-ng-menu { background:#1e293b; border-color:#475569; }',
       'body.edtech-dark .lta-nm-item { color:#f1f5f9; }',
       'body.edtech-dark .lta-nm-item:hover { background:#334155; }',
-      /* Daily Quests + Countdown + Top 3 */
-      '#lta-retention-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; margin-top:10px; }',
+      /* Daily Quests + Countdown + Top 3 (placed below Central Roadmap & Ecosystem section) */
+      '#lta-retention-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; max-width:1120px; margin:14px auto 12px; padding:0 10px; box-sizing:border-box; }',
       '.lta-card { background:#fff; border:2px solid #e2e8f0; border-bottom:4px solid #cbd5e1; border-radius:15px; padding:11px 13px; }',
       'body.edtech-dark .lta-card { background:#1e293b; border-color:#334155; color:#f1f5f9; }',
       '.lta-q-row { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12.5px; font-weight:700; padding:6px 8px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; margin-top:5px; }',
@@ -225,14 +222,11 @@
         '<div class="lta-ng" id="lta-ng-1">' +
           '<button type="button" class="lta-ng-btn c1" onclick="window.ltaToggleNavGroup(\'lta-ng-1\')">🧭 Lộ Trình &amp; Đề Thi ▾</button>' +
           '<div class="lta-ng-menu">' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'6\');">📘 Lộ Trình THCS (Lớp 6–9)</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'6\');">📘 Lộ Trình Lớp 6–9</button>' +
             '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'10\');">🎓 Ôn Thi Vào 10 (15 Chặng)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'thpt10\');">🏛️ THPT Lớp 10–12 (GDPT 2018)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'daihoc\');">🎯 Thực Chiến Thi Đại Học (40 Câu)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'ielts\');">🌍 Luyện Thi IELTS (Band 4–9)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'sat\');">🇺🇸 Digital SAT (RW 200–800)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'vstep\');">🎓 VSTEP (B1 – B2 – C1)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'toeic\');">💼 Luyện Thi TOEIC (10–990)</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'thpt10\');">🏛️ Khối THPT (Lớp 10–12)</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'daihoc\');">🎯 Thực Chiến Thi Đại Học</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'ielts\');">🌍 4 Chứng Chỉ Quốc Tế (IELTS/SAT/VSTEP/TOEIC)</button>' +
             '<a class="lta-nm-item" href="doc-hieu-2026.html">📖 Đọc Hiểu &amp; Biển Báo 2026</a>' +
             '<a class="lta-nm-item" href="meo-thi-10.html">⚡ Mẹo Giải Nhanh Vào 10</a>' +
           '</div>' +
@@ -315,9 +309,17 @@
   }
 
   function mountRetentionPanel() {
-    if (document.getElementById('lta-retention-grid')) return;
-    var hero = document.getElementById('edtech-hero-wrap');
-    if (!hero) return;
+    var existing = document.getElementById('lta-retention-grid');
+    var seoBox = document.getElementById('seo-guide-box');
+    var roadmapBox = document.getElementById('g6-roadmap-box');
+    var anchorAfter = seoBox || roadmapBox;
+    if (!anchorAfter || !anchorAfter.parentNode) return;
+    if (existing) {
+      if (anchorAfter.nextElementSibling !== existing) {
+        anchorAfter.parentNode.insertBefore(existing, anchorAfter.nextSibling);
+      }
+      return;
+    }
     var grid = document.createElement('div');
     grid.id = 'lta-retention-grid';
     grid.innerHTML =
@@ -334,7 +336,7 @@
           '<button type="button" onclick="window.ltaOpenCertModal()" style="flex:1;min-width:110px;padding:7px 10px;border-radius:10px;border:none;border-bottom:3px solid #0369a1;background:#0ea5e9;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">🎓 Bằng Khen PDF</button>' +
         '</div>' +
       '</div>';
-    hero.appendChild(grid);
+    anchorAfter.parentNode.insertBefore(grid, anchorAfter.nextSibling);
     renderDailyQuests();
     updateCountdownDisplay();
     if (cdTimerId) clearInterval(cdTimerId);
@@ -379,22 +381,27 @@
     }
   }
 
-  // ==================== BETA & THPT TEST BADGE ====================
+  // ==================== BETA BADGE ====================
+  function mountThptTestRibbon() {
+    if (!window.LTA365_IS_THPT_TEST) return;
+    if (document.getElementById('lta365-thpt-test-ribbon')) return;
+    var r = document.createElement('div');
+    r.id = 'lta365-thpt-test-ribbon';
+    r.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99990;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fde047;border:2px solid #facc15;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:900;box-shadow:0 4px 14px rgba(15,23,42,0.35);pointer-events:none;letter-spacing:0.3px;';
+    r.textContent = '[MÔI TRƯỜNG TEST THPT & ĐẠI HỌC]';
+    document.body.appendChild(r);
+  }
+
   function mountBetaBadge() {
-    if (window.LTA365_IS_BETA && !document.getElementById('lta365-beta-badge')) {
-      var b = document.createElement('div');
-      b.id = 'lta365-beta-badge';
-      b.innerHTML = '🧪 <b>[BẢN THỬ NGHIỆM BETA - ĐANG DUYỆT]</b> • Kiểm tra giao diện trước khi xuất bản chính thức lên LuyenTiengAnh365.com';
-      var hdr = document.getElementById('edtech-sticky-hdr');
-      if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(b, hdr.nextSibling);
-      else document.body.insertBefore(b, document.body.firstChild);
-    }
-    if (window.LTA365_IS_THPT_TEST && !document.getElementById('lta365-thpt-test-badge')) {
-      var tb = document.createElement('div');
-      tb.id = 'lta365-thpt-test-badge';
-      tb.textContent = '[MÔI TRƯỜNG TEST THPT • ĐẠI HỌC • CHỨNG CHỈ QUỐC TẾ]';
-      document.body.appendChild(tb);
-    }
+    mountThptTestRibbon();
+    if (!window.LTA365_IS_BETA) return;
+    if (document.getElementById('lta365-beta-badge')) return;
+    var b = document.createElement('div');
+    b.id = 'lta365-beta-badge';
+    b.innerHTML = '🧪 <b>[BẢN THỬ NGHIỆM BETA - ĐANG DUYỆT]</b> • Kiểm tra giao diện trước khi xuất bản chính thức lên LuyenTiengAnh365.com';
+    var hdr = document.getElementById('edtech-sticky-hdr');
+    if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(b, hdr.nextSibling);
+    else document.body.insertBefore(b, document.body.firstChild);
   }
 
   // ==================== PWA SERVICE WORKER & ON-DEMAND 1-TAP / SMART IOS-ZALO INSTALL ====================
