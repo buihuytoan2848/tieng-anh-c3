@@ -1,0 +1,1397 @@
+// ============================================================================
+// ielts_3tier_engine.js (v104)
+// Closed-Loop 3-Tier IELTS Architecture for LuyenTiengAnh365.com:
+//   - Tier 1: Quick 20-Min Entry Placement Test -> Band Diagnostic + Auto Tier-2 Glow
+//   - Tier 2: 5-Level Band Progression (4.0-5.0 -> 8.0-9.0) x 4 Full Skills + Level-Up Exam
+//   - Tier 3: Cambridge Full 4-Skill Mock | Infinite Mock Generator | Trap Handbook
+//             | Per-Account Mistake Bank (Firebase users/{uid}/ielts_mistakes + localStorage)
+// ============================================================================
+(function() {
+  'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function shuf(arr) {
+    var a = (arr || []).slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function fmtMMSS(sec) {
+    sec = Math.max(0, sec | 0);
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+  }
+
+  function pctToIeltsBand(pct) {
+    if (pct >= 0.94) return 9.0;
+    if (pct >= 0.87) return 8.5;
+    if (pct >= 0.80) return 8.0;
+    if (pct >= 0.72) return 7.5;
+    if (pct >= 0.64) return 7.0;
+    if (pct >= 0.56) return 6.5;
+    if (pct >= 0.48) return 6.0;
+    if (pct >= 0.40) return 5.5;
+    if (pct >= 0.30) return 5.0;
+    if (pct >= 0.20) return 4.5;
+    return 4.0;
+  }
+
+  function roundHalfBand(val) {
+    return Math.min(9.0, Math.max(4.0, Math.round(val * 2) / 2));
+  }
+
+  function bandToRecommendedTier(band) {
+    if (band < 5.0) return 'b45';
+    if (band < 6.0) return 'b56';
+    if (band < 7.0) return 'b67';
+    if (band < 8.0) return 'b78';
+    return 'b89';
+  }
+
+  function simpleHash(str) {
+    var h = 5381;
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h) + s.charCodeAt(i);
+    return 'm_' + Math.abs(h).toString(36);
+  }
+
+  // ==================== PER-ACCOUNT IELTS MISTAKE BANK + FIREBASE SYNC ====================
+  function getCurUid() {
+    try { return (localStorage.getItem('fb_cur_username') || '').trim(); } catch (e) { return ''; }
+  }
+  function getFbDb() {
+    return window.FB_CUSTOM_DB || window.FB_DB || null;
+  }
+
+  window.ieltsMistakeBank = {
+    getUid: getCurUid,
+    storageKey: function() {
+      var u = getCurUid();
+      return 'lta_ielts_mistakes_' + (u || 'guest');
+    },
+    load: function() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(this.storageKey()) || '[]');
+        if (Array.isArray(raw)) return raw;
+      } catch (e) {}
+      return [];
+    },
+    save: function(list) {
+      var clean = Array.isArray(list) ? list.slice(0, 120) : [];
+      try { localStorage.setItem(this.storageKey(), JSON.stringify(clean)); } catch (e) {}
+      this.updateBadges(clean.length);
+      var uid = getCurUid();
+      var db = getFbDb();
+      if (uid && db && !window.FB_SESSION_LOCKED) {
+        try {
+          db.ref('users/' + uid + '/ielts_mistakes').set({
+            items: clean,
+            count: clean.length,
+            updatedAt: Date.now()
+          }).catch(function() {});
+        } catch (e) {}
+      }
+      return clean;
+    },
+    syncFromCloud: function(cb) {
+      var self = this;
+      var uid = getCurUid();
+      var db = getFbDb();
+      if (!uid || !db) {
+        self.updateBadges(self.load().length);
+        if (typeof cb === 'function') cb(self.load());
+        return;
+      }
+      try {
+        db.ref('users/' + uid + '/ielts_mistakes').once('value').then(function(snap) {
+          var val = snap && snap.val ? snap.val() : null;
+          var remote = (val && Array.isArray(val.items)) ? val.items : [];
+          var local = self.load();
+          var map = {};
+          remote.forEach(function(it) { if (it && it.id) map[it.id] = it; });
+          local.forEach(function(it) {
+            if (!it || !it.id) return;
+            if (!map[it.id] || (it.updatedAt || 0) >= (map[it.id].updatedAt || 0)) {
+              map[it.id] = it;
+            }
+          });
+          var merged = Object.keys(map).map(function(k) { return map[k]; })
+            .filter(function(it) { return (it.streak || 0) < 2; })
+            .sort(function(a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+          try { localStorage.setItem(self.storageKey(), JSON.stringify(merged)); } catch (e) {}
+          self.updateBadges(merged.length);
+          if (typeof cb === 'function') cb(merged);
+        }).catch(function() {
+          self.updateBadges(self.load().length);
+          if (typeof cb === 'function') cb(self.load());
+        });
+      } catch (e) {
+        self.updateBadges(self.load().length);
+      }
+    },
+    record: function(item) {
+      if (!item) return;
+      var id = item.id || simpleHash((item.skill || '') + '|' + (item.q || item.word || item.detail || ''));
+      var list = this.load();
+      var idx = list.findIndex(function(x) { return x.id === id; });
+      var entry = {
+        id: id,
+        skill: item.skill || 'Reading',
+        qType: item.qType || 'Reading Comprehension',
+        q: item.q || '',
+        passage: item.passage || '',
+        audioScript: item.audioScript || '',
+        opts: Array.isArray(item.opts) ? item.opts.slice() : [],
+        ans: (typeof item.ans === 'number') ? item.ans : 0,
+        exp: item.exp || '',
+        word: item.word || '',
+        detail: item.detail || '',
+        streak: 0,
+        wrongCount: idx >= 0 ? ((list[idx].wrongCount || 1) + 1) : 1,
+        updatedAt: Date.now()
+      };
+      if (idx >= 0) list[idx] = entry;
+      else list.unshift(entry);
+      this.save(list);
+      return entry;
+    },
+    recordQuestionMistake: function(qObj) {
+      if (!qObj || !qObj.q) return;
+      var isL = String(qObj.sec || '').toLowerCase().indexOf('listen') !== -1 || !!qObj.audioScript;
+      return this.record({
+        id: qObj.id || simpleHash('q|' + qObj.q),
+        skill: isL ? 'Listening' : 'Reading',
+        qType: qObj.qType || (isL ? 'Listening Detail' : 'Reading Comprehension'),
+        q: qObj.q,
+        passage: qObj.passage || '',
+        audioScript: qObj.audioScript || '',
+        opts: qObj.opts || [],
+        ans: qObj.ans,
+        exp: qObj.exp || ''
+      });
+    },
+    recordSpeakingMistake: function(word, contextSent, pct) {
+      if (!word) return;
+      return this.record({
+        id: simpleHash('spk|' + String(word).toLowerCase()),
+        skill: 'Speaking',
+        qType: 'Phát âm',
+        word: String(word).trim(),
+        q: 'Phát âm chuẩn từ/cụm từ học thuật: "' + String(word).trim() + '"',
+        detail: contextSent ? ('Ngữ cảnh: ' + contextSent + (pct !== undefined ? (' (Lần trước: ' + pct + '%)') : '')) : '',
+        exp: '🔑 Mẹo phát âm IELTS: Nhấn đúng trọng âm, bật rõ âm cuối (ending sounds /s/, /t/, /d/, /k/) và luyện lại câu mẫu 2 lần liên tiếp để xóa lỗi.'
+      });
+    },
+    recordWritingMistake: function(badSeg, suggestion, message) {
+      if (!badSeg && !message) return;
+      var keyStr = String(badSeg || message).slice(0, 60);
+      return this.record({
+        id: simpleHash('wrt|' + keyStr.toLowerCase()),
+        skill: 'Writing',
+        qType: 'Ngữ pháp Writing',
+        q: badSeg ? ('Lỗi ngữ pháp Writing: "' + badSeg + '"' + (suggestion ? (' → Gợi ý sửa: "' + suggestion + '"') : '')) : ('Lỗi Writing: ' + message),
+        detail: message || '',
+        word: suggestion || '',
+        exp: '🔑 Lưu ý GRA (Grammatical Range & Accuracy): Sửa chuẩn cụm từ trên và viết lại câu hoàn chỉnh đúng ngữ pháp 2 lần liên tiếp để khắc phục triệt để.'
+      });
+    },
+    recordDrillResult: function(id, isCorrect) {
+      var list = this.load();
+      var idx = list.findIndex(function(x) { return x.id === id; });
+      if (idx < 0) return { resolved: false, streak: 0, remaining: list.length };
+      if (isCorrect) {
+        list[idx].streak = (list[idx].streak || 0) + 1;
+        list[idx].updatedAt = Date.now();
+        if (list[idx].streak >= 2) {
+          var resolvedItem = list.splice(idx, 1)[0];
+          this.save(list);
+          return { resolved: true, item: resolvedItem, streak: 2, remaining: list.length };
+        }
+        this.save(list);
+        return { resolved: false, item: list[idx], streak: list[idx].streak, remaining: list.length };
+      } else {
+        list[idx].streak = 0;
+        list[idx].wrongCount = (list[idx].wrongCount || 1) + 1;
+        list[idx].updatedAt = Date.now();
+        this.save(list);
+        return { resolved: false, item: list[idx], streak: 0, remaining: list.length };
+      }
+    },
+    updateBadges: function(cnt) {
+      document.querySelectorAll('.ielts-mb-cnt-badge').forEach(function(el) {
+        el.textContent = String(cnt);
+      });
+    }
+  };
+
+  // ==================== STATE ====================
+  function loadSavedDiag() {
+    try {
+      var k = 'lta_ielts_diag_' + (getCurUid() || 'guest');
+      return JSON.parse(localStorage.getItem(k) || 'null');
+    } catch (e) { return null; }
+  }
+  function saveDiag(obj) {
+    try {
+      var k = 'lta_ielts_diag_' + (getCurUid() || 'guest');
+      localStorage.setItem(k, JSON.stringify(obj));
+    } catch (e) {}
+  }
+  function loadMasteredBands() {
+    try {
+      var k = 'lta_ielts_bands_ok_' + (getCurUid() || 'guest');
+      return JSON.parse(localStorage.getItem(k) || '{}') || {};
+    } catch (e) { return {}; }
+  }
+  function markMasteredBand(bandId, bandVal) {
+    var m = loadMasteredBands();
+    m[bandId] = bandVal;
+    try {
+      var k = 'lta_ielts_bands_ok_' + (getCurUid() || 'guest');
+      localStorage.setItem(k, JSON.stringify(m));
+    } catch (e) {}
+  }
+
+  window.ielts3State = {
+    // Tier 1 Placement
+    plActive: false,
+    plSecLeft: 1200,
+    plTimerId: null,
+    plAns: {},
+    plSpkScores: {}, // idx -> 0..100
+    plGraded: false,
+    plResult: loadSavedDiag(),
+
+    // Tier 2 Band Progression
+    recommendedBandId: (loadSavedDiag() && loadSavedDiag().recommendedBandId) ? loadSavedDiag().recommendedBandId : '',
+    activeBandId: (loadSavedDiag() && loadSavedDiag().recommendedBandId) ? loadSavedDiag().recommendedBandId : 'b45',
+    activeTopicId: '',
+    activeSkill: 'listening', // listening | reading | speaking | writing | levelup
+    t2Ans: {},
+    t2Graded: false,
+    t2LvlQs: [],
+    t2LvlAns: {},
+    t2LvlGraded: false,
+
+    // Tier 3 Arena
+    t3Tool: '', // '' | 'cambridge' | 'infinite' | 'traps' | 'mistakes'
+    camIdx: 0,
+    camAns: {},
+    camSpkBand: 6.0,
+    camWrtBand: 6.0,
+    camGraded: false,
+    camSecLeft: 3600,
+    camTimerId: null,
+
+    infSkill: 'both', // both | listening | reading
+    infSeed: 1,
+    infQs: [],
+    infAns: {},
+    infGraded: false,
+
+    mbFilter: 'all',
+    mbToast: '',
+    mbDrillState: {} // id -> { picked, lastMsg }
+  };
+
+  function stopTimers() {
+    if (window.ielts3State.plTimerId) { clearInterval(window.ielts3State.plTimerId); window.ielts3State.plTimerId = null; }
+    if (window.ielts3State.camTimerId) { clearInterval(window.ielts3State.camTimerId); window.ielts3State.camTimerId = null; }
+  }
+
+  // ==================== STYLES ====================
+  function injectIelts3Styles() {
+    if (document.getElementById('lta-ielts-3tier-css')) return;
+    var st = document.createElement('style');
+    st.id = 'lta-ielts-3tier-css';
+    st.textContent = [
+      '#ielts-3tier-root { display:flex; flex-direction:column; gap:14px; font-family:"Lexend","Plus Jakarta Sans",sans-serif; }',
+      '.i3-tier { border-radius:18px; padding:14px 15px; position:relative; box-sizing:border-box; }',
+      /* Tier 1: Placement (Electric Cyan-Blue 3D) */
+      '#ielts-tier1-wrap { background:linear-gradient(135deg,#ecfeff 0%,#e0f2fe 55%,#f8fafc 100%); border:2.5px solid #0ea5e9; border-bottom:5.5px solid #0369a1; box-shadow:0 10px 24px rgba(2,132,199,0.14); }',
+      /* Tier 2: 5-Band Roadmap (Emerald-Teal 3D) */
+      '#ielts-tier2-wrap { background:linear-gradient(180deg,#f0fdf4 0%,#ffffff 100%); border:2.5px solid #10b981; border-bottom:5.5px solid #047857; box-shadow:0 10px 24px rgba(16,185,129,0.13); }',
+      /* Tier 3: Simulation & Mistake Bank (Royal Indigo-Gold 3D) */
+      '#ielts-tier3-wrap { background:linear-gradient(180deg,#eef2ff 0%,#faf5ff 55%,#ffffff 100%); border:2.5px solid #6366f1; border-bottom:5.5px solid #4338ca; box-shadow:0 10px 26px rgba(79,70,229,0.14); }',
+      '.i3-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }',
+      '.i3-title { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:15.5px; color:#0f172a; line-height:1.3; }',
+      '.i3-sub { font-size:12.2px; color:#475569; font-weight:600; margin-top:2px; }',
+      '.i3-cta-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:10px 16px; border-radius:12px; border:none; border-bottom:4px solid #0369a1; background:linear-gradient(135deg,#0ea5e9,#2563eb); color:#fff; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:13.2px; cursor:pointer; box-shadow:0 5px 15px rgba(37,99,235,0.28); transition:transform .1s; white-space:nowrap; }',
+      '.i3-cta-btn:active { transform:translateY(2px); }',
+      '.i3-cta-btn.is-green { background:linear-gradient(135deg,#10b981,#059669); border-bottom-color:#065f46; box-shadow:0 5px 14px rgba(5,150,105,0.28); }',
+      '.i3-cta-btn.is-amber { background:linear-gradient(135deg,#f59e0b,#d97706); border-bottom-color:#92400e; box-shadow:0 5px 14px rgba(217,119,6,0.28); }',
+      '.i3-cta-btn.is-rose { background:linear-gradient(135deg,#f43f5e,#e11d48); border-bottom-color:#9f1239; box-shadow:0 5px 14px rgba(225,29,72,0.28); }',
+      /* 5 Band Cards Grid */
+      '.i3-band-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:12px; }',
+      '.i3-bcard { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:3px; padding:11px 7px; min-height:84px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4.5px solid #94a3b8; background:#fff; color:#0f172a; cursor:pointer; font-family:"Plus Jakarta Sans",sans-serif; transition:transform .12s, box-shadow .18s; }',
+      '.i3-bcard:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(15,23,42,0.1); }',
+      '.i3-bcard.is-active { background:linear-gradient(135deg,#059669,#0d9488); border-color:#10b981; border-bottom-color:#065f46; color:#fff; box-shadow:0 8px 20px rgba(5,150,105,0.3); }',
+      '.i3-bcard.is-active .i3-bsub { color:#d1fae5 !important; }',
+      '@keyframes i3GlowPulse { 0%,100% { box-shadow:0 0 0 0 rgba(245,158,11,0.55), 0 8px 20px rgba(245,158,11,0.28); } 50% { box-shadow:0 0 0 6px rgba(245,158,11,0.18), 0 10px 26px rgba(245,158,11,0.42); } }',
+      '.i3-bcard.is-recommended { border:2.5px solid #f59e0b !important; border-bottom:5px solid #b45309 !important; animation:i3GlowPulse 2s ease-in-out infinite; }',
+      '.i3-rec-pill { position:absolute; top:-10px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#f59e0b,#ef4444); color:#fff; font-size:9.8px; font-weight:900; padding:2px 8px; border-radius:99px; white-space:nowrap; box-shadow:0 2px 6px rgba(239,68,68,0.35); letter-spacing:0.2px; }',
+      '.i3-bico { font-size:21px; line-height:1; }',
+      '.i3-bname { font-weight:800; font-size:12.6px; }',
+      '.i3-bsub { font-size:10.4px; color:#64748b; font-weight:600; line-height:1.25; }',
+      /* 4 Skill Tabs inside Tier 2 */
+      '.i3-skill-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:10px 0; }',
+      '.i3-stab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:9px 6px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#f8fafc; color:#334155; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.5px; cursor:pointer; }',
+      '.i3-stab.is-active { background:linear-gradient(135deg,#0284c7,#2563eb); border-color:#38bdf8; border-bottom-color:#1e3a8a; color:#fff; }',
+      '.i3-stab small { font-size:10.2px; font-weight:600; opacity:0.86; }',
+      /* Tier 3 4-Tool Grid */
+      '.i3-t3-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }',
+      '.i3-tool-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px 11px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4.5px solid #94a3b8; background:#fff; color:#0f172a; text-align:left; cursor:pointer; transition:transform .12s, box-shadow .18s; }',
+      '.i3-tool-card:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(15,23,42,0.12); }',
+      '.i3-tool-card.t-cam { background:linear-gradient(160deg,#eff6ff,#dbeafe); border-color:#60a5fa; border-bottom-color:#1d4ed8; }',
+      '.i3-tool-card.t-inf { background:linear-gradient(160deg,#fff7ed,#ffedd5); border-color:#fb923c; border-bottom-color:#c2410c; }',
+      '.i3-tool-card.t-trp { background:linear-gradient(160deg,#fefce8,#fef3c7); border-color:#facc15; border-bottom-color:#b45309; }',
+      '.i3-tool-card.t-mb  { background:linear-gradient(160deg,#fff1f2,#ffe4e6); border-color:#fb7185; border-bottom-color:#be123c; }',
+      '.i3-tool-card.is-active { box-shadow:0 0 0 3px rgba(79,70,229,0.34), 0 10px 22px rgba(15,23,42,0.16); transform:translateY(-2px); }',
+      '.i3-tool-ico { font-size:22px; line-height:1; }',
+      '.i3-tool-title { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.8px; color:#0f172a; line-height:1.25; }',
+      '.i3-tool-sub { font-size:11px; color:#475569; font-weight:600; line-height:1.3; }',
+      '.ielts-mb-cnt-badge { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; border-radius:99px; background:#e11d48; color:#fff; font-size:11.5px; font-weight:900; margin-left:4px; }',
+      /* Panels & Diagnostic Box */
+      '.i3-panel { background:#ffffff; border:2px solid #cbd5e1; border-radius:15px; padding:13px; margin-top:10px; box-shadow:0 4px 14px rgba(15,23,42,0.06); }',
+      '.i3-diag-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:10px 0; }',
+      '.i3-diag-stat { background:#f8fafc; border:1.5px solid #bae6fd; border-radius:12px; padding:9px 8px; text-align:center; }',
+      '.i3-topic-pill { padding:6px 11px; border-radius:99px; border:1.5px solid #6ee7b7; background:#ecfdf5; color:#065f46; font-size:12px; font-weight:800; cursor:pointer; }',
+      '.i3-topic-pill.is-active { background:#059669; border-color:#047857; color:#fff; }',
+      '.i3-streak-pill { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:800; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; }',
+      /* Dark Mode */
+      'body.edtech-dark #ielts-tier1-wrap { background:linear-gradient(135deg,#0c2238,#0f172a); border-color:#38bdf8; }',
+      'body.edtech-dark #ielts-tier2-wrap { background:linear-gradient(180deg,#062920,#0f172a); border-color:#34d399; }',
+      'body.edtech-dark #ielts-tier3-wrap { background:linear-gradient(180deg,#1e1b4b,#0f172a); border-color:#818cf8; }',
+      'body.edtech-dark .i3-title, body.edtech-dark .i3-tool-title { color:#f8fafc; }',
+      'body.edtech-dark .i3-sub, body.edtech-dark .i3-tool-sub, body.edtech-dark .i3-bsub { color:#cbd5e1; }',
+      'body.edtech-dark .i3-bcard:not(.is-active), body.edtech-dark .i3-panel, body.edtech-dark .i3-diag-stat { background:#1e293b; border-color:#475569; color:#f1f5f9; }',
+      'body.edtech-dark .i3-stab:not(.is-active) { background:#1e293b; border-color:#475569; color:#e2e8f0; }',
+      'body.edtech-dark .i3-tool-card { background:#1e293b !important; color:#f1f5f9 !important; }',
+      /* Responsive */
+      '@media (max-width:960px) { .i3-band-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .i3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }',
+      '@media (max-width:640px) { .i3-tier { padding:11px 10px; } .i3-band-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .i3-skill-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .i3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .i3-diag-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .i3-cta-btn { width:100%; } }'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  // ==================== HELPER: AUDIO + QUESTION RENDERER ====================
+  function renderAudioBox(key, title, script, unlocked) {
+    window._g6AudioMap = window._g6AudioMap || {};
+    window._g6AudioMap[key] = script || '';
+    var tsId = 'ts_' + key;
+    return '<div class="g6-audio-box" data-aud-key="' + esc(key) + '" style="margin-bottom:9px;">' +
+      '<div class="g6-audio-head"><span>🎧 ' + esc(title) + '<span class="g6-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span></div>' +
+      '<div class="g6-audio-btns">' +
+        '<button type="button" class="g6-aud-btn g6-aud-play-btn" onclick="window.playG6AudioByKey(\'' + esc(key) + '\',0.92)">▶️ Nghe Bài Nghe</button>' +
+        '<button type="button" class="g6-aud-btn g6-aud-slow-btn" onclick="window.playG6AudioByKey(\'' + esc(key) + '\',0.75)">🐢 Nghe Chậm (0.75x)</button>' +
+        '<button type="button" class="g6-aud-btn g6-aud-stop-btn" onclick="window.stopG6Audio()">⏹️ Dừng Nghe</button>' +
+        '<button type="button" class="g6-aud-btn g6-ts-btn ' + (unlocked ? 'is-unlocked' : 'is-locked') + '" onclick="var e=document.getElementById(\'' + tsId + '\');if(e)e.style.display=(e.style.display===\'block\'?\'none\':\'block\');"' + (unlocked ? '' : ' disabled') + '>' + (unlocked ? '📖 Xem Tapescript' : '🔒 Tapescript (Nộp bài để mở)') + '</button>' +
+      '</div>' +
+      '<div id="' + tsId + '" class="g6-ts-box"><b>📖 Tapescript:</b> ' + esc(script) + '</div>' +
+    '</div>';
+  }
+
+  function renderMcqList(qs, ansMap, graded, pickFnName, prefixId) {
+    var lastPass = '', lastAud = '', audN = 0;
+    return (qs || []).map(function(q, qi) {
+      var audHtml = '';
+      if (q.audioScript && q.audioScript !== lastAud) {
+        lastAud = q.audioScript;
+        audN++;
+        audHtml = renderAudioBox(prefixId + '_a_' + audN, 'IELTS Listening Track ' + audN, q.audioScript, graded);
+      }
+      var passHtml = '';
+      if (q.passage && q.passage !== lastPass) {
+        lastPass = q.passage;
+        passHtml = '<div class="g6-passage-box" style="background:#fffbeb;border:1.5px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:11px 13px;margin:7px 0 9px;font-size:13.5px;line-height:1.68;color:#451a03;"><b>📖 IELTS Academic Reading Passage:</b><br/>' + esc(q.passage).replace(/\n/g, '<br/>') + '</div>';
+      }
+      var picked = ansMap[qi];
+      var qTypeBadge = q.qType ? '<span style="display:inline-block;background:#e0f2fe;color:#0369a1;padding:1px 7px;border-radius:99px;font-size:10.8px;font-weight:800;margin-right:6px;">' + esc(q.qType) + '</span>' : '';
+      return audHtml + passHtml +
+        '<div class="g6-qcard-item" id="' + prefixId + '_q_' + qi + '">' +
+          '<div class="g6-qstem-txt">' + qTypeBadge + 'Question ' + (qi + 1) + ': ' + esc(q.q) + '</div>' +
+          '<div class="g6-opt-grid">' +
+            (q.opts || []).map(function(o, oi) {
+              var cls = 'g6-opt-btn';
+              if (graded) {
+                if (oi === q.ans) cls += ' is-ok';
+                else if (picked === oi) cls += ' is-bad';
+              } else if (picked === oi) {
+                cls += ' is-sel';
+              }
+              var inner = (typeof window._formatG6OptHtml === 'function') ? window._formatG6OptHtml(o, oi) : esc(o);
+              return '<button type="button" class="' + cls + '" onclick="window.' + pickFnName + '(' + qi + ',' + oi + ')">' + inner + '</button>';
+            }).join('') +
+          '</div>' +
+          (graded ? '<div style="margin-top:8px;padding:8px 10px;background:#dcfce7;border-left:4px solid #22c55e;border-radius:8px;font-size:12.6px;color:#14532d;font-weight:600;line-height:1.55;">💡 ' + esc(q.exp || '') + '</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  // ==================== TIER 1: QUICK 20-MIN PLACEMENT TEST ====================
+  window.ieltsStartPlacement = function() {
+    var st = window.ielts3State;
+    stopTimers();
+    st.plActive = true;
+    st.plGraded = false;
+    st.plAns = {};
+    st.plSpkScores = {};
+    st.plSecLeft = 1200;
+    window._renderIelts3Tier();
+    st.plTimerId = setInterval(function() {
+      if (!st.plActive || st.plGraded) { stopTimers(); return; }
+      st.plSecLeft--;
+      var el = document.getElementById('ielts-pl-timer');
+      if (el) el.textContent = '⏱️ ' + fmtMMSS(st.plSecLeft);
+      if (st.plSecLeft <= 0) { stopTimers(); window.ieltsGradePlacement(); }
+    }, 1000);
+  };
+
+  window.ieltsClosePlacement = function() {
+    stopTimers();
+    window.ielts3State.plActive = false;
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsPickPl = function(qi, oi) {
+    if (window.ielts3State.plGraded) return;
+    window.ielts3State.plAns[qi] = oi;
+    var qEl = document.getElementById('ielts_pl_q_' + qi);
+    if (qEl) {
+      qEl.querySelectorAll('.g6-opt-btn').forEach(function(b, k) { b.classList.toggle('is-sel', k === oi); });
+    }
+  };
+
+  window.ieltsSpeakPlRecord = function(idx) {
+    var im = window.IELTS_MASTER;
+    var sp = im && im.placement_test && im.placement_test.speaking_prompts && im.placement_test.speaking_prompts[idx];
+    if (!sp) return;
+    var stEl = document.getElementById('ielts-pl-spk-st-' + idx);
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      window.ielts3State.plSpkScores[idx] = 75;
+      if (stEl) stEl.innerHTML = '<span style="color:#15803d;">✅ Thiết bị không hỗ trợ Web Speech — đã ghi nhận điểm Speaking phản xạ 75% (Band 6.5)!</span>';
+      return;
+    }
+    try {
+      var rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      if (stEl) stEl.innerHTML = '<span style="color:#dc2626;">🔴 Đang nghe em trả lời bằng tiếng Anh... Hãy đọc rõ ràng!</span>';
+      rec.onresult = function(ev) {
+        var said = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : '';
+        var low = said.toLowerCase();
+        var kws = sp.keywords || [];
+        var hit = 0;
+        kws.forEach(function(kw) {
+          if (low.indexOf(kw.toLowerCase()) !== -1) hit++;
+          else window.ieltsMistakeBank.recordSpeakingMistake(kw, sp.sample, 45);
+        });
+        var pct = Math.min(100, Math.max(40, Math.round((hit / Math.max(1, kws.length)) * 85 + Math.min(15, said.split(/\s+/).length))));
+        window.ielts3State.plSpkScores[idx] = pct;
+        if (stEl) stEl.innerHTML = '<span style="color:#15803d;">✅ AI ghi nhận: <i>"' + esc(said) + '"</i> — Điểm phát âm &amp; từ khóa: <b>' + pct + '%</b></span>';
+      };
+      rec.onerror = function() {
+        window.ielts3State.plSpkScores[idx] = 65;
+        if (stEl) stEl.innerHTML = '<span style="color:#b45309;">⚠️ Không thu được micro — đã chuyển sang tự đánh giá nhanh (65%).</span>';
+      };
+      rec.start();
+    } catch (e) {
+      window.ielts3State.plSpkScores[idx] = 65;
+      if (stEl) stEl.innerHTML = '<span style="color:#b45309;">⚠️ Đã ghi nhận câu trả lời mẫu (65%).</span>';
+    }
+  };
+
+  window.ieltsSetPlSpkQuick = function(idx, pct) {
+    window.ielts3State.plSpkScores[idx] = Number(pct) || 60;
+    var stEl = document.getElementById('ielts-pl-spk-st-' + idx);
+    if (stEl) stEl.innerHTML = '<span style="color:#15803d;">✅ Đã đánh dấu mức tự tin Speaking câu ' + (idx + 1) + ': <b>' + pct + '%</b></span>';
+  };
+
+  window.ieltsGradePlacement = function() {
+    var im = window.IELTS_MASTER;
+    var pl = im && im.placement_test;
+    if (!pl) return;
+    stopTimers();
+    var st = window.ielts3State;
+    st.plGraded = true;
+    var lQs = pl.listening_questions || [];
+    var rQs = pl.reading_questions || [];
+    var allQs = lQs.concat(rQs);
+    var lOk = 0, rOk = 0;
+
+    allQs.forEach(function(q, qi) {
+      var isOk = st.plAns[qi] === q.ans;
+      if (qi < lQs.length) { if (isOk) lOk++; }
+      else { if (isOk) rOk++; }
+      if (!isOk) window.ieltsMistakeBank.recordQuestionMistake(q);
+    });
+
+    var lBand = pctToIeltsBand(lOk / Math.max(1, lQs.length));
+    var rBand = pctToIeltsBand(rOk / Math.max(1, rQs.length));
+    var spkArr = [0, 1, 2].map(function(i) { return st.plSpkScores[i] !== undefined ? st.plSpkScores[i] : 55; });
+    var spkAvg = spkArr.reduce(function(a, b) { return a + b; }, 0) / 3;
+    var sBand = pctToIeltsBand(spkAvg / 100);
+    var overall = roundHalfBand((lBand + rBand + sBand) / 3);
+    var recBandId = bandToRecommendedTier(overall);
+    var bandObj = (im.band_levels || []).find(function(b) { return b.id === recBandId; }) || (im.band_levels || [])[0];
+
+    var skills = [
+      { name: 'Listening', band: lBand },
+      { name: 'Reading', band: rBand },
+      { name: 'Speaking AI', band: sBand }
+    ].sort(function(a, b) { return b.band - a.band; });
+
+    st.plResult = {
+      overall: overall,
+      lBand: lBand, lOk: lOk, lTot: lQs.length,
+      rBand: rBand, rOk: rOk, rTot: rQs.length,
+      sBand: sBand,
+      strongest: skills[0].name + ' (Band ' + skills[0].band.toFixed(1) + ')',
+      weakest: skills[skills.length - 1].name + ' (Band ' + skills[skills.length - 1].band.toFixed(1) + ')',
+      recommendedBandId: recBandId,
+      recommendedLabel: bandObj ? bandObj.short : 'Band 5.0 – 6.0',
+      timeStr: new Date().toLocaleString('vi-VN')
+    };
+    st.recommendedBandId = recBandId;
+    st.activeBandId = recBandId;
+    saveDiag(st.plResult);
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsJumpToRecommendedBand = function() {
+    var st = window.ielts3State;
+    if (st.recommendedBandId) st.activeBandId = st.recommendedBandId;
+    st.plActive = false;
+    window._renderIelts3Tier();
+    var t2 = document.getElementById('ielts-tier2-wrap');
+    if (t2 && t2.scrollIntoView) t2.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // ==================== TIER 2: 5 BAND PROGRESSION & 4 SKILLS + LEVEL-UP ====================
+  window.ieltsSelectBand = function(bandId) {
+    var st = window.ielts3State;
+    st.activeBandId = bandId;
+    st.activeTopicId = '';
+    st.activeSkill = 'listening';
+    st.t2Ans = {};
+    st.t2Graded = false;
+    st.t2LvlGraded = false;
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsSelectBandTopic = function(topicId) {
+    var st = window.ielts3State;
+    st.activeTopicId = topicId;
+    st.t2Ans = {};
+    st.t2Graded = false;
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsSelectBandSkill = function(skill) {
+    var st = window.ielts3State;
+    st.activeSkill = skill;
+    st.t2Ans = {};
+    st.t2Graded = false;
+    if (skill === 'levelup') {
+      // Build 10-question Level-Up Assessment from this Band's topics
+      var im = window.IELTS_MASTER;
+      var b = (im.band_levels || []).find(function(x) { return x.id === st.activeBandId; }) || (im.band_levels || [])[0];
+      var topics = (im.topics || []).filter(function(t) { return (b.topicIds || []).indexOf(t.id) !== -1; });
+      var lPool = [], rPool = [];
+      topics.forEach(function(t) {
+        (t.questions || []).forEach(function(q) {
+          var qCopy = Object.assign({}, q, { opts: (q.opts || []).slice() });
+          if (String(q.sec || '').indexOf('listen') !== -1) {
+            if (!qCopy.audioScript && t.listening && t.listening.script) qCopy.audioScript = t.listening.script;
+            lPool.push(qCopy);
+          } else {
+            rPool.push(qCopy);
+          }
+        });
+      });
+      st.t2LvlQs = lPool.slice(0, 5).concat(rPool.slice(0, 7));
+      st.t2LvlAns = {};
+      st.t2LvlGraded = false;
+    }
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsPickT2 = function(qi, oi) {
+    if (window.ielts3State.t2Graded) return;
+    window.ielts3State.t2Ans[qi] = oi;
+    var qEl = document.getElementById('ielts_t2_q_' + qi);
+    if (qEl) qEl.querySelectorAll('.g6-opt-btn').forEach(function(b, k) { b.classList.toggle('is-sel', k === oi); });
+  };
+
+  window.ieltsGradeT2 = function() {
+    var st = window.ielts3State;
+    var qs = window._ieltsCurT2Qs || [];
+    if (!qs.length) return;
+    st.t2Graded = true;
+    var ok = 0;
+    qs.forEach(function(q, qi) {
+      if (st.t2Ans[qi] === q.ans) ok++;
+      else window.ieltsMistakeBank.recordQuestionMistake(q);
+    });
+    if (typeof window.awardThcsPoints === 'function' && ok > 0) {
+      window.awardThcsPoints(ok * 3, 'Luyện IELTS ' + st.activeBandId + ' (' + st.activeSkill + ')');
+    }
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsPickLvl = function(qi, oi) {
+    if (window.ielts3State.t2LvlGraded) return;
+    window.ielts3State.t2LvlAns[qi] = oi;
+    var qEl = document.getElementById('ielts_lvl_q_' + qi);
+    if (qEl) qEl.querySelectorAll('.g6-opt-btn').forEach(function(b, k) { b.classList.toggle('is-sel', k === oi); });
+  };
+
+  window.ieltsGradeLvl = function() {
+    var st = window.ielts3State;
+    var qs = st.t2LvlQs || [];
+    if (!qs.length) return;
+    st.t2LvlGraded = true;
+    var ok = 0;
+    qs.forEach(function(q, qi) {
+      if (st.t2LvlAns[qi] === q.ans) ok++;
+      else window.ieltsMistakeBank.recordQuestionMistake(q);
+    });
+    var band = pctToIeltsBand(ok / Math.max(1, qs.length));
+    var b = (window.IELTS_MASTER.band_levels || []).find(function(x) { return x.id === st.activeBandId; });
+    if (b && band >= b.minBand + 0.5) {
+      markMasteredBand(b.id, band);
+      if (b.nextBandId && b.nextBandId !== b.id) st.recommendedBandId = b.nextBandId;
+    }
+    window._renderIelts3Tier();
+  };
+
+  // ==================== TIER 3: CAMBRIDGE FULL 4-SKILL MOCK, INFINITE, TRAPS, MISTAKE BANK ====================
+  window.ieltsOpenT3Tool = function(tool) {
+    var st = window.ielts3State;
+    stopTimers();
+    st.t3Tool = tool;
+    if (tool === 'cambridge') {
+      st.camAns = {};
+      st.camGraded = false;
+      st.camSecLeft = 3600;
+      st.camTimerId = setInterval(function() {
+        if (st.t3Tool !== 'cambridge' || st.camGraded) { stopTimers(); return; }
+        st.camSecLeft--;
+        var el = document.getElementById('ielts-cam-timer');
+        if (el) el.textContent = '⏱️ ' + fmtMMSS(st.camSecLeft);
+      }, 1000);
+    } else if (tool === 'infinite') {
+      window.ieltsGenInfinite(st.infSkill, true);
+      return;
+    } else if (tool === 'mistakes') {
+      window.ieltsMistakeBank.syncFromCloud(function() { window._renderIelts3Tier(); });
+    }
+    window._renderIelts3Tier();
+    var box = document.getElementById('ielts-t3-panel');
+    if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  window.ieltsSelectCamIdx = function(idx) {
+    var st = window.ielts3State;
+    st.camIdx = Number(idx) || 0;
+    st.camAns = {};
+    st.camGraded = false;
+    st.camSecLeft = 3600;
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsPickCam = function(qi, oi) {
+    if (window.ielts3State.camGraded) return;
+    window.ielts3State.camAns[qi] = oi;
+    var qEl = document.getElementById('ielts_cam_q_' + qi);
+    if (qEl) qEl.querySelectorAll('.g6-opt-btn').forEach(function(b, k) { b.classList.toggle('is-sel', k === oi); });
+  };
+
+  window.ieltsGradeCam = function() {
+    var im = window.IELTS_MASTER;
+    var st = window.ielts3State;
+    var mk = (im.mocks || [])[st.camIdx];
+    if (!mk) return;
+    stopTimers();
+    st.camGraded = true;
+    var qs = mk.questions || [];
+    var lTot = 0, lOk = 0, rTot = 0, rOk = 0;
+    qs.forEach(function(q, qi) {
+      var isL = String(q.sec || '').indexOf('listen') !== -1;
+      var ok = st.camAns[qi] === q.ans;
+      if (isL) { lTot++; if (ok) lOk++; } else { rTot++; if (ok) rOk++; }
+      if (!ok) window.ieltsMistakeBank.recordQuestionMistake(q);
+    });
+    var lBand = pctToIeltsBand(lOk / Math.max(1, lTot));
+    var rBand = pctToIeltsBand(rOk / Math.max(1, rTot));
+    var sBand = Number(st.camSpkBand) || 6.0;
+    var wBand = Number(st.camWrtBand) || 6.0;
+    var overall = roundHalfBand((lBand + rBand + sBand + wBand) / 4);
+    st.camLastResult = { lBand: lBand, lOk: lOk, lTot: lTot, rBand: rBand, rOk: rOk, rTot: rTot, sBand: sBand, wBand: wBand, overall: overall };
+
+    // Populate curG6LastGrade so 1-Tap PDF works seamlessly!
+    var totOk = lOk + rOk;
+    window.curG6LastGrade = {
+      grade: 'ielts',
+      nodeName: mk.name + ' — Overall Band ' + overall.toFixed(1),
+      examTitle: '🎯 ' + mk.name + ' (Cambridge Full 4 Skills • Overall Band ' + overall.toFixed(1) + ')',
+      sc10: Number(((overall / 9) * 10).toFixed(2)),
+      right: totOk,
+      total: qs.length,
+      badge: overall >= 7.0,
+      timeStr: new Date().toLocaleString('vi-VN'),
+      intlScore: {
+        cert: 'IELTS',
+        value: overall.toFixed(1),
+        label: 'IELTS Overall Band ' + overall.toFixed(1) + ' / 9.0 (L: ' + lBand.toFixed(1) + ' • R: ' + rBand.toFixed(1) + ' • S: ' + sBand.toFixed(1) + ' • W: ' + wBand.toFixed(1) + ')',
+        shortBadge: '🌍 IELTS Band ' + overall.toFixed(1),
+        detail: 'Phiếu Điểm Mô Phỏng Chuẩn Cambridge 4 Kỹ Năng (Listening • Reading • Speaking • Writing)',
+        color: '#0369a1'
+      },
+      rows: qs.map(function(q, i) {
+        var uIdx = st.camAns[i];
+        return {
+          num: i + 1,
+          q: String(q.q || ''),
+          picked: (uIdx !== undefined && q.opts[uIdx]) ? q.opts[uIdx] : '(Bỏ trống)',
+          correct: q.opts[q.ans] || '',
+          isOk: uIdx === q.ans,
+          exp: q.exp || ''
+        };
+      })
+    };
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsGenInfinite = function(skill, skipScroll) {
+    var im = window.IELTS_MASTER;
+    var st = window.ielts3State;
+    st.t3Tool = 'infinite';
+    st.infSkill = skill || 'both';
+    st.infSeed = (st.infSeed || 1) + 1;
+    st.infAns = {};
+    st.infGraded = false;
+
+    var lPool = [], rPool = [];
+    (im.mocks || []).concat(im.topics || []).forEach(function(item) {
+      var lScript = (item.listening && item.listening.script) ? item.listening.script : '';
+      (item.questions || []).forEach(function(q) {
+        var qc = Object.assign({}, q, { opts: (q.opts || []).slice() });
+        if (String(q.sec || '').indexOf('listen') !== -1) {
+          if (!qc.audioScript && lScript) qc.audioScript = lScript;
+          lPool.push(qc);
+        } else {
+          rPool.push(qc);
+        }
+      });
+    });
+
+    if (st.infSkill === 'listening') {
+      st.infQs = shuf(lPool).slice(0, 12);
+    } else if (st.infSkill === 'reading') {
+      st.infQs = shuf(rPool).slice(0, 14);
+    } else {
+      st.infQs = shuf(lPool).slice(0, 8).concat(shuf(rPool).slice(0, 12));
+    }
+    window._renderIelts3Tier();
+    if (!skipScroll) {
+      var box = document.getElementById('ielts-t3-panel');
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  window.ieltsPickInf = function(qi, oi) {
+    if (window.ielts3State.infGraded) return;
+    window.ielts3State.infAns[qi] = oi;
+    var qEl = document.getElementById('ielts_inf_q_' + qi);
+    if (qEl) qEl.querySelectorAll('.g6-opt-btn').forEach(function(b, k) { b.classList.toggle('is-sel', k === oi); });
+  };
+
+  window.ieltsGradeInf = function() {
+    var st = window.ielts3State;
+    st.infGraded = true;
+    (st.infQs || []).forEach(function(q, qi) {
+      if (st.infAns[qi] !== q.ans) window.ieltsMistakeBank.recordQuestionMistake(q);
+    });
+    window._renderIelts3Tier();
+  };
+
+  // ==================== MISTAKE BANK GAP-PATCHING DRILL ====================
+  window.ieltsMbSetFilter = function(f) {
+    window.ielts3State.mbFilter = f || 'all';
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsMbAnswerMcq = function(id, oi) {
+    var list = window.ieltsMistakeBank.load();
+    var item = list.find(function(x) { return x.id === id; });
+    if (!item) return;
+    var isOk = (Number(oi) === Number(item.ans));
+    var res = window.ieltsMistakeBank.recordDrillResult(id, isOk);
+    if (res.resolved) {
+      window.ielts3State.mbToast = '🎉 ✅ Đã Khắc Phục! Bạn đã làm đúng 2 lần liên tiếp và xóa khỏi Sổ Lỗi Sai.';
+      delete window.ielts3State.mbDrillState[id];
+    } else if (isOk) {
+      window.ielts3State.mbToast = '';
+      window.ielts3State.mbDrillState[id] = { picked: oi, ok: true, msg: '✅ Chính xác (1/2)! Làm đúng thêm 1 lần nữa để đánh dấu Đã Khắc Phục & xóa lỗi.' };
+    } else {
+      window.ielts3State.mbToast = '';
+      window.ielts3State.mbDrillState[id] = { picked: oi, ok: false, msg: '❌ Chưa đúng (Chuỗi đặt lại 0/2). Đọc kỹ Paraphrase bên dưới rồi thử lại!' };
+    }
+    window._renderIelts3Tier();
+  };
+
+  window.ieltsMbPassSkillItem = function(id) {
+    var res = window.ieltsMistakeBank.recordDrillResult(id, true);
+    if (res.resolved) {
+      window.ielts3State.mbToast = '🎉 ✅ Đã Khắc Phục! Hoàn thành 2 lần luyện chuẩn liên tiếp — đã xóa khỏi Sổ Lỗi Sai.';
+      delete window.ielts3State.mbDrillState[id];
+    } else {
+      window.ielts3State.mbToast = '';
+      window.ielts3State.mbDrillState[id] = { ok: true, msg: '✅ Đạt lần 1/2! Hãy luyện chuẩn thêm 1 lần nữa để xóa vĩnh viễn lỗi này.' };
+    }
+    window._renderIelts3Tier();
+  };
+
+  // ==================== MAIN RENDERER ====================
+  function renderTier1(im, st) {
+    var pl = im.placement_test;
+    var diag = st.plResult;
+    var diagHtml = '';
+    if (diag) {
+      diagHtml =
+        '<div id="ielts-diag-card" class="i3-panel" style="border-color:#0ea5e9;background:linear-gradient(135deg,#f0f9ff,#ecfdf5);">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<strong style="font-size:14.5px;color:#0369a1;">📊 Bảng Chẩn Đoán Năng Lực Đầu Vào (Lưu lúc ' + esc(diag.timeStr) + ')</strong>' +
+            '<span style="background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;padding:4px 12px;border-radius:99px;font-weight:900;font-size:13.5px;">🎯 Band Hiện Tại: ' + Number(diag.overall).toFixed(1) + ' / 9.0</span>' +
+          '</div>' +
+          '<div class="i3-diag-grid">' +
+            '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">🎧 LISTENING</div><div style="font-size:19px;font-weight:900;color:#0284c7;">Band ' + Number(diag.lBand).toFixed(1) + '</div><div style="font-size:11px;color:#475569;">' + diag.lOk + '/' + diag.lTot + ' câu</div></div>' +
+            '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">📖 READING</div><div style="font-size:19px;font-weight:900;color:#059669;">Band ' + Number(diag.rBand).toFixed(1) + '</div><div style="font-size:11px;color:#475569;">' + diag.rOk + '/' + diag.rTot + ' câu</div></div>' +
+            '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">🎙️ SPEAKING AI</div><div style="font-size:19px;font-weight:900;color:#7c3aed;">Band ' + Number(diag.sBand).toFixed(1) + '</div><div style="font-size:11px;color:#475569;">3 câu phỏng vấn</div></div>' +
+            '<div class="i3-diag-stat" style="border-color:#f59e0b;background:#fffbeb;"><div style="font-size:11px;font-weight:800;color:#b45309;">✨ LỘ TRÌNH GỢI Ý</div><div style="font-size:15px;font-weight:900;color:#dc2626;margin-top:3px;">' + esc(diag.recommendedLabel) + '</div><div style="font-size:10.5px;color:#92400e;">Đã bật đèn ở Tầng 2</div></div>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12.6px;font-weight:700;">' +
+            '<div>💪 <b>Điểm mạnh:</b> <span style="color:#15803d;">' + esc(diag.strongest) + '</span> • 🎯 <b>Cần ưu tiên bù:</b> <span style="color:#dc2626;">' + esc(diag.weakest) + '</span></div>' +
+            '<button type="button" class="i3-cta-btn is-amber" onclick="window.ieltsJumpToRecommendedBand()">🚀 Chinh Phục ' + esc(diag.recommendedLabel) + ' Ngay</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    var roomHtml = '';
+    if (st.plActive && pl) {
+      var allQs = (pl.listening_questions || []).concat(pl.reading_questions || []);
+      var spkHtml = (pl.speaking_prompts || []).map(function(sp, i) {
+        var sc = st.plSpkScores[i];
+        return '<div class="g6-qcard-item" style="border-left-color:#7c3aed;">' +
+          '<div style="font-weight:800;font-size:13px;color:#6d28d9;margin-bottom:4px;">🎙️ Câu ' + (i + 1) + ' — ' + esc(sp.part) + '</div>' +
+          '<div style="font-weight:800;font-size:14px;margin-bottom:5px;">' + esc(sp.question) + '</div>' +
+          '<div style="font-size:12.2px;color:#475569;margin-bottom:6px;">💡 ' + esc(sp.vi) + '</div>' +
+          '<div style="background:#f5f3ff;border-radius:8px;padding:7px 9px;font-size:12.5px;margin-bottom:7px;"><b>Câu mẫu Band 7.5+:</b> <i>"' + esc(sp.sample) + '"</i></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<button type="button" onclick="if(typeof window.playG6AudioByKey===\'function\'){window._g6AudioMap[\'pl_sp_' + i + '\']=\'' + esc(sp.sample).replace(/'/g, "\\'") + '\';window.playG6AudioByKey(\'pl_sp_' + i + '\',0.92);}" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;padding:6px 10px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">🔊 Nghe Mẫu</button>' +
+            '<button type="button" onclick="window.ieltsSpeakPlRecord(' + i + ')" style="background:#7c3aed;color:#fff;border:none;border-bottom:3px solid #5b21b6;padding:6px 11px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">🎙️ Nói Chấm AI</button>' +
+            '<button type="button" onclick="window.ieltsSetPlSpkQuick(' + i + ',55)" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;padding:5px 8px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">Tự đánh giá: Trung bình</button>' +
+            '<button type="button" onclick="window.ieltsSetPlSpkQuick(' + i + ',82)" style="background:#dcfce7;color:#15803d;border:1px solid #86efac;padding:5px 8px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">Tự đánh giá: Trôi chảy</button>' +
+          '</div>' +
+          '<div id="ielts-pl-spk-st-' + i + '" style="margin-top:6px;font-size:12.2px;font-weight:800;">' + (sc !== undefined ? ('<span style="color:#15803d;">✅ Đã ghi nhận Speaking câu ' + (i + 1) + ': ' + sc + '%</span>') : '') + '</div>' +
+        '</div>';
+      }).join('');
+
+      roomHtml =
+        '<div id="ielts-tier1-room" class="i3-panel">' +
+          '<div class="g6-exam-banner">' +
+            '<strong class="g6-exam-banner-title">⚡ IELTS Quick Placement Test (20 Phút • 6 Nghe + 8 Đọc + 3 Nói AI)</strong>' +
+            '<span id="ielts-pl-timer" style="background:#fef3c7;border:2px solid #f59e0b;color:#92400e;padding:4px 11px;border-radius:10px;font-weight:900;font-size:13.5px;">⏱️ ' + fmtMMSS(st.plSecLeft) + '</span>' +
+            '<button type="button" onclick="window.ieltsClosePlacement()" style="background:#f8fafc;color:#0f172a;border:1.5px solid #94a3b8;padding:5px 10px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">✕ Thu gọn</button>' +
+          '</div>' +
+          '<div class="g6-part-head"><span>🎧 Phần 1: Quick Listening (6 Câu — Band 4.5 → 8.0)</span></div>' +
+          renderMcqList(pl.listening_questions, st.plAns, st.plGraded, 'ieltsPickPl', 'ielts_pl') +
+          '<div class="g6-part-head"><span>📖 Phần 2: Short Academic Reading (8 Câu — Band 4.5 → 8.5)</span></div>' +
+          renderMcqList(pl.reading_questions.map(function(q) { return q; }),
+            (function() {
+              var m = {};
+              for (var k = 0; k < (pl.reading_questions || []).length; k++) {
+                var gi = k + (pl.listening_questions || []).length;
+                if (st.plAns[gi] !== undefined) m[k] = st.plAns[gi];
+              }
+              return m;
+            })(),
+            st.plGraded,
+            'ieltsPickPlReading',
+            'ielts_pl_r'
+          ) +
+          '<div class="g6-part-head"><span>🎙️ Phần 3: Speaking AI Interview (3 Câu Phỏng Vấn Nhanh)</span></div>' +
+          spkHtml +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;">' +
+            '<button type="button" id="ielts-pl-submit-btn" class="i3-cta-btn is-green" onclick="window.ieltsGradePlacement()">✅ Nộp Bài &amp; Chẩn Đoán Band Ngay</button>' +
+            '<span style="font-size:12px;color:#64748b;font-weight:700;">Chấm điểm tức thì • Gợi ý chặng Tầng 2 • Lưu câu sai vào Sổ Lỗi Sai</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    return '<section id="ielts-tier1-wrap" class="i3-tier">' +
+      '<div class="i3-head">' +
+        '<div>' +
+          '<div class="i3-title">⚡ Tầng 1 — Test Nhanh Đầu Vào (20 Phút — Định Vị Band &amp; Lộ Trình)</div>' +
+          '<div class="i3-sub">Ngắn gọn, không gây ngợp: 6 câu Listening + 8 câu Reading + 3 câu Speaking AI → Tự chẩn đoán Band &amp; bật đèn gợi ý lộ trình Tầng 2.</div>' +
+        '</div>' +
+        '<button type="button" id="ielts-pl-start-btn" class="i3-cta-btn" onclick="window.ieltsStartPlacement()">' + (st.plActive ? '🔄 Làm Lại Test 20 Phút' : (diag ? '🔄 Test Lại Định Vị Band' : '🚀 Bắt Đầu Test Nhanh 20 Phút')) + '</button>' +
+      '</div>' +
+      diagHtml +
+      roomHtml +
+    '</section>';
+  }
+
+  window.ieltsPickPlReading = function(rIdx, oi) {
+    var im = window.IELTS_MASTER;
+    var offset = (im && im.placement_test && im.placement_test.listening_questions) ? im.placement_test.listening_questions.length : 6;
+    if (window.ielts3State.plGraded) return;
+    window.ielts3State.plAns[offset + rIdx] = oi;
+    var qEl = document.getElementById('ielts_pl_r_q_' + rIdx);
+    if (qEl) qEl.querySelectorAll('.g6-opt-btn').forEach(function(b, k) { b.classList.toggle('is-sel', k === oi); });
+  };
+
+  function renderTier2(im, st) {
+    var bands = im.band_levels || [];
+    var mastered = loadMasteredBands();
+    var curBand = bands.find(function(b) { return b.id === st.activeBandId; }) || bands[0];
+    var topics = (im.topics || []).filter(function(t) { return (curBand.topicIds || []).indexOf(t.id) !== -1; });
+    if (!topics.length) topics = (im.topics || []).slice(0, 2);
+    var curTopic = topics.find(function(t) { return t.id === st.activeTopicId; }) || topics[0];
+    st.activeTopicId = curTopic.id;
+
+    var bandCardsHtml = bands.map(function(b) {
+      var isAct = b.id === curBand.id;
+      var isRec = b.id === st.recommendedBandId;
+      var isOk = !!mastered[b.id];
+      return '<button type="button" class="i3-bcard' + (isAct ? ' is-active' : '') + (isRec ? ' is-recommended' : '') + '" data-band="' + esc(b.id) + '" onclick="window.ieltsSelectBand(\'' + esc(b.id) + '\')">' +
+        (isRec ? '<span class="i3-rec-pill">✨ GỢI Ý CHO BẠN</span>' : (isOk ? '<span class="i3-rec-pill" style="background:#16a34a;">✅ ĐẠT BAND ' + mastered[b.id] + '</span>' : '')) +
+        '<span class="i3-bico">' + b.icon + '</span>' +
+        '<span class="i3-bname">' + esc(b.short) + '</span>' +
+        '<span class="i3-bsub">' + esc(b.sub) + '</span>' +
+      '</button>';
+    }).join('');
+
+    var topicPillsHtml = topics.map(function(t) {
+      return '<button type="button" class="i3-topic-pill' + (t.id === curTopic.id ? ' is-active' : '') + '" onclick="window.ieltsSelectBandTopic(\'' + esc(t.id) + '\')">📚 ' + esc(t.name) + '</button>';
+    }).join('');
+
+    // Skill content
+    var skillBody = '';
+    if (st.activeSkill === 'listening') {
+      var lQs = (curTopic.questions || []).filter(function(q) { return String(q.sec || '').indexOf('listen') !== -1; }).map(function(q) {
+        var qc = Object.assign({}, q);
+        if (!qc.audioScript && curTopic.listening && curTopic.listening.script) qc.audioScript = curTopic.listening.script;
+        return qc;
+      });
+      window._ieltsCurT2Qs = lQs;
+      var lOk = lQs.filter(function(q, i) { return st.t2Ans[i] === q.ans; }).length;
+      skillBody =
+        '<div style="font-size:13px;font-weight:800;color:#0369a1;margin-bottom:8px;">🎧 IELTS Listening — ' + esc(curTopic.name) + ' (' + lQs.length + ' câu • ' + esc(curBand.short) + ')</div>' +
+        renderMcqList(lQs, st.t2Ans, st.t2Graded, 'ieltsPickT2', 'ielts_t2') +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
+          '<button type="button" class="i3-cta-btn is-green" onclick="window.ieltsGradeT2()">✅ Chấm Điểm Listening &amp; Xem Paraphrase</button>' +
+          (st.t2Graded ? '<span style="font-weight:900;color:#15803d;font-size:14px;">🏆 Kết quả: ' + lOk + '/' + lQs.length + ' câu (Band ' + pctToIeltsBand(lOk / Math.max(1, lQs.length)).toFixed(1) + ') • Câu sai đã tự lưu vào Sổ Lỗi Sai!</span>' : '') +
+        '</div>';
+    } else if (st.activeSkill === 'reading') {
+      var rQs = (curTopic.questions || []).filter(function(q) { return String(q.sec || '').indexOf('listen') === -1; });
+      window._ieltsCurT2Qs = rQs;
+      var rOk = rQs.filter(function(q, i) { return st.t2Ans[i] === q.ans; }).length;
+      skillBody =
+        '<div style="font-size:13px;font-weight:800;color:#047857;margin-bottom:8px;">📖 IELTS Reading — ' + esc(curTopic.name) + ' (' + rQs.length + ' câu • ' + esc(curBand.short) + ')</div>' +
+        renderMcqList(rQs, st.t2Ans, st.t2Graded, 'ieltsPickT2', 'ielts_t2') +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
+          '<button type="button" class="i3-cta-btn is-green" onclick="window.ieltsGradeT2()">✅ Chấm Điểm Reading &amp; Xem Paraphrase</button>' +
+          (st.t2Graded ? '<span style="font-weight:900;color:#15803d;font-size:14px;">🏆 Kết quả: ' + rOk + '/' + rQs.length + ' câu (Band ' + pctToIeltsBand(rOk / Math.max(1, rQs.length)).toFixed(1) + ') • Câu sai đã tự lưu vào Sổ Lỗi Sai!</span>' : '') +
+        '</div>';
+    } else if (st.activeSkill === 'speaking') {
+      var spHtml = (typeof window.ltaRenderSpeakingSimHtml === 'function')
+        ? window.ltaRenderSpeakingSimHtml('ielts', curTopic)
+        : '';
+      var vocStrip = (curTopic.vocab || []).slice(0, 8).map(function(v) {
+        return '<button type="button" onclick="if(typeof window.playG6AudioByKey===\'function\'){window._g6AudioMap[\'v_' + esc(v[0]) + '\']=\'' + esc(v[0]).replace(/'/g, "\\'") + '\';window.playG6AudioByKey(\'v_' + esc(v[0]) + '\',0.9);}" style="background:#f5f3ff;border:1.5px solid #c4b5fd;color:#5b21b6;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;">🔊 ' + esc(v[0]) + ' <small style="opacity:.8;">' + esc(v[1] || '') + '</small></button>';
+      }).join('');
+      skillBody =
+        '<div style="font-size:13px;font-weight:800;color:#6d28d9;margin-bottom:7px;">🎙️ IELTS Speaking AI 3 Parts (Part 1 • Cue Card 1p/2p • Part 3) — ' + esc(curTopic.name) + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' + vocStrip + '</div>' +
+        spHtml +
+        '<div id="g6-spk-result" style="margin-top:8px;"></div>';
+    } else if (st.activeSkill === 'writing') {
+      // Auto-select first Writing prompt matched to this Band level
+      if (Array.isArray(im.writing_lab) && curBand.writingIds && curBand.writingIds.length) {
+        var matchedIdx = im.writing_lab.findIndex(function(w) { return w.id === curBand.writingIds[0]; });
+        if (matchedIdx >= 0 && window._ltaWlabBandSync !== curBand.id) {
+          window._ltaWlabFilter = 'all';
+          window._ltaWlabIdx = matchedIdx;
+          window._ltaWlabBandSync = curBand.id;
+        }
+      }
+      skillBody = (typeof window.ltaRenderWritingLabHtml === 'function')
+        ? window.ltaRenderWritingLabHtml('ielts')
+        : '<div style="padding:12px;">Đang nạp Writing Lab...</div>';
+    } else if (st.activeSkill === 'levelup') {
+      var lqs = st.t2LvlQs || [];
+      var lok = lqs.filter(function(q, i) { return st.t2LvlAns[i] === q.ans; }).length;
+      var lband = pctToIeltsBand(lok / Math.max(1, lqs.length));
+      var passed = lband >= (curBand.minBand + 0.5);
+      skillBody =
+        '<div class="g6-exam-banner">' +
+          '<strong class="g6-exam-banner-title">🔄 Bài Thi Đánh Giá Lên Band — ' + esc(curBand.short) + ' (' + lqs.length + ' Câu Tổng Hợp)</strong>' +
+          '<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:9px;font-weight:900;font-size:12.5px;">Mục tiêu đạt: ≥ Band ' + (curBand.minBand + 0.5).toFixed(1) + '</span>' +
+        '</div>' +
+        renderMcqList(lqs, st.t2LvlAns, st.t2LvlGraded, 'ieltsPickLvl', 'ielts_lvl') +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
+          '<button type="button" class="i3-cta-btn is-amber" onclick="window.ieltsGradeLvl()">🏆 Nộp Bài Đánh Giá Lên Band</button>' +
+          (st.t2LvlGraded ? ('<span style="font-weight:900;font-size:14px;color:' + (passed ? '#15803d' : '#dc2626') + ';">' + (passed ? ('🎉 CHÚC MỪNG LÊN BAND! Đạt Band ' + lband.toFixed(1) + ' (' + lok + '/' + lqs.length + ' câu) — Đã mở khóa chặng kế tiếp!') : ('📌 Đạt Band ' + lband.toFixed(1) + ' (' + lok + '/' + lqs.length + ' câu) — Hãy ôn lại Sổ Lỗi Sai rồi thi lại!')) + '</span>') : '') +
+        '</div>';
+    }
+
+    return '<section id="ielts-tier2-wrap" class="i3-tier">' +
+      '<div class="i3-head">' +
+        '<div>' +
+          '<div class="i3-title">📈 Tầng 2 — Lộ Trình Luyện Tập Nâng Band (5 Cấp Độ • Đủ 4 Kỹ Năng)</div>' +
+          '<div class="i3-sub">12 chủ đề học thuật kinh điển phân bổ tăng dần từ Band 4.0 lên 9.0 • Đủ Listening, Reading, Speaking AI (Cue Card 1p/2p) &amp; Writing Lab.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="i3-band-grid">' + bandCardsHtml + '</div>' +
+      '<div id="ielts-t2-workspace" class="i3-panel">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+          '<strong style="font-size:14.2px;color:#065f46;">' + esc(curBand.title) + '</strong>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + topicPillsHtml + '</div>' +
+        '</div>' +
+        '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:7px 10px;font-size:12px;color:#14532d;margin-bottom:8px;">' +
+          '<b>🎯 Mục tiêu chặng ' + esc(curBand.short) + ':</b> ' + esc((curBand.goals || []).join(' • ')) +
+        '</div>' +
+        '<div class="i3-skill-tabs">' +
+          '<button type="button" class="i3-stab' + (st.activeSkill === 'listening' ? ' is-active' : '') + '" data-skill="listening" onclick="window.ieltsSelectBandSkill(\'listening\')"><span>🎧 Listening</span><small>Audio 4 nút + Paraphrase</small></button>' +
+          '<button type="button" class="i3-stab' + (st.activeSkill === 'reading' ? ' is-active' : '') + '" data-skill="reading" onclick="window.ieltsSelectBandSkill(\'reading\')"><span>📖 Reading</span><small>T/F/NG • Matching • Cloze</small></button>' +
+          '<button type="button" class="i3-stab' + (st.activeSkill === 'speaking' ? ' is-active' : '') + '" data-skill="speaking" onclick="window.ieltsSelectBandSkill(\'speaking\')"><span>🎙️ Speaking AI</span><small>Cue Card 1p/2p + Nghe lại</small></button>' +
+          '<button type="button" class="i3-stab' + (st.activeSkill === 'writing' ? ' is-active' : '') + '" data-skill="writing" onclick="window.ieltsSelectBandSkill(\'writing\')"><span>✍️ Writing Lab</span><small>150/250w • Rubric • Mẫu 8.5</small></button>' +
+        '</div>' +
+        '<div id="ielts-t2-skill-body">' + skillBody + '</div>' +
+        '<div style="margin-top:12px;padding-top:10px;border-top:1.5px dashed #a7f3d0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<span style="font-size:12.2px;font-weight:700;color:#065f46;">💡 Hoàn thành luyện tập 4 kỹ năng ở ' + esc(curBand.short) + '? Hãy thử sức bài kiểm tra lên cấp!</span>' +
+          '<button type="button" id="ielts-levelup-btn" class="i3-cta-btn is-amber" onclick="window.ieltsSelectBandSkill(\'levelup\')">🔄 Thi Đánh Giá Lên Band (' + esc(curBand.short) + ')</button>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function renderTier3(im, st) {
+    var mbList = window.ieltsMistakeBank.load();
+    var mbCount = mbList.length;
+    var uid = getCurUid();
+
+    var panelHtml = '';
+    if (st.t3Tool === 'cambridge') {
+      var mocks = im.mocks || [];
+      var mk = mocks[st.camIdx] || mocks[0];
+      var qs = (mk.questions || []).map(function(q) {
+        var qc = Object.assign({}, q);
+        if (String(q.sec || '').indexOf('listen') !== -1 && !qc.audioScript && mk.listening && mk.listening.script) {
+          qc.audioScript = mk.listening.script;
+        }
+        return qc;
+      });
+      var bandOpts = function(cur) {
+        return [4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0].map(function(v) {
+          return '<option value="' + v + '"' + (Number(cur) === v ? ' selected' : '') + '>Band ' + v.toFixed(1) + '</option>';
+        }).join('');
+      };
+      var resHtml = '';
+      if (st.camGraded && st.camLastResult) {
+        var r = st.camLastResult;
+        resHtml =
+          '<div id="ielts-cam-result" class="i3-panel" style="border-color:#0ea5e9;background:linear-gradient(135deg,#f0f9ff,#ecfdf5);margin-bottom:10px;">' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<strong style="font-size:15px;color:#0369a1;">🏆 PHIẾU ĐIỂM THI THỬ FULL 4 KỸ NĂNG CHUẨN CAMBRIDGE</strong>' +
+              '<span style="background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;padding:5px 14px;border-radius:99px;font-weight:900;font-size:15px;">🌍 Overall Band: ' + r.overall.toFixed(1) + ' / 9.0</span>' +
+            '</div>' +
+            '<div class="i3-diag-grid">' +
+              '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">🎧 LISTENING</div><div style="font-size:19px;font-weight:900;color:#0284c7;">' + r.lBand.toFixed(1) + '</div><div style="font-size:11px;">' + r.lOk + '/' + r.lTot + ' câu</div></div>' +
+              '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">📖 READING</div><div style="font-size:19px;font-weight:900;color:#059669;">' + r.rBand.toFixed(1) + '</div><div style="font-size:11px;">' + r.rOk + '/' + r.rTot + ' câu</div></div>' +
+              '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">🎙️ SPEAKING</div><div style="font-size:19px;font-weight:900;color:#7c3aed;">' + r.sBand.toFixed(1) + '</div><div style="font-size:11px;">3 Parts AI</div></div>' +
+              '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">✍️ WRITING</div><div style="font-size:19px;font-weight:900;color:#d97706;">' + r.wBand.toFixed(1) + '</div><div style="font-size:11px;">Task 1 &amp; 2</div></div>' +
+            '</div>' +
+            '<button type="button" class="i3-cta-btn" onclick="if(typeof window.openG6PdfReport===\'function\')window.openG6PdfReport(\'exam\',null,\'🌍 PHIẾU ĐIỂM IELTS CAMBRIDGE FULL 4 KỸ NĂNG\');">📕 Xuất Phiếu Điểm IELTS PDF 1 Chạm</button>' +
+          '</div>';
+      }
+      panelHtml =
+        '<div id="ielts-t3-panel" class="i3-panel">' +
+          '<div class="g6-exam-banner">' +
+            '<strong class="g6-exam-banner-title">🎯 Thi Thử Full 4 Kỹ Năng Chuẩn Cambridge (Listening • Reading • Speaking • Writing)</strong>' +
+            '<span id="ielts-cam-timer" style="background:#fef3c7;border:2px solid #f59e0b;color:#92400e;padding:4px 11px;border-radius:10px;font-weight:900;">⏱️ ' + fmtMMSS(st.camSecLeft) + '</span>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
+            mocks.map(function(m, i) {
+              return '<button type="button" class="g10-set-btn' + (i === st.camIdx ? ' is-active' : '') + '" onclick="window.ieltsSelectCamIdx(' + i + ')">Cambridge Test ' + (i < 9 ? '0' : '') + (i + 1) + '</button>';
+            }).join('') +
+          '</div>' +
+          resHtml +
+          renderMcqList(qs, st.camAns, st.camGraded, 'ieltsPickCam', 'ielts_cam') +
+          '<div style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:12px;padding:10px 12px;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">' +
+            '<div><b style="font-size:12.8px;color:#5b21b6;">🎙️ Speaking (Part 1–3) Band tự đánh giá / AI:</b><br/><select onchange="window.ielts3State.camSpkBand=Number(this.value)" style="margin-top:5px;padding:6px 10px;border-radius:8px;border:1.5px solid #a78bfa;font-weight:800;width:100%;">' + bandOpts(st.camSpkBand) + '</select></div>' +
+            '<div><b style="font-size:12.8px;color:#b45309;">✍️ Writing (Task 1 &amp; 2) Band Rubric:</b><br/><select onchange="window.ielts3State.camWrtBand=Number(this.value)" style="margin-top:5px;padding:6px 10px;border-radius:8px;border:1.5px solid #f59e0b;font-weight:800;width:100%;">' + bandOpts(st.camWrtBand) + '</select></div>' +
+          '</div>' +
+          '<button type="button" id="ielts-cam-grade-btn" class="i3-cta-btn is-green" onclick="window.ieltsGradeCam()">✅ Nộp Bài &amp; Quy Đổi Overall Band 4.0–9.0</button>' +
+        '</div>';
+    } else if (st.t3Tool === 'infinite') {
+      var iqs = st.infQs || [];
+      var iok = iqs.filter(function(q, i) { return st.infAns[i] === q.ans; }).length;
+      panelHtml =
+        '<div id="ielts-t3-panel" class="i3-panel">' +
+          '<div class="g6-exam-banner">' +
+            '<strong class="g6-exam-banner-title">🎲 Đề Mô Phỏng IELTS Tự Sinh Mã #' + (100 + st.infSeed) + ' (' + iqs.length + ' Câu Không Trùng Lặp)</strong>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+              '<button type="button" class="g10-set-btn' + (st.infSkill === 'both' ? ' is-active' : '') + '" onclick="window.ieltsGenInfinite(\'both\',true)">Full L+R</button>' +
+              '<button type="button" class="g10-set-btn' + (st.infSkill === 'listening' ? ' is-active' : '') + '" onclick="window.ieltsGenInfinite(\'listening\',true)">Chỉ Listening</button>' +
+              '<button type="button" class="g10-set-btn' + (st.infSkill === 'reading' ? ' is-active' : '') + '" onclick="window.ieltsGenInfinite(\'reading\',true)">Chỉ Reading</button>' +
+              '<button type="button" id="ielts-inf-regen-btn" onclick="window.ieltsGenInfinite(window.ielts3State.infSkill,true)" style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;border:none;border-bottom:3.5px solid #c2410c;padding:6px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>Trộn Đề Mới</span></button>' +
+            '</div>' +
+          '</div>' +
+          renderMcqList(iqs, st.infAns, st.infGraded, 'ieltsPickInf', 'ielts_inf') +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
+            '<button type="button" class="i3-cta-btn is-green" onclick="window.ieltsGradeInf()">✅ Chấm Điểm &amp; Lưu Câu Sai</button>' +
+            (st.infGraded ? '<span style="font-weight:900;color:#15803d;">🏆 Đạt ' + iok + '/' + iqs.length + ' câu — Quy đổi Band ' + pctToIeltsBand(iok / Math.max(1, iqs.length)).toFixed(1) + '</span>' : '') +
+          '</div>' +
+        '</div>';
+    } else if (st.t3Tool === 'traps') {
+      var guides = im.trap_guides || [];
+      panelHtml =
+        '<div id="ielts-t3-panel" class="i3-panel">' +
+          '<div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-weight:800;font-size:15px;color:#b45309;margin-bottom:10px;">💡 Cẩm Nang Bí Kíp &amp; Mẹo Tránh Bẫy IELTS Kinh Điển (Band 6.5 → 9.0)</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;">' +
+            guides.map(function(g) {
+              var body = '';
+              if (Array.isArray(g.rules)) {
+                body += '<ul style="margin:6px 0 0 17px;padding:0;font-size:12.6px;line-height:1.58;">' + g.rules.map(function(r) { return '<li style="margin:4px 0;">' + esc(r) + '</li>'; }).join('') + '</ul>';
+              }
+              if (Array.isArray(g.pairs)) {
+                body += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px;font-size:11.8px;">' +
+                  g.pairs.map(function(pr) { return '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;padding:4px 7px;"><b>' + esc(pr[0]) + '</b> ↔ <span style="color:#0369a1;">' + esc(pr[1]) + '</span></div>'; }).join('') +
+                '</div>';
+              }
+              if (g.example) {
+                body += '<div style="margin-top:7px;background:#fefce8;border-left:3.5px solid #eab308;padding:6px 9px;border-radius:7px;font-size:12px;color:#713f12;"><b>📌 Ví dụ thực chiến:</b> ' + esc(g.example) + '</div>';
+              }
+              return '<div style="background:#ffffff;border:2px solid #fde68a;border-bottom:4px solid #d97706;border-radius:14px;padding:11px 12px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:13.2px;color:#0f172a;">' + g.ico + ' ' + esc(g.title) + '</strong><span style="background:#fef3c7;color:#92400e;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap;">' + esc(g.tag) + '</span></div>' +
+                body +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+    } else if (st.t3Tool === 'mistakes') {
+      var flt = st.mbFilter || 'all';
+      var filtered = mbList.filter(function(it) {
+        if (flt === 'all') return true;
+        if (flt === 'tfng') return (it.qType || '').toLowerCase().indexOf('not given') !== -1;
+        if (flt === 'matching') return (it.qType || '').toLowerCase().indexOf('matching') !== -1;
+        return String(it.skill || '').toLowerCase() === flt;
+      });
+      var filterBtns = [
+        ['all', 'Tất cả (' + mbList.length + ')'],
+        ['listening', '🎧 Listening'],
+        ['reading', '📖 Reading'],
+        ['tfng', '⚖️ T/F/NG'],
+        ['matching', '🏷️ Matching'],
+        ['speaking', '🎙️ Phát âm'],
+        ['writing', '✍️ Ngữ pháp']
+      ].map(function(f) {
+        return '<button type="button" class="g10-set-btn' + (flt === f[0] ? ' is-active' : '') + '" onclick="window.ieltsMbSetFilter(\'' + f[0] + '\')">' + f[1] + '</button>';
+      }).join('');
+
+      var itemsHtml = !filtered.length
+        ? '<div style="text-align:center;padding:20px;color:#15803d;font-weight:800;">🎉 Tuyệt vời! Không có lỗi sai nào đang tồn đọng trong mục này. Làm bài tập ở Tầng 1, 2 hoặc 3 — mọi câu sai sẽ tự động được gom về đây để vá lỗ hổng!</div>'
+        : filtered.map(function(it, idx) {
+            var ds = st.mbDrillState[it.id] || {};
+            var isMcq = Array.isArray(it.opts) && it.opts.length >= 2;
+            var actionHtml = '';
+            if (isMcq) {
+              actionHtml = '<div class="g6-opt-grid" style="margin-top:6px;">' +
+                it.opts.map(function(o, oi) {
+                  var cls = 'g6-opt-btn';
+                  if (ds.picked === oi) cls += ds.ok ? ' is-ok' : ' is-bad';
+                  var inner = (typeof window._formatG6OptHtml === 'function') ? window._formatG6OptHtml(o, oi) : esc(o);
+                  return '<button type="button" class="' + cls + '" onclick="window.ieltsMbAnswerMcq(\'' + esc(it.id) + '\',' + oi + ')">' + inner + '</button>';
+                }).join('') +
+              '</div>';
+            } else {
+              actionHtml =
+                (it.detail ? '<div style="font-size:12.4px;color:#475569;margin:4px 0;">' + esc(it.detail) + '</div>' : '') +
+                '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">' +
+                  (it.word ? '<button type="button" onclick="if(typeof window.playG6AudioByKey===\'function\'){window._g6AudioMap[\'mbw_' + idx + '\']=\'' + esc(it.word).replace(/'/g, "\\'") + '\';window.playG6AudioByKey(\'mbw_' + idx + '\',0.88);}" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;padding:6px 10px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">🔊 Nghe Phát Âm Chuẩn</button>' : '') +
+                  '<button type="button" class="i3-cta-btn is-green" style="padding:6px 12px;font-size:12px;" onclick="window.ieltsMbPassSkillItem(\'' + esc(it.id) + '\')">✅ Xác Nhận Luyện Chuẩn (+1/2)</button>' +
+                '</div>';
+            }
+            return '<div class="g6-qcard-item" data-mb-id="' + esc(it.id) + '" style="border-left-color:#e11d48;">' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
+                '<span style="font-size:11.2px;font-weight:800;color:#be123c;background:#ffe4e6;padding:2px 8px;border-radius:99px;">' + esc(it.skill) + ' • ' + esc(it.qType) + ' (Sai ' + (it.wrongCount || 1) + ' lần)</span>' +
+                '<span class="i3-streak-pill">🎯 Chuỗi đúng liên tiếp: ' + (it.streak || 0) + '/2</span>' +
+              '</div>' +
+              '<div class="g6-qstem-txt">' + esc(it.q) + '</div>' +
+              actionHtml +
+              (ds.msg ? '<div style="margin-top:7px;font-size:12.4px;font-weight:800;color:' + (ds.ok ? '#15803d' : '#dc2626') + ';">' + esc(ds.msg) + '</div>' : '') +
+              (it.exp ? '<div style="margin-top:6px;padding:7px 9px;background:#f0fdf4;border-left:3.5px solid #22c55e;border-radius:7px;font-size:12.2px;color:#14532d;">💡 ' + esc(it.exp) + '</div>' : '') +
+            '</div>';
+          }).join('');
+
+      panelHtml =
+        '<div id="ielts-t3-panel" class="i3-panel" style="border-color:#fb7185;">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+            '<strong style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:15px;color:#be123c;">🛠️ Phòng Ôn Tập Vá Lỗ Hổng — Sổ Lỗi Sai Tích Lũy (' + (uid ? ('Nick: ' + esc(uid) + ' • ☁️ Firebase Sync') : 'Chế độ Học Thử • Lưu máy') + ')</strong>' +
+            '<span style="font-size:11.8px;font-weight:800;color:#15803d;background:#dcfce7;padding:3px 9px;border-radius:99px;">Quy tắc: Đúng 2 lần liên tiếp → ✅ Đã Khắc Phục &amp; tự xóa</span>' +
+          '</div>' +
+          (st.mbToast ? '<div id="ielts-mb-toast" style="background:#dcfce7;border:2px solid #22c55e;color:#14532d;padding:8px 12px;border-radius:10px;font-weight:800;font-size:13px;margin-bottom:8px;">' + esc(st.mbToast) + '</div>' : '') +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">' + filterBtns + '</div>' +
+          itemsHtml +
+        '</div>';
+    }
+
+    return '<section id="ielts-tier3-wrap" class="i3-tier">' +
+      '<div class="i3-head">' +
+        '<div>' +
+          '<div class="i3-title">🏆 Tầng 3 — Phòng Thi Mô Phỏng Thực Chiến &amp; Sổ Lỗi Sai Tích Lũy</div>' +
+          '<div class="i3-sub">Thi thử chuẩn Cambridge 4 kỹ năng, trộn đề vô hạn, cẩm nang tránh bẫy hay sai và phòng vá lỗ hổng đồng bộ riêng cho từng nick.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="i3-t3-grid">' +
+        '<button type="button" class="i3-tool-card t-cam' + (st.t3Tool === 'cambridge' ? ' is-active' : '') + '" data-t3="cambridge" onclick="window.ieltsOpenT3Tool(\'cambridge\')">' +
+          '<span class="i3-tool-ico">🎯</span>' +
+          '<span class="i3-tool-title">Thi Thử Full 4 Kỹ Năng (Chuẩn Cambridge)</span>' +
+          '<span class="i3-tool-sub">10 bộ đề tổng hợp • Quy đổi từng kỹ năng &amp; Overall Band 4.0–9.0 + PDF</span>' +
+        '</button>' +
+        '<button type="button" class="i3-tool-card t-inf' + (st.t3Tool === 'infinite' ? ' is-active' : '') + '" data-t3="infinite" onclick="window.ieltsOpenT3Tool(\'infinite\')">' +
+          '<span class="i3-tool-ico">🎲</span>' +
+          '<span class="i3-tool-title">Sinh Đề Thi Mô Phỏng Vô Hạn</span>' +
+          '<span class="i3-tool-sub">Tự động trộn đề mới không trùng lặp theo từng kỹ năng L / R</span>' +
+        '</button>' +
+        '<button type="button" class="i3-tool-card t-trp' + (st.t3Tool === 'traps' ? ' is-active' : '') + '" data-t3="traps" onclick="window.ieltsOpenT3Tool(\'traps\')">' +
+          '<span class="i3-tool-ico">💡</span>' +
+          '<span class="i3-tool-title">Bí Kíp &amp; Mẹo Tránh Bẫy Hay Sai</span>' +
+          '<span class="i3-tool-sub">T/F/NG, Matching Headings, Paraphrase &amp; Collocations ăn điểm</span>' +
+        '</button>' +
+        '<button type="button" class="i3-tool-card t-mb' + (st.t3Tool === 'mistakes' ? ' is-active' : '') + '" data-t3="mistakes" onclick="window.ieltsOpenT3Tool(\'mistakes\')">' +
+          '<span class="i3-tool-ico">📕</span>' +
+          '<span class="i3-tool-title">Sổ Lỗi Sai Tích Lũy Của Nick <span class="ielts-mb-cnt-badge">' + mbCount + '</span></span>' +
+          '<span class="i3-tool-sub">Đồng bộ Firebase • Làm đúng 2 lần liên tiếp tự động ✅ Đã Khắc Phục</span>' +
+        '</button>' +
+      '</div>' +
+      panelHtml +
+    '</section>';
+  }
+
+  window._renderIelts3Tier = function() {
+    var root = document.getElementById('ielts-3tier-root');
+    if (!root || !window.IELTS_MASTER) return;
+    var im = window.IELTS_MASTER;
+    var st = window.ielts3State;
+    root.innerHTML = renderTier1(im, st) + renderTier2(im, st) + renderTier3(im, st);
+  };
+
+  window._syncIeltsThreeTiers = function() {
+    injectIelts3Styles();
+    var isIelts = (String(window.curGMasterGrade) === 'ielts') && !!(window.IELTS_MASTER && window.IELTS_MASTER.placement_test);
+    var strip = document.getElementById('g6-road-strip');
+    var tabsBar = document.getElementById('g6-tabs-bar');
+    var stageBody = document.getElementById('g6-stage-body');
+    var titleEl = document.getElementById('g6-master-title');
+    var cardBox = stageBody ? stageBody.parentNode : document.getElementById('g6-roadmap-box');
+    var root = document.getElementById('ielts-3tier-root');
+
+    if (!isIelts) {
+      stopTimers();
+      if (root) root.style.display = 'none';
+      if (strip) strip.style.display = '';
+      if (tabsBar && !(String(window.curGMasterGrade) === 'daihoc' && window.dhT3State && window.dhT3State.activeMode)) tabsBar.style.display = '';
+      if (stageBody && !(String(window.curGMasterGrade) === '10' && window.g10T3State && window.g10T3State.examActive) && !(String(window.curGMasterGrade) === 'daihoc' && window.dhT3State && window.dhT3State.activeMode)) {
+        stageBody.style.display = '';
+      }
+      return;
+    }
+
+    if (titleEl) {
+      titleEl.innerHTML = '🌍 Luyện Thi IELTS Academic — Hệ Thống 3 Tầng Khép Kín (Test Đầu Vào • 5 Mốc Band • Phòng Thi Cambridge)';
+    }
+    if (strip) strip.style.display = 'none';
+    if (tabsBar) tabsBar.style.display = 'none';
+    if (stageBody) {
+      stageBody.innerHTML = '';
+      stageBody.style.display = 'none';
+    }
+
+    if (!root && cardBox) {
+      root = document.createElement('div');
+      root.id = 'ielts-3tier-root';
+      cardBox.appendChild(root);
+    }
+    if (root) {
+      root.style.display = 'flex';
+      window._renderIelts3Tier();
+      window.ieltsMistakeBank.syncFromCloud(function() {
+        if (String(window.curGMasterGrade) === 'ielts') {
+          window.ieltsMistakeBank.updateBadges(window.ieltsMistakeBank.load().length);
+        }
+      });
+    }
+  };
+
+  // Hook Speaking & Writing grammar checks to auto-record mistakes in IELTS Mistake Bank
+  function installIeltsHooks() {
+    if (typeof window.switchMasterGrade === 'function' && !window._ielts3HookedSw) {
+      var origSw = window.switchMasterGrade;
+      window.switchMasterGrade = function() {
+        var r = origSw.apply(this, arguments);
+        setTimeout(window._syncIeltsThreeTiers, 40);
+        return r;
+      };
+      window._ielts3HookedSw = true;
+    }
+    if (typeof window.ltaWlabCheckGrammar === 'function' && !window._ielts3HookedWlab) {
+      var origW = window.ltaWlabCheckGrammar;
+      window.ltaWlabCheckGrammar = function(targetWords) {
+        var r = origW.apply(this, arguments);
+        if (String(window.curGMasterGrade) === 'ielts') {
+          try {
+            var ta = document.getElementById('wlab-editor');
+            var text = ta ? (ta.value || '').trim() : '';
+            if (text) {
+              if (/\bi\b/.test(text)) window.ieltsMistakeBank.recordWritingMistake('i', 'I', 'Đại từ ngôi thứ nhất "i" cần viết hoa thành "I".');
+              var mCont = text.match(/\b(dont|cant|wont|doesnt|didnt|isnt|arent)\b/i);
+              if (mCont) window.ieltsMistakeBank.recordWritingMistake(mCont[0], 'do not / cannot / will not', 'Tránh viết tắt thiếu dấu nháy đơn trong IELTS Academic Writing.');
+            }
+          } catch (e) {}
+        }
+        return r;
+      };
+      window._ielts3HookedWlab = true;
+    }
+    if (typeof window.g6EvaluateSpeech === 'function' && !window._ielts3HookedSpk) {
+      var origSp = window.g6EvaluateSpeech;
+      window.g6EvaluateSpeech = function(targetTxt, saidTxt) {
+        var res = origSp.apply(this, arguments);
+        if (String(window.curGMasterGrade) === 'ielts' && res && Number(res.pct) < 80 && Array.isArray(res.missed) && res.missed.length) {
+          res.missed.slice(0, 3).forEach(function(w) {
+            window.ieltsMistakeBank.recordSpeakingMistake(w, targetTxt, res.pct);
+          });
+        }
+        return res;
+      };
+      window._ielts3HookedSpk = true;
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { setTimeout(installIeltsHooks, 220); });
+  else setTimeout(installIeltsHooks, 220);
+  setTimeout(installIeltsHooks, 950);
+})();

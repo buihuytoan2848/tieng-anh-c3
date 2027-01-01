@@ -243,6 +243,7 @@
       if (typeof window._edtechUpdateChrome === 'function') window._edtechUpdateChrome();
       if (typeof window._g6UpdateRoadmapLabels === 'function') window._g6UpdateRoadmapLabels();
       if (typeof window._g6RenderBadgeStrip === 'function') window._g6RenderBadgeStrip();
+      if (window.ieltsMistakeBank && typeof window.ieltsMistakeBank.syncFromCloud === 'function') window.ieltsMistakeBank.syncFromCloud();
     } catch (e) {}
     isApplyingRemote = false;
   }

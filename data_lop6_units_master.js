@@ -31,7 +31,7 @@ window._gDataSrcMap = {
   'thpt11': 'data_lop11_units_master.js?v=102',
   'thpt12': 'data_lop12_units_master.js?v=102',
   'daihoc': 'data_thi_dai_hoc.js?v=103',
-  'ielts': 'data_ielts_master.js?v=102',
+  'ielts': 'data_ielts_master.js?v=104',
   'sat': 'data_sat_master.js?v=102',
   'vstep': 'data_vstep_master.js?v=102',
   'toeic': 'data_toeic_master.js?v=102'
@@ -47,7 +47,7 @@ window._gIsDataReady = function(g) {
   if (g === 'thpt11') return Array.isArray(window.THPT11_UNITS_10) && window.THPT11_UNITS_10.length >= 10;
   if (g === 'thpt12') return Array.isArray(window.THPT12_UNITS_10) && window.THPT12_UNITS_10.length >= 10;
   if (g === 'daihoc') return Array.isArray(window.DAIHOC_EXAMS_10) && window.DAIHOC_EXAMS_10.length >= 10 && Array.isArray(window.DAIHOC_TOPICS_10) && window.DAIHOC_TOPICS_10.length >= 10;
-  if (g === 'ielts') return !!(window.IELTS_MASTER && Array.isArray(window.IELTS_MASTER.topics) && window.IELTS_MASTER.topics.length >= 10);
+  if (g === 'ielts') return !!(window.IELTS_MASTER && Array.isArray(window.IELTS_MASTER.topics) && window.IELTS_MASTER.topics.length >= 10 && window.IELTS_MASTER.placement_test);
   if (g === 'sat') return !!(window.SAT_MASTER && Array.isArray(window.SAT_MASTER.topics) && window.SAT_MASTER.topics.length >= 10);
   if (g === 'vstep') return !!(window.VSTEP_MASTER && Array.isArray(window.VSTEP_MASTER.topics) && window.VSTEP_MASTER.topics.length >= 10);
   if (g === 'toeic') return !!(window.TOEIC_MASTER && Array.isArray(window.TOEIC_MASTER.parts) && window.TOEIC_MASTER.parts.length >= 7);
@@ -1068,6 +1068,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     if (window.g10T3State) window.g10T3State.examActive = false;
     if (typeof window._syncG10ThreeTiers === 'function') window._syncG10ThreeTiers();
     if (typeof window._syncDhThreeTiers === 'function') window._syncDhThreeTiers();
+    if (typeof window._syncIeltsThreeTiers === 'function') window._syncIeltsThreeTiers();
   };
 
   // --- Unified Audio Controls with Equalizer, Pause/Resume & Auto-Cancel ---
@@ -2376,6 +2377,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   };
 
   window.renderG6Content = function() {
+    if (String(window.curGMasterGrade) === 'ielts' && typeof window._renderIelts3Tier === 'function' && document.getElementById('ielts-3tier-root') && document.getElementById('ielts-3tier-root').style.display !== 'none') { window._renderIelts3Tier(); return; }
     var nd = window.G6_ROADMAP[window.curG6Node], box = document.getElementById('g6-stage-body');
     if (!box || !nd) return;
     window._g6RenderBadgeStrip();
@@ -3486,12 +3488,22 @@ window._edtechUpdateDashboard = function() {
   var avg = doneKeys.length ? (sum / doneKeys.length).toFixed(1) : '0.0';
   var pct = total > 0 ? Math.round((doneCnt / total) * 100) : 0;
   var trackLbl = window.ltaTrackLabel(g);
-  var unitNoun = (g === '10' || g === 'daihoc') ? 'chuyên đề' : 'chặng';
+  var unitNoun = (g === '10' || g === 'daihoc') ? 'chuyên đề' : (g === 'ielts' ? 'mốc Band' : 'chặng');
+  if (g === 'ielts') {
+    total = 5;
+    try {
+      var uidI = (localStorage.getItem('fb_cur_username') || '').trim() || 'guest';
+      var mBands = JSON.parse(localStorage.getItem('lta_ielts_bands_ok_' + uidI) || '{}') || {};
+      doneCnt = Object.keys(mBands).length;
+      var dObj = JSON.parse(localStorage.getItem('lta_ielts_diag_' + uidI) || 'null');
+      if (dObj && dObj.overall) avg = 'Band ' + Number(dObj.overall).toFixed(1);
+    } catch (e) {}
+  }
 
   var txt = document.getElementById('edtech-dash-txt');
   var fill = document.getElementById('edtech-dash-fill');
   var badge = document.getElementById('edtech-dash-pct');
-  if (txt) txt.innerHTML = '📊 <b>' + trackLbl + ':</b> Đã chinh phục <b>' + doneCnt + '/' + total + '</b> ' + unitNoun + ' • Điểm TB: <b>' + avg + 'đ</b>';
+  if (txt) txt.innerHTML = '📊 <b>' + trackLbl + ':</b> Đã chinh phục <b>' + doneCnt + '/' + total + '</b> ' + unitNoun + ' • ' + (g === 'ielts' ? ('Định vị: <b>' + (String(avg).indexOf('Band') !== -1 ? avg : 'Chưa test') + '</b>') : ('Điểm TB: <b>' + avg + 'đ</b>'));
   if (fill) fill.style.width = pct + '%';
   if (badge) badge.textContent = pct + '%';
   var mbEl = document.getElementById('edtech-mb-cnt');
