@@ -86,12 +86,26 @@
     return dd + ' ngày ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
   }
 
+  function getCountdownCompactVN() {
+    var now = new Date();
+    var vn = new Date(now.getTime() + 7 * 3600 * 1000);
+    var y = vn.getUTCFullYear(), m = vn.getUTCMonth();
+    var targetUtc = Date.UTC(y, m, 27, 14, 0, 0);
+    if (now.getTime() >= targetUtc) {
+      targetUtc = Date.UTC(y, m + 1, 27, 14, 0, 0);
+    }
+    var diff = Math.max(0, targetUtc - now.getTime());
+    var dd = Math.floor(diff / 86400000);
+    var hh = Math.floor((diff % 86400000) / 3600000);
+    var mm = Math.floor((diff % 3600000) / 60000);
+    return dd + ' ngày ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
+
   function updateCountdownDisplay() {
-    var txt = getCountdownVN();
     var el = document.getElementById('lta-cd-val');
-    if (el) el.textContent = txt;
+    if (el) el.textContent = getCountdownCompactVN();
     var old = document.getElementById('cd-timer');
-    if (old) old.textContent = txt;
+    if (old) old.textContent = getCountdownVN();
   }
 
   // ==================== ELECTRONIC CERTIFICATE (LuyenTiengAnh365.com) ====================
@@ -118,13 +132,14 @@
     }
   };
 
-  // ==================== TOP 3 LIVE PREVIEW FROM FIREBASE ====================
+  // ==================== TOP 3 LIVE PREVIEW (COMPACT RIBBON + DRAWER) ====================
   function subscribeTop3Preview() {
     var box = document.getElementById('lta-top3-list');
-    if (!box) return;
+    var lead = document.getElementById('lta-leader-chip');
     var activeDb = window.FB_CUSTOM_DB || window.FB_DB || null;
     if (!activeDb) {
-      box.innerHTML = '<span style="color:#64748b;">Chưa có kết nối Firebase — bấm Bảng Vàng để xem chi tiết.</span>';
+      if (lead) lead.innerHTML = '🏆 Dẫn đầu: <b>Top 3 Bảng Vàng</b>';
+      if (box) box.innerHTML = '<span style="color:#64748b;font-weight:700;">Bấm Bảng Vàng để xem xếp hạng trực tiếp.</span>';
       return;
     }
     try {
@@ -134,14 +149,23 @@
         arr.sort(function(a, b) { return Number(b.xp || 0) - Number(a.xp || 0); });
         var top3 = arr.slice(0, 3);
         if (!top3.length) {
-          box.innerHTML = '<span style="color:#64748b;font-weight:700;">Đang chờ học sinh đầu tiên ghi điểm trên Bảng Vàng!</span>';
+          if (lead) lead.innerHTML = '🏆 Dẫn đầu: <b>Chưa có hạng</b>';
+          if (box) box.innerHTML = '<span style="color:#64748b;font-weight:700;">Đang chờ học sinh đầu tiên ghi điểm trên Bảng Vàng!</span>';
           return;
         }
+        var u0 = top3[0];
+        if (lead) {
+          lead.innerHTML = '🏆 Dẫn đầu: <b>' + esc(u0.displayName || u0.username) + '</b> <span class="lta-lead-xp">(' + Number(u0.xp || 0) + ' XP)</span>';
+        }
         var medals = ['🥇', '🥈', '🥉'];
-        box.innerHTML = top3.map(function(u, i) {
-          return '<span class="lta-t3-chip">' + medals[i] + ' <b>' + esc(u.displayName || u.username) + '</b> <small>(' + Number(u.xp || 0) + ' XP)</small></span>';
-        }).join('');
-      }).catch(function() {});
+        if (box) {
+          box.innerHTML = top3.map(function(u, i) {
+            return '<span class="lta-t3-chip">' + medals[i] + ' <b>' + esc(u.displayName || u.username) + '</b> <small>(' + Number(u.xp || 0) + ' XP)</small></span>';
+          }).join('');
+        }
+      }).catch(function() {
+        if (lead) lead.innerHTML = '🏆 Dẫn đầu: <b>Top 3 Bảng Vàng</b>';
+      });
     } catch (e) {}
   }
 
@@ -211,16 +235,45 @@
       'body.edtech-dark .lta-nm-title { color:#f8fafc; }',
       'body.edtech-dark .lta-nm-desc { color:#94a3b8; }',
       'body.edtech-dark .lta-nm-item:hover { background:#334155; border-color:#38bdf8; }',
-      /* Daily Quests + Countdown + Top 3 (placed below Central Roadmap & Ecosystem section) */
-      '#lta-retention-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; max-width:1120px; margin:14px auto 12px; padding:0 10px; box-sizing:border-box; }',
+      /* Compact Single-Row Status Ribbon (max 56px on Desktop) + Collapsible Quest Drawer */
+      '#lta-retention-grid { max-width:1120px; margin:10px auto 6px; padding:0 10px; box-sizing:border-box; position:relative; }',
+      '.lta-compact-ribbon { display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:8px; min-height:46px; max-height:56px; padding:6px 11px; background:linear-gradient(135deg,#ffffff 0%,#f0f9ff 60%,#fffbeb 100%); border:2px solid #7dd3fc; border-bottom:4px solid #0284c7; border-radius:14px; box-shadow:0 6px 16px rgba(2,132,199,0.11); box-sizing:border-box; font-family:"Plus Jakarta Sans","Lexend",sans-serif; }',
+      '.lta-rib-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:10px; font-size:12.2px; font-weight:700; white-space:nowrap; line-height:1.2; box-sizing:border-box; }',
+      '.lta-rib-pill.is-quest { border:1.5px solid #38bdf8; border-bottom:3px solid #0284c7; background:#e0f2fe; color:#0369a1; cursor:pointer; font-family:inherit; font-weight:800; transition:transform .1s, background .15s; }',
+      '.lta-rib-pill.is-quest:hover { background:#bae6fd; }',
+      '.lta-rib-pill.is-quest.is-open .lta-rib-caret { transform:rotate(180deg); }',
+      '.lta-rib-caret { display:inline-block; transition:transform .18s; font-size:11px; }',
+      '.lta-rib-pill.is-cd { background:#fef3c7; border:1.5px solid #fcd34d; color:#92400e; }',
+      '.lta-rib-pill.is-cd b { color:#dc2626; font-weight:900; }',
+      '.lta-rib-pill.is-lead { background:#fffbeb; border:1.5px solid #fde047; color:#713f12; cursor:pointer; font-family:inherit; max-width:290px; overflow:hidden; text-overflow:ellipsis; }',
+      '.lta-rib-pill.is-lead:hover { background:#fef08a; }',
+      '.lta-lead-xp { color:#b45309; font-weight:800; }',
+      '.lta-rib-actions { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }',
+      '.lta-rib-btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:6px 11px; border-radius:10px; border:none; font-family:inherit; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; transition:transform .1s; }',
+      '.lta-rib-btn:active { transform:translateY(1px); }',
+      '.lta-rib-btn.is-gold { background:linear-gradient(180deg,#fde047,#facc15); border-bottom:3px solid #ca8a04; color:#713f12; }',
+      '.lta-rib-btn.is-sky { background:linear-gradient(180deg,#38bdf8,#0284c7); border-bottom:3px solid #0369a1; color:#ffffff; }',
+      '.lta-dq-drawer { margin-top:7px; background:#ffffff; border:2px solid #38bdf8; border-bottom:4px solid #0284c7; border-radius:14px; padding:11px 13px; box-shadow:0 10px 24px rgba(2,132,199,0.16); animation:ltaDropIn .16s ease-out; }',
       '.lta-card { background:#fff; border:2px solid #e2e8f0; border-bottom:4px solid #cbd5e1; border-radius:15px; padding:11px 13px; }',
-      'body.edtech-dark .lta-card { background:#1e293b; border-color:#334155; color:#f1f5f9; }',
+      'body.edtech-dark .lta-compact-ribbon { background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); border-color:#38bdf8; border-bottom-color:#0284c7; box-shadow:0 0 14px rgba(56,189,248,0.18); }',
+      'body.edtech-dark .lta-rib-pill.is-quest { background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe; }',
+      'body.edtech-dark .lta-rib-pill.is-cd { background:#451a03; border-color:#f59e0b; color:#fde68a; }',
+      'body.edtech-dark .lta-rib-pill.is-cd b { color:#fca5a5; }',
+      'body.edtech-dark .lta-rib-pill.is-lead { background:#422006; border-color:#eab308; color:#fef08a; }',
+      'body.edtech-dark .lta-lead-xp { color:#fde047; }',
+      'body.edtech-dark .lta-dq-drawer, body.edtech-dark .lta-card { background:#1e293b; border-color:#38bdf8; color:#f1f5f9; }',
       '.lta-q-row { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12.5px; font-weight:700; padding:6px 8px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; margin-top:5px; }',
       '.lta-q-row.is-done { background:#dcfce7; border-color:#86efac; color:#15803d; }',
       'body.edtech-dark .lta-q-row { background:#0f172a; border-color:#334155; color:#e2e8f0; }',
       'body.edtech-dark .lta-q-row.is-done { background:rgba(34,197,94,0.2); border-color:#22c55e; color:#86efac; }',
-      '.lta-t3-chip { display:inline-flex; align-items:center; gap:4px; background:#fefce8; border:1.5px solid #fde047; color:#713f12; padding:4px 9px; border-radius:99px; font-size:12px; font-weight:800; }',
+      '.lta-t3-chip { display:inline-flex; align-items:center; gap:4px; background:#fefce8; border:1.5px solid #fde047; color:#713f12; padding:3px 8px; border-radius:99px; font-size:11.8px; font-weight:800; }',
       'body.edtech-dark .lta-t3-chip { background:rgba(234,179,8,0.18); color:#fef08a; border-color:#ca8a04; }',
+      /* Slim 1-Line Footer Ecosystem Card + Automatic Focus View during Exams */
+      'html body #seo-guide-box { max-width:1120px !important; margin:6px auto 12px !important; padding:8px 14px !important; border-radius:12px !important; border:1.5px solid #bae6fd !important; border-bottom:3px solid #0284c7 !important; background:linear-gradient(90deg,#f8fafc 0%,#f0f9ff 100%) !important; box-shadow:0 3px 10px rgba(2,132,199,0.08) !important; box-sizing:border-box !important; }',
+      'html body #seo-guide-box p.lta-eco-line { margin:0 !important; font-size:12.2px !important; line-height:1.45 !important; color:#334155 !important; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }',
+      'body.edtech-dark #seo-guide-box { background:linear-gradient(90deg,#0f172a 0%,#1e293b 100%) !important; border-color:#38bdf8 !important; }',
+      'body.edtech-dark #seo-guide-box p.lta-eco-line { color:#cbd5e1 !important; }',
+      'body.lta-focus-exam #seo-guide-box { display:none !important; }',
       /* Purple 3D PWA Button on Toolbar + Compact On-Demand Sheet (NO auto-banner on load!) */
       '#lta-btn-pwa { display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:6px 11px; border-radius:11px; border:2px solid #818cf8; border-bottom:4px solid #3730a3; background:linear-gradient(135deg,#6366f1 0%,#4f46e5 100%); color:#ffffff !important; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; font-family:"Plus Jakarta Sans","Lexend",sans-serif; text-shadow:none; transition:transform .1s; box-shadow:0 3px 10px rgba(79,70,229,0.28); }',
       '#lta-btn-pwa:active { transform:translateY(2px); border-bottom-width:2px; }',
@@ -234,9 +287,10 @@
       '.lta-ios-arrow { display:inline-flex; animation:ltaBounceArrow .9s infinite ease-in-out; }',
       '@keyframes ltaBounceArrow { 0%,100%{transform:translateY(0);opacity:1;} 50%{transform:translateY(8px);opacity:.45;} }',
       /* Responsive */
+      '@media (max-width:1100px) { .lta-compact-ribbon { flex-wrap:wrap; max-height:none; gap:6px; padding:7px 10px; } .lta-rib-pill { font-size:11.6px; padding:4px 8px; } .lta-rib-btn { font-size:11.5px; padding:5px 9px; } html body #seo-guide-box p.lta-eco-line { white-space:normal; } }',
       '@media (max-width:980px) { .lta-nav-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; } .lta-ng { flex:none; } }',
-      '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-ng-4 { grid-column:1 / -1; } #lta-ng-2 .lta-ng-menu, #lta-ng-3 .lta-ng-menu { left:auto; right:0; } #lta-retention-grid { grid-template-columns:1fr; } }',
-      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:10.7px; padding:7.5px 5px; gap:3.5px; white-space:nowrap !important; flex-wrap:nowrap !important; } .lta-arr-badge { width:17px; height:17px; min-width:17px; } .lta-arr-badge svg { width:9px; height:9px; } #lta-btn-pwa { padding:5px 8px; font-size:11.5px; } }'
+      '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-ng-4 { grid-column:1 / -1; } #lta-ng-2 .lta-ng-menu, #lta-ng-3 .lta-ng-menu { left:auto; right:0; } .lta-rib-pill.is-lead { max-width:100%; } .lta-rib-actions { margin-left:auto; } }',
+      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } #lta-retention-grid { padding:0 6px; } .lta-compact-ribbon { gap:5px; padding:6px 8px; } .lta-rib-pill { font-size:11px; padding:4px 7px; } .lta-rib-actions { width:100%; display:grid; grid-template-columns:1fr 1fr; gap:5px; } .lta-rib-btn { width:100%; font-size:11.2px; padding:5px 6px; } .lta-ng-btn { font-size:10.7px; padding:7.5px 5px; gap:3.5px; white-space:nowrap !important; flex-wrap:nowrap !important; } .lta-arr-badge { width:17px; height:17px; min-width:17px; } .lta-arr-badge svg { width:9px; height:9px; } #lta-btn-pwa { padding:5px 8px; font-size:11.5px; } }'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -325,19 +379,33 @@
     }
   });
 
-  // ==================== MOUNT DAILY QUESTS + COUNTDOWN + TOP 3 ====================
+  // ==================== COMPACT RIBBON + COLLAPSIBLE QUEST DRAWER + AUTO FOCUS VIEW ====================
+  window.ltaToggleQuestDrawer = function(forceOpen) {
+    var dr = document.getElementById('lta-dq-drawer');
+    var btn = document.getElementById('lta-dq-toggle-btn');
+    if (!dr) return;
+    var show = (typeof forceOpen === 'boolean') ? forceOpen : (dr.style.display === 'none' || !dr.style.display);
+    dr.style.display = show ? 'block' : 'none';
+    if (btn) {
+      btn.classList.toggle('is-open', show);
+      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    }
+  };
+
   function renderDailyQuests() {
-    var wrap = document.getElementById('lta-quests-body');
-    if (!wrap) return;
     var st = loadQuests();
     var doneCnt = (st.q1 ? 1 : 0) + (st.q2 ? 1 : 0) + (st.q3 ? 1 : 0);
     var pct = Math.round((doneCnt / 3) * 100);
+    var cntEl = document.getElementById('lta-dq-cnt');
+    if (cntEl) cntEl.textContent = doneCnt + '/3';
+    var wrap = document.getElementById('lta-quests-body');
+    if (!wrap) return;
     wrap.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;">' +
         '<span>🎯 Nhiệm Vụ Hàng Ngày</span>' +
         '<span style="color:#0284c7;">' + doneCnt + '/3 (' + pct + '%)</span>' +
       '</div>' +
-      '<div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:6px 0 4px;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .3s;"></div></div>' +
+      '<div style="height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:6px 0 4px;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .3s;"></div></div>' +
       '<div class="lta-q-row ' + (st.q1 ? 'is-done' : '') + '"><span>' + (st.q1 ? '✅' : '⬜') + ' 1. Đạt ≥7.0đ 1 đề Unit/Chuyên đề</span><b>+25 XP</b></div>' +
       '<div class="lta-q-row ' + (st.q2 ? 'is-done' : '') + '"><span>' + (st.q2 ? '✅' : '⬜') + ' 2. Luyện nói AI đạt ≥85%</span><b>+15 XP</b></div>' +
       '<div class="lta-q-row ' + (st.q3 ? 'is-done' : '') + '"><span>' + (st.q3 ? '✅' : '⬜') + ' 3. Ôn 5 câu Kho Lỗi Sai (' + (st.q3Count || 0) + '/5)</span><b>+10 XP</b></div>' +
@@ -354,37 +422,111 @@
     var existing = document.getElementById('lta-retention-grid');
     var seoBox = document.getElementById('seo-guide-box');
     var roadmapBox = document.getElementById('g6-roadmap-box');
-    var anchorAfter = seoBox || roadmapBox;
-    if (!anchorAfter || !anchorAfter.parentNode) return;
+    // Mount Compact Ribbon RIGHT BELOW the workspace and ABOVE the slim 1-line Footer Ecosystem card
     if (existing) {
-      if (anchorAfter.nextElementSibling !== existing) {
-        anchorAfter.parentNode.insertBefore(existing, anchorAfter.nextSibling);
+      if (seoBox && seoBox.parentNode && existing.nextElementSibling !== seoBox) {
+        seoBox.parentNode.insertBefore(existing, seoBox);
       }
       return;
     }
+    var parent = (seoBox && seoBox.parentNode) || (roadmapBox && roadmapBox.parentNode);
+    if (!parent) return;
     var grid = document.createElement('div');
     grid.id = 'lta-retention-grid';
     grid.innerHTML =
-      '<div class="lta-card" id="lta-quests-body"></div>' +
-      '<div class="lta-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">' +
-        '<div>' +
-          '<div style="font-size:13px;font-weight:900;color:#b45309;">⏰ Chốt Giải Đua Top (21:00 ngày 27)</div>' +
-          '<div id="lta-cd-val" style="font-size:21px;font-weight:900;color:#dc2626;letter-spacing:0.5px;margin:4px 0;">--:--:--</div>' +
-          '<div style="font-size:11.5px;font-weight:800;color:#475569;margin-bottom:4px;">🏆 Top 3 Bảng Vàng Firebase:</div>' +
-          '<div id="lta-top3-list" style="display:flex;flex-wrap:wrap;gap:5px;font-size:12px;">⏳ Đang tải Top 3...</div>' +
+      '<div class="lta-compact-ribbon" id="lta-compact-ribbon">' +
+        '<button type="button" id="lta-dq-toggle-btn" class="lta-rib-pill is-quest" onclick="window.ltaToggleQuestDrawer()" aria-expanded="false">🎯 Nhiệm vụ: <b id="lta-dq-cnt">0/3</b> <span class="lta-rib-caret">▾</span></button>' +
+        '<span class="lta-rib-pill is-cd" title="Chốt giải Đua Top lúc 21:00 ngày 27 hàng tháng">⏳ Chốt giải: <b id="lta-cd-val">-- ngày --:--</b></span>' +
+        '<button type="button" id="lta-leader-chip" class="lta-rib-pill is-lead" onclick="if(typeof window.openFbLeaderboardModal===\'function\')window.openFbLeaderboardModal(\'all\')" title="Xem Top 3 Bảng Vàng">🏆 Dẫn đầu: <b>Top 3 Bảng Vàng</b></button>' +
+        '<div class="lta-rib-actions">' +
+          '<button type="button" class="lta-rib-btn is-gold" onclick="if(typeof window.openFbLeaderboardModal===\'function\')window.openFbLeaderboardModal(\'all\')">🏆 Bảng Vàng</button>' +
+          '<button type="button" class="lta-rib-btn is-sky" onclick="window.ltaOpenCertModal()">🎓 Bằng Khen PDF</button>' +
         '</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-          '<button type="button" onclick="if(typeof window.openFbLeaderboardModal===\'function\')window.openFbLeaderboardModal(\'all\')" style="flex:1;min-width:110px;padding:7px 10px;border-radius:10px;border:none;border-bottom:3px solid #ca8a04;background:#facc15;color:#713f12;font-weight:900;font-size:12px;cursor:pointer;">🏆 Bảng Vàng</button>' +
-          '<button type="button" onclick="window.ltaOpenCertModal()" style="flex:1;min-width:110px;padding:7px 10px;border-radius:10px;border:none;border-bottom:3px solid #0369a1;background:#0ea5e9;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">🎓 Bằng Khen PDF</button>' +
+      '</div>' +
+      '<div id="lta-dq-drawer" class="lta-dq-drawer" style="display:none;">' +
+        '<div id="lta-quests-body"></div>' +
+        '<div style="margin-top:9px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;">' +
+          '<strong style="color:#475569;">🏆 Top 3 Bảng Vàng:</strong>' +
+          '<div id="lta-top3-list" style="display:flex;flex-wrap:wrap;gap:5px;">⏳ Đang tải...</div>' +
         '</div>' +
       '</div>';
-    anchorAfter.parentNode.insertBefore(grid, anchorAfter.nextSibling);
+    if (seoBox && seoBox.parentNode) seoBox.parentNode.insertBefore(grid, seoBox);
+    else if (roadmapBox && roadmapBox.parentNode) roadmapBox.parentNode.insertBefore(grid, roadmapBox.nextSibling);
+
     renderDailyQuests();
     updateCountdownDisplay();
     if (cdTimerId) clearInterval(cdTimerId);
     cdTimerId = setInterval(updateCountdownDisplay, 1000);
     setTimeout(subscribeTop3Preview, 1200);
     setTimeout(subscribeTop3Preview, 3500);
+  }
+
+  // ==================== AUTOMATIC FOCUS VIEW (HIDE FOOTER CARD DURING EXAMS) ====================
+  window.ltaSyncFocusView = function() {
+    var g = String(window.curGMasterGrade || '');
+    var tab = String(window.curG6Tab || '');
+    var isFocus = false;
+
+    // 1. Standard Exam Tab (Grades 6-12, Vào 10, THPT, SAT, VSTEP, TOEIC)
+    if (tab === 'exam') isFocus = true;
+
+    // 2. Ôn Thi Vào 10 active mock exam
+    if (!isFocus && g === '10' && window.g10T3State && window.g10T3State.examActive) isFocus = true;
+
+    // 3. Luyện Thi Tốt Nghiệp THPT 3-Tier active exam / drill
+    if (!isFocus && g === 'daihoc') {
+      if ((window.dhT3State && window.dhT3State.activeMode) || document.querySelector('#dh-t3-workspace .g6-qcard-item')) {
+        isFocus = true;
+      }
+    }
+
+    // 4. IELTS Reading / Listening / Level-Up / Placement / Cambridge / Infinite
+    if (!isFocus && g === 'ielts' && window.ielts3State) {
+      var st = window.ielts3State;
+      if (st.activePane === 'tier1' && st.plActive) isFocus = true;
+      else if (st.activePane === 'tier3' && (st.t3Tool === 'cambridge' || st.t3Tool === 'infinite')) isFocus = true;
+      else if (st.activePane === 'tier2' && (st.activeSkill === 'listening' || st.activeSkill === 'reading' || st.activeSkill === 'levelup')) isFocus = true;
+    }
+
+    // 5. SAT / VSTEP / TOEIC or any visible stage body containing live exam banner / MCQ cards
+    if (!isFocus) {
+      var sb = document.getElementById('g6-stage-body');
+      if (sb && sb.style.display !== 'none' && sb.querySelector('.g6-exam-banner, .g6-qcard-item')) {
+        isFocus = true;
+      }
+    }
+
+    var wasFocus = document.body.classList.contains('lta-focus-exam');
+    document.body.classList.toggle('lta-focus-exam', isFocus);
+    if (isFocus && !wasFocus) {
+      window.ltaToggleQuestDrawer(false);
+    }
+    return isFocus;
+  };
+
+  function installFocusViewObserver() {
+    if (window._ltaFocusObsInstalled) return;
+    window._ltaFocusObsInstalled = true;
+    var rafPending = false;
+    var scheduleSync = function() {
+      if (rafPending) return;
+      rafPending = true;
+      setTimeout(function() { rafPending = false; window.ltaSyncFocusView(); }, 60);
+    };
+    var rm = document.getElementById('g6-roadmap-box');
+    if (rm && typeof MutationObserver === 'function') {
+      try {
+        var obs = new MutationObserver(scheduleSync);
+        obs.observe(rm, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'data-accent'] });
+      } catch (e) {}
+    }
+    document.addEventListener('click', function(ev) {
+      if (ev.target && ev.target.closest && !ev.target.closest('#lta-retention-grid')) {
+        window.ltaToggleQuestDrawer(false);
+      }
+      scheduleSync();
+    });
+    window.ltaSyncFocusView();
   }
 
   // ==================== HOOK EXAMS, SPEAKING, MISTAKES FOR DAILY QUESTS ====================
@@ -637,6 +779,7 @@
     mountPwaToolbarBtn();
     mountRetentionPanel();
     installQuestHooks();
+    installFocusViewObserver();
     registerSW();
   }
 
@@ -648,5 +791,7 @@
     mountPwaToolbarBtn();
     mountRetentionPanel();
     installQuestHooks();
+    installFocusViewObserver();
+    window.ltaSyncFocusView();
   }, 1100);
 })();
