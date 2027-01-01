@@ -22,17 +22,6 @@
   window.FB_CONNECTED = false;
 
   var GRADES = ['6', '7', '8', '9', '10', 'thpt10', 'thpt11', 'thpt12', 'daihoc', 'ielts', 'sat', 'vstep', 'toeic'];
-  function fbGradeLabel(g) {
-    var k = String(g || '6');
-    var map = {
-      '6': 'Lớp 6', '7': 'Lớp 7', '8': 'Lớp 8', '9': 'Lớp 9',
-      '10': 'Ôn Thi Vào 10', 'thpt10': 'Lớp 10 (THPT)',
-      'thpt11': 'Lớp 11 (THPT)', 'thpt12': 'Lớp 12 (THPT)',
-      'daihoc': 'Thi Đại Học',
-      'ielts': 'IELTS', 'sat': 'Digital SAT', 'vstep': 'VSTEP B1–B2', 'toeic': 'TOEIC'
-    };
-    return map[k] || ('Lớp ' + k);
-  }
   var LS_USER = 'fb_cur_username';
   var LS_SID = 'fb_local_session_id';
   var LS_PROFILE = 'fb_cur_profile_cache';
@@ -604,7 +593,7 @@
     tb.innerHTML = top20.map(function(r, idx) {
       var rank = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '#' + (idx + 1)));
       var isMe = curU && r.username === curU;
-      var gLbl = fbGradeLabel(r.grade);
+      var gLbl = String(r.grade) === '10' ? 'Vào 10' : ('Lớp ' + esc(r.grade || '6'));
       var cls = r.className ? (' • ' + esc(r.className)) : '';
       var rowBg = isMe ? 'background:#dcfce7;font-weight:900;' : (idx < 3 ? 'background:#fefce8;' : '');
       return '<tr style="' + rowBg + '">' +
@@ -763,9 +752,9 @@
       'body.edtech-dark .fb-lb-tbl td { border-bottom-color:#334155; color:#f1f5f9; }',
       'body.edtech-dark .fb-lb-tbl tr[style*="fefce8"] { background:rgba(234,179,8,0.18) !important; }',
       'body.edtech-dark .fb-lb-tbl tr[style*="dcfce7"] { background:rgba(34,197,94,0.22) !important; }',
-      '#fb-auth-btn { background:linear-gradient(180deg,#38bdf8,#0284c7); color:#fff; border-color:#0369a1; border-bottom:3px solid #075985; }',
+      '#fb-auth-btn { background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%); color:#fff; border-color:#3b82f6; border-bottom:4px solid #1e3a8a; font-family:"Plus Jakarta Sans",sans-serif; text-shadow:none; box-shadow:0 3px 10px rgba(29,78,216,0.26); }',
       '#fb-auth-btn.is-locked { background:linear-gradient(180deg,#f87171,#dc2626); border-color:#991b1b; }',
-      '#fb-lb-btn { background:linear-gradient(180deg,#fde047,#eab308); color:#713f12; border-color:#ca8a04; border-bottom:3px solid #a16207; }',
+      '#fb-lb-btn { background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%); color:#ffffff; border-color:#fbbf24; border-bottom:4px solid #b45309; font-family:"Plus Jakarta Sans",sans-serif; text-shadow:none; box-shadow:0 3px 10px rgba(217,119,6,0.26); }',
       '@media (max-width:560px) { #edtech-sticky-hdr .et-hdr-right { gap:3px !important; } #edtech-sticky-hdr .et-pill { padding:4px 6px !important; font-size:11px !important; min-height:36px !important; } .et-logo-badge { width:30px !important; height:30px !important; font-size:16px !important; } }'
     ].join('\n');
     document.head.appendChild(st);
@@ -782,7 +771,7 @@
 
     if (curUser && prof && !window._fbAuthForceTab) {
       var lp = readLocalProgress();
-      var gLbl = fbGradeLabel(prof.grade);
+      var gLbl = String(prof.grade) === '10' ? 'Ôn Thi Vào 10' : ('Lớp ' + esc(prof.grade || '6'));
       body.innerHTML = cfgWarn +
         '<div style="background:#f0f9ff;border:2px solid #7dd3fc;border-radius:14px;padding:12px;margin-bottom:12px;">' +
           '<div style="font-size:16px;font-weight:900;color:#0369a1;">👤 ' + esc(prof.displayName || curUser) + '</div>' +
@@ -825,7 +814,7 @@
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
           '<div><label class="fb-lbl">Khối lớp:</label>' +
             '<select id="fb-reg-grade" class="fb-inp">' +
-              '<option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option><option value="10">🎓 Ôn Thi Vào 10</option><option value="thpt10">🏛️ Lớp 10 (THPT)</option><option value="thpt11">🚀 Lớp 11 (THPT)</option><option value="thpt12">👑 Lớp 12 (THPT)</option><option value="daihoc">🎯 Thực Chiến Thi Đại Học</option><option value="ielts">🌍 Luyện Thi IELTS</option><option value="sat">🇺🇸 Digital SAT (RW)</option><option value="vstep">🎓 VSTEP (B1–B2)</option><option value="toeic">💼 Luyện Thi TOEIC</option>' +
+              '<option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option><option value="10">Ôn Thi Vào 10</option><option value="thpt10">Lớp 10 (THPT)</option><option value="thpt11">Lớp 11 (THPT)</option><option value="thpt12">Lớp 12 (THPT)</option><option value="daihoc">Thi Đại Học</option><option value="ielts">IELTS</option><option value="sat">Digital SAT</option><option value="vstep">VSTEP</option><option value="toeic">TOEIC</option>' +
             '</select></div>' +
           '<div><label class="fb-lbl">Lớp (VD: 6A1):</label>' +
             '<input id="fb-reg-class" class="fb-inp" placeholder="VD: 6A1" /></div>' +
@@ -888,7 +877,7 @@
           '<button type="button" class="fb-lb-chip" data-g="thpt10" onclick="window.fbSetLbFilter(\'thpt10\')">🏛️ Lớp 10</button>' +
           '<button type="button" class="fb-lb-chip" data-g="thpt11" onclick="window.fbSetLbFilter(\'thpt11\')">🚀 Lớp 11</button>' +
           '<button type="button" class="fb-lb-chip" data-g="thpt12" onclick="window.fbSetLbFilter(\'thpt12\')">👑 Lớp 12</button>' +
-          '<button type="button" class="fb-lb-chip" data-g="daihoc" onclick="window.fbSetLbFilter(\'daihoc\')">🎯 Thi ĐH</button>' +
+          '<button type="button" class="fb-lb-chip" data-g="daihoc" onclick="window.fbSetLbFilter(\'daihoc\')">🎯 Đại Học</button>' +
           '<button type="button" class="fb-lb-chip" data-g="ielts" onclick="window.fbSetLbFilter(\'ielts\')">🌍 IELTS</button>' +
           '<button type="button" class="fb-lb-chip" data-g="sat" onclick="window.fbSetLbFilter(\'sat\')">🇺🇸 SAT</button>' +
           '<button type="button" class="fb-lb-chip" data-g="vstep" onclick="window.fbSetLbFilter(\'vstep\')">🎓 VSTEP</button>' +

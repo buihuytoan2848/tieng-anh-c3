@@ -23,18 +23,18 @@ window.ltaTrackLabel = function(g) {
   return window.LTA_TRACK_LABELS[g] || ('Lớp ' + g);
 };
 window._gDataSrcMap = {
-  '7': 'data_lop7_units_master.js?v=96',
-  '8': 'data_lop8_units_master.js?v=96',
-  '9': 'data_lop9_units_master.js?v=96',
-  '10': 'data_on_thi_vao_10.js?v=96',
-  'thpt10': 'data_lop10_units_master.js?v=96',
-  'thpt11': 'data_lop11_units_master.js?v=96',
-  'thpt12': 'data_lop12_units_master.js?v=96',
-  'daihoc': 'data_thi_dai_hoc.js?v=96',
-  'ielts': 'data_ielts_master.js?v=96',
-  'sat': 'data_sat_master.js?v=96',
-  'vstep': 'data_vstep_master.js?v=96',
-  'toeic': 'data_toeic_master.js?v=96'
+  '7': 'data_lop7_units_master.js?v=102',
+  '8': 'data_lop8_units_master.js?v=102',
+  '9': 'data_lop9_units_master.js?v=102',
+  '10': 'data_on_thi_vao_10.js?v=102',
+  'thpt10': 'data_lop10_units_master.js?v=102',
+  'thpt11': 'data_lop11_units_master.js?v=102',
+  'thpt12': 'data_lop12_units_master.js?v=102',
+  'daihoc': 'data_thi_dai_hoc.js?v=102',
+  'ielts': 'data_ielts_master.js?v=102',
+  'sat': 'data_sat_master.js?v=102',
+  'vstep': 'data_vstep_master.js?v=102',
+  'toeic': 'data_toeic_master.js?v=102'
 };
 window._gIsDataReady = function(g) {
   g = String(g || '6');
@@ -638,7 +638,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   function buildRoadmapForGrade(g) {
     g = String(g || '6');
     if (g === '10' && Array.isArray(window.G10_TRACK_15) && window.G10_TRACK_15.length) {
-      return window.G10_TRACK_15.map(function(st, i) {
+      // Tier 1: Keep EXACT 10 Core Foundation Topics (remove 5 duplicate mock exam buttons — moved to Tier 3!)
+      return window.G10_TRACK_15.filter(function(st) { return !st.isMock; }).map(function(st, i) {
         var qs = [];
         if (st.isMock) {
           qs = st.questions.map(function(q) { return Object.assign({}, q, { opts: q.opts.slice() }); });
@@ -668,8 +669,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
         };
       });
     }
-    // --- THPT Grades 10, 11, 12 (10 Units + 5 Milestones = 15 nodes) ---
-    if ((g === 'thpt10' || g === 'thpt11' || g === 'thpt12')) {
+    if (g === 'thpt10' || g === 'thpt11' || g === 'thpt12') {
       var UH = window._gGetUnits(g);
       if (!UH || UH.length < 10) return [];
       var MH = window._makeG6Ms;
@@ -695,7 +695,6 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       ];
     }
 
-    // --- Thực Chiến Thi Đại Học (10 curated 40Q/50m mocks) ---
     if (g === 'daihoc' && Array.isArray(window.DAIHOC_EXAMS_10) && window.DAIHOC_EXAMS_10.length) {
       return window.DAIHOC_EXAMS_10.map(function(ex, idx) {
         var qs = (ex.questions || []).map(function(q) { return Object.assign({}, q, { opts: (q.opts || []).slice() }); });
@@ -712,7 +711,6 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       });
     }
 
-    // --- Helper for International Certificates (IELTS, SAT, VSTEP, TOEIC) ---
     function mkIntlNode(item, idx, isMock, defDur) {
       var qs = (item.questions || []).map(function(q) { return Object.assign({}, q, { opts: (q.opts || []).slice() }); });
       var sp = item.speak || { words: (item.vocab || []).slice(0, 10).map(function(v){return v[0];}), sents: [], paras: [], free_topic: item.name || '' };
@@ -730,27 +728,23 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
 
     if (g === 'ielts' && window.IELTS_MASTER) {
       var im = window.IELTS_MASTER;
-      var iNodes = (im.topics || []).map(function(t, i) { return mkIntlNode(t, i, false, 1800); });
-      var iMocks = (im.mocks || []).map(function(m, i) { return mkIntlNode(m, 100 + i, true, 2400); });
-      return iNodes.concat(iMocks);
+      return (im.topics || []).map(function(t, i) { return mkIntlNode(t, i, false, 1800); })
+        .concat((im.mocks || []).map(function(m, i) { return mkIntlNode(m, 100 + i, true, 2400); }));
     }
     if (g === 'sat' && window.SAT_MASTER) {
       var sm = window.SAT_MASTER;
-      var sNodes = (sm.topics || []).map(function(t, i) { return mkIntlNode(t, i, false, 1800); });
-      var sMocks = (sm.mocks || []).map(function(m, i) { return mkIntlNode(m, 100 + i, true, 3840); });
-      return sNodes.concat(sMocks);
+      return (sm.topics || []).map(function(t, i) { return mkIntlNode(t, i, false, 1800); })
+        .concat((sm.mocks || []).map(function(m, i) { return mkIntlNode(m, 100 + i, true, 3840); }));
     }
     if (g === 'vstep' && window.VSTEP_MASTER) {
       var vm = window.VSTEP_MASTER;
-      var vNodes = (vm.topics || []).map(function(t, i) { return mkIntlNode(t, i, false, 1800); });
-      var vMocks = (vm.mocks || []).map(function(m, i) { return mkIntlNode(m, 100 + i, true, 5400); });
-      return vNodes.concat(vMocks);
+      return (vm.topics || []).map(function(t, i) { return mkIntlNode(t, i, false, 1800); })
+        .concat((vm.mocks || []).map(function(m, i) { return mkIntlNode(m, 100 + i, true, 5400); }));
     }
     if (g === 'toeic' && window.TOEIC_MASTER) {
       var tm = window.TOEIC_MASTER;
-      var tNodes = (tm.parts || []).map(function(t, i) { return mkIntlNode(t, i, false, 1500); });
-      var tMocks = (tm.mocks || []).map(function(m, i) { return mkIntlNode(m, 100 + i, true, 2700); });
-      return tNodes.concat(tMocks);
+      return (tm.parts || []).map(function(t, i) { return mkIntlNode(t, i, false, 1500); })
+        .concat((tm.mocks || []).map(function(m, i) { return mkIntlNode(m, 100 + i, true, 2700); }));
     }
 
     var U = window._gGetUnits(g);
@@ -835,14 +829,14 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   }
   function g6NormWord(w) { return String(w || '').toLowerCase().replace(/[^a-z0-9']/g, ''); }
 
-  // Auto line-break a. / b. / c. / d. / [e.] sentences in paragraph-ordering questions
+  // Auto line-break a. / b. / c. / [d.] / [e.] sentences in dialogue/letter/paragraph ordering questions
   window.formatG6QStem = function(qText) {
     var s = String(qText || '');
-    if (/(?:^|\s)a\.\s+\S/.test(s) && /\sb\.\s+\S/.test(s) && /\sc\.\s+\S/.test(s) && /\sd\.\s+\S/.test(s)) {
-      var m5 = s.match(/^(.*?)(\s+a\.\s+)(.*?)(\s+b\.\s+)(.*?)(\s+c\.\s+)(.*?)(\s+d\.\s+)(.*?)(\s+e\.\s+)(.*)$/i);
+    if (/(?:^|\s)a\.\s+\S/.test(s) && /\sb\.\s+\S/.test(s) && /\sc\.\s+\S/.test(s)) {
+      var m5 = s.match(/^(.*?)(\s+a\.\s+)([\s\S]*?)(\s+b\.\s+)([\s\S]*?)(\s+c\.\s+)([\s\S]*?)(\s+d\.\s+)([\s\S]*?)(\s+e\.\s+)([\s\S]*)$/i);
       if (m5) {
         return '<div class="g6-po-stem">' +
-          '<div style="margin-bottom:5px;">' + m5[1].trim() + '</div>' +
+          '<div style="margin-bottom:6px;">' + m5[1].trim() + '</div>' +
           '<div class="g6-po-box">' +
             '<div class="g6-po-line"><b class="g6-po-lbl">a.</b> ' + m5[3].trim() + '</div>' +
             '<div class="g6-po-line"><b class="g6-po-lbl">b.</b> ' + m5[5].trim() + '</div>' +
@@ -851,15 +845,25 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
             '<div class="g6-po-line"><b class="g6-po-lbl">e.</b> ' + m5[11].trim() + '</div>' +
           '</div></div>';
       }
-      var m = s.match(/^(.*?)(\s+a\.\s+)(.*?)(\s+b\.\s+)(.*?)(\s+c\.\s+)(.*?)(\s+d\.\s+)(.*)$/i);
-      if (m) {
+      var m4 = s.match(/^(.*?)(\s+a\.\s+)([\s\S]*?)(\s+b\.\s+)([\s\S]*?)(\s+c\.\s+)([\s\S]*?)(\s+d\.\s+)([\s\S]*)$/i);
+      if (m4) {
         return '<div class="g6-po-stem">' +
-          '<div style="margin-bottom:5px;">' + m[1].trim() + '</div>' +
+          '<div style="margin-bottom:6px;">' + m4[1].trim() + '</div>' +
           '<div class="g6-po-box">' +
-            '<div class="g6-po-line"><b class="g6-po-lbl">a.</b> ' + m[3].trim() + '</div>' +
-            '<div class="g6-po-line"><b class="g6-po-lbl">b.</b> ' + m[5].trim() + '</div>' +
-            '<div class="g6-po-line"><b class="g6-po-lbl">c.</b> ' + m[7].trim() + '</div>' +
-            '<div class="g6-po-line"><b class="g6-po-lbl">d.</b> ' + m[9].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">a.</b> ' + m4[3].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">b.</b> ' + m4[5].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">c.</b> ' + m4[7].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">d.</b> ' + m4[9].trim() + '</div>' +
+          '</div></div>';
+      }
+      var m3 = s.match(/^(.*?)(\s+a\.\s+)([\s\S]*?)(\s+b\.\s+)([\s\S]*?)(\s+c\.\s+)([\s\S]*)$/i);
+      if (m3) {
+        return '<div class="g6-po-stem">' +
+          '<div style="margin-bottom:6px;">' + m3[1].trim() + '</div>' +
+          '<div class="g6-po-box">' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">a.</b> ' + m3[3].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">b.</b> ' + m3[5].trim() + '</div>' +
+            '<div class="g6-po-line"><b class="g6-po-lbl">c.</b> ' + m3[7].trim() + '</div>' +
           '</div></div>';
       }
     }
@@ -914,13 +918,14 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       var best = bestMap[nd.id];
       var done = (best !== undefined && best !== null);
       var act = (k === window.curG6Node);
+      var isExamMs = !!(nd.isExam || nd.isMock);
       b.classList.toggle('is-active', act);
       b.classList.toggle('is-done', done);
-      b.classList.remove('is-exam');
-      b.style.background = act ? '#0ea5e9' : '#ffffff';
-      b.style.color = act ? '#ffffff' : '#334155';
-      b.style.borderColor = act ? '#0ea5e9' : '#cbd5e1';
-      b.style.borderBottom = act ? '4px solid #0284c7' : '4px solid #94a3b8';
+      b.classList.toggle('is-exam', isExamMs);
+      b.style.background = '';
+      b.style.color = '';
+      b.style.borderColor = '';
+      b.style.borderBottom = '';
       b.innerHTML = g6Esc(nd.short) + (done ? (' <span class="g6-node-done">✅ ' + Number(best).toFixed(1) + 'đ</span>') : '');
     });
   };
@@ -964,15 +969,15 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     var titleEl = document.getElementById('g6-master-title');
     var g = String(window.curGMasterGrade || '6');
     var roadTitles = {
-      '10': '🎓 Lộ Trình 15 Chặng Thực Chiến Ôn Thi Vào 10 (10 Chuyên Đề + 5 Đề 40 Câu)',
+      '10': '🎓 Lộ Trình Ôn Thi Vào 10 — 3 Tầng (10 Chuyên Đề + 5 Vũ Khí + 34 Tỉnh/TP)',
       'thpt10': '🏛️ Lộ Trình Tiếng Anh Lớp 10 Global Success (10 Units + 5 Kỳ Thi Định Kỳ)',
       'thpt11': '🚀 Lộ Trình Tiếng Anh Lớp 11 Global Success (10 Units + 5 Kỳ Thi Định Kỳ)',
       'thpt12': '👑 Lộ Trình Tiếng Anh Lớp 12 Global Success (10 Units + 5 Kỳ Thi Định Kỳ)',
       'daihoc': '🎯 Thực Chiến Thi Tốt Nghiệp THPT &amp; Đại Học (10 Mã Đề 40 Câu / 50 Phút GDPT 2018)',
       'ielts': '🌍 Luyện Thi IELTS Academic (12 Chủ Đề + 10 Mock Tests + Writing Lab + Speaking 3 Parts)',
-      'sat': '🇺🇸 Digital SAT Reading &amp; Writing (10 Domains + 6 Đề Adaptive 54 Câu • Thang 200–800)',
+      'sat': '🇺🇸 Digital SAT Reading &amp; Writing (10 Domains + 6 Đề Adaptive 54 Câu • Bluebook Eliminator)',
       'vstep': '🎓 Luyện Thi VSTEP B1–B2–C1 (10 Chủ Đề + 10 Đề 52 Câu + Writing Lab + Speaking Mind Map)',
-      'toeic': '💼 Luyện Thi TOEIC Format Mới (Part 1–7 Chuyên Sâu + 10 Bộ Đề • Thang 10–990)'
+      'toeic': '💼 Luyện Thi TOEIC Format Mới (Part 1–7 Chuyên Sâu + 10 Bộ Đề • Listening/Reading 990)'
     };
     if (titleEl) {
       titleEl.innerHTML = roadTitles[g] || ('🧭 Lộ Trình Học &amp; Luyện Đề Chuẩn Lớp ' + g + ' (Unit 1–12 &amp; Đề Định Kỳ)');
@@ -984,13 +989,13 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       if (t3) t3.innerHTML = '<span>🎮 3. Đấu Trường</span><span class="g6-tab-sub">Phản xạ 3 game</span>';
       if (t4) t4.innerHTML = '<span>🎤 4. Luyện Nói AI</span><span class="g6-tab-sub">Phản xạ &amp; Thuyết trình</span>';
     } else if (g === 'ielts' || g === 'vstep') {
-      if (t1) t1.innerHTML = '<span>✍️ 1. Kiến Thức &amp; Writing Lab</span><span class="g6-tab-sub">Từ vựng &amp; 20 Đề mẫu</span>';
-      if (t2) t2.innerHTML = '<span>📝 2. Đề Chuẩn ' + g.toUpperCase() + '</span><span class="g6-tab-sub">' + (g === 'ielts' ? 'Quy đổi Band 4.0–9.0' : 'Quy đổi B1–B2–C1') + '</span>';
+      if (t1) t1.innerHTML = '<span>✍️ 1. Kiến Thức &amp; Writing Lab</span><span class="g6-tab-sub">Word Counter &amp; Rubric</span>';
+      if (t2) t2.innerHTML = '<span>📝 2. Đề Chuẩn ' + g.toUpperCase() + '</span><span class="g6-tab-sub">' + (g === 'ielts' ? 'Band 4.0–9.0' : 'Bậc B1–B2–C1') + '</span>';
       if (t3) t3.innerHTML = '<span>🎮 3. Trò Chơi Từ Vựng</span><span class="g6-tab-sub">Ôn nhanh 3 game</span>';
       if (t4) t4.innerHTML = '<span>🎤 4. Speaking 3 Parts</span><span class="g6-tab-sub">' + (g === 'ielts' ? 'Cue Card 1p+2p AI' : 'Sơ đồ tư duy Mind Map') + '</span>';
     } else if (g === 'sat' || g === 'toeic') {
       if (t1) t1.innerHTML = '<span>📌 1. Chiến Thuật &amp; Từ Vựng</span><span class="g6-tab-sub">' + (g === 'sat' ? 'Digital SAT RW' : 'Từ vựng công sở') + '</span>';
-      if (t2) t2.innerHTML = '<span>📝 2. Đề Thực Chiến ' + g.toUpperCase() + '</span><span class="g6-tab-sub">' + (g === 'sat' ? 'Thang 200–800 điểm' : 'Thang 10–990 điểm') + '</span>';
+      if (t2) t2.innerHTML = '<span>📝 2. Đề Thực Chiến ' + g.toUpperCase() + '</span><span class="g6-tab-sub">' + (g === 'sat' ? 'Bluebook ⊘ • 200–800' : 'Part 1–7 • L/R 990') + '</span>';
       if (t3) t3.innerHTML = '<span>🎮 3. Luyện Từ 3D</span><span class="g6-tab-sub">Ôn nhanh 3 game</span>';
       if (t4) t4.innerHTML = '<span>🎤 4. Luyện Nói AI</span><span class="g6-tab-sub">4 cấp độ chuẩn</span>';
     } else {
@@ -1017,6 +1022,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     if (window.g6FreeTimer) { clearInterval(window.g6FreeTimer); window.g6FreeTimer = null; window.g6FreeRunning = false; }
     window.curGMasterGrade = g;
     if (typeof curGrade !== 'undefined') curGrade = isNaN(Number(g)) ? g : Number(g);
+    window.curSatElim = {}; window.curSatModule = 'all';
     document.querySelectorAll('#grade-bar .btn').forEach(function(b) {
       b.classList.toggle('active', (b.getAttribute('data-g') || (b.textContent.match(/10|[6-9]/) || [''])[0]) === g);
     });
@@ -1042,26 +1048,99 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window._edtechUpdateChrome();
     window.selectG6Node(0);
     window.selectG6Tab(window.curG6Tab || 1);
+    if (window.g10T3State) window.g10T3State.examActive = false;
+    if (typeof window._syncG10ThreeTiers === 'function') window._syncG10ThreeTiers();
   };
 
-  // --- Unified Audio Controls with Stop & Auto-Cancel ---
+  // --- Unified Audio Controls with Equalizer, Pause/Resume & Auto-Cancel ---
+  window._g6AudioState = { key: null, rate: 0.92, status: 'idle', boxId: null };
+  function _g6SyncAudioUi() {
+    var st = window._g6AudioState || {};
+    document.querySelectorAll('.g6-audio-box').forEach(function(box) {
+      var k = box.getAttribute('data-aud-key');
+      var isThis = (k && k === st.key && st.status !== 'idle');
+      var isPlaying = isThis && st.status === 'playing';
+      var isPaused = isThis && st.status === 'paused';
+      box.classList.toggle('is-playing', isPlaying);
+      box.classList.toggle('is-paused', isPaused);
+      var playBtn = box.querySelector('.g6-aud-play-btn');
+      if (playBtn) {
+        playBtn.classList.toggle('is-playing', isPlaying);
+        playBtn.innerHTML = isPlaying ? '⏸️ Tạm Dừng' : (isPaused ? '▶️ Tiếp Tục' : '▶️ Nghe Bài Nghe');
+      }
+      var slowBtn = box.querySelector('.g6-aud-slow-btn');
+      if (slowBtn) slowBtn.classList.toggle('is-playing', isPlaying && st.rate < 0.85);
+    });
+  }
   window.stopG6Audio = function() {
     try {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     } catch (e) {}
+    window._g6AudioState = { key: null, rate: 0.92, status: 'idle' };
+    _g6SyncAudioUi();
   };
-  window._sayG6 = function(t, rate) {
+  window._sayG6 = function(t, rate, metaKey) {
     if (!('speechSynthesis' in window)) return;
-    window.stopG6Audio();
+    try { window.speechSynthesis.cancel(); } catch (e) {}
     var u = new SpeechSynthesisUtterance(String(t));
     u.lang = 'en-US';
     u.rate = rate || 0.92;
     window._u = u;
+    if (metaKey) {
+      window._g6AudioState = { key: metaKey, rate: u.rate, status: 'playing' };
+      _g6SyncAudioUi();
+      u.onend = function() {
+        if (window._g6AudioState && window._g6AudioState.key === metaKey) {
+          window._g6AudioState.status = 'idle';
+          _g6SyncAudioUi();
+        }
+      };
+      u.onerror = function() {
+        if (window._g6AudioState && window._g6AudioState.key === metaKey) {
+          window._g6AudioState.status = 'idle';
+          _g6SyncAudioUi();
+        }
+      };
+    } else {
+      window._g6AudioState = { key: null, rate: u.rate, status: 'idle' };
+      _g6SyncAudioUi();
+    }
     window.speechSynthesis.speak(u);
   };
   window.playG6AudioByKey = function(key, rate) {
     var txt = window._g6AudioMap[key];
-    if (txt) window._sayG6(txt, rate || 0.92);
+    if (!txt) return;
+    var reqRate = rate || 0.92;
+    var st = window._g6AudioState || {};
+    if (st.key === key && Math.abs((st.rate || 0.92) - reqRate) < 0.05 && 'speechSynthesis' in window) {
+      if (st.status === 'playing') {
+        try { window.speechSynthesis.pause(); } catch (e) {}
+        st.status = 'paused';
+        _g6SyncAudioUi();
+        return;
+      }
+      if (st.status === 'paused') {
+        try { window.speechSynthesis.resume(); } catch (e) {}
+        st.status = 'playing';
+        _g6SyncAudioUi();
+        return;
+      }
+    }
+    window._sayG6(txt, reqRate, key);
+  };
+  window._formatG6Tapescript = function(scriptText) {
+    var s = g6Esc(scriptText || '');
+    s = s.replace(/\b(Mai|Nam|Lan|Minh|Hoa|Phong|Nick|Mi|Girl|Boy|Man|Woman|Teacher|Student|Speaker\s*\d+|Interviewer|Guide|Host|Reporter)\s*:/g, '<b class="g6-ts-spk">$1:</b>');
+    s = s.replace(/\b(\d{1,2}:\d{2}|\d+\s*(?:a\.?m\.?|p\.?m\.?|minutes?|hours?|years?|days?|dollars?|percent|%|km|m))\b/gi, '<mark class="g6-ts-kw">$1</mark>');
+    s = s.replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|tomorrow|yesterday|today|morning|afternoon|evening|weekend|always|usually|often|never|because|however|therefore|important|remember|favorite|favourite)\b/gi, '<mark class="g6-ts-kw">$1</mark>');
+    return s;
+  };
+  window._formatG6OptHtml = function(optStr, oi) {
+    var raw = String(optStr == null ? '' : optStr).trim();
+    var m = raw.match(/^([A-D])\s*[\.\)]\s*(.*)$/i);
+    var letter = m ? m[1].toUpperCase() : (['A', 'B', 'C', 'D'][oi] || String(oi + 1));
+    var body = m ? m[2] : raw;
+    return '<span class="g6-opt-badge">' + letter + '</span><span class="g6-opt-txt">' + body + '</span>';
   };
   window.toggleG6Tapescript = function(btnId, boxId) {
     if (!window.curG6Graded) {
@@ -1142,6 +1221,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.curG6Graded = false;
     window.curG6RetryIndices = null;
     window.g6ExamStartTime = Date.now();
+    window.curSatElim = {};
     var nextInf = nd.examList.length + 1;
     if (g === 'daihoc' && typeof window.buildInfiniteDaiHocExam === 'function') {
       var newDH = window.buildInfiniteDaiHocExam(nextInf, nextInf);
@@ -1192,6 +1272,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.curG6Ans = {};
     window.curG6Graded = false;
     window.curG6RetryIndices = null;
+    window.curSatElim = {}; window.curSatModule = 'all';
     window.g6ExamSec = window.G6_ROADMAP[i].durationSec || (window.G6_ROADMAP[i].isMock ? 3600 : (window.G6_ROADMAP[i].isExam ? 2700 : 900));
     window.g6ExamStartTime = Date.now();
     window.g6CardIdx = 0;
@@ -1205,15 +1286,18 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     if (window.g6MatchTimer) { clearInterval(window.g6MatchTimer); window.g6MatchTimer = null; }
     document.querySelectorAll('#g6-road-strip .g6-node-btn').forEach(function(b, k) {
       var act = (k === i);
+      var nd = window.G6_ROADMAP[k];
+      var isExamMs = !!(nd && (nd.isExam || nd.isMock));
       b.classList.toggle('is-active', act);
-      b.classList.remove('is-exam');
-      b.style.background = act ? '#0ea5e9' : '#ffffff';
-      b.style.color = act ? '#ffffff' : '#334155';
-      b.style.borderColor = act ? '#0ea5e9' : '#cbd5e1';
-      b.style.borderBottom = act ? '4px solid #0284c7' : '4px solid #94a3b8';
+      b.classList.toggle('is-exam', isExamMs);
+      b.style.background = '';
+      b.style.color = '';
+      b.style.borderColor = '';
+      b.style.borderBottom = '';
     });
     try { localStorage.setItem('edtech_last_grade', String(window.curGMasterGrade || '6')); localStorage.setItem('edtech_last_node_' + String(window.curGMasterGrade || '6'), String(i)); } catch (e) {}
     window._g6UpdateRoadmapLabels();
+    if (typeof window._g10ShowTopicContent === 'function') window._g10ShowTopicContent();
     if (typeof window._edtechUpdateDashboard === 'function') window._edtechUpdateDashboard();
     window.renderG6Content();
   };
@@ -1229,6 +1313,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       var b = document.getElementById('g6-tab-' + k);
       if (b) b.classList.toggle('g6-tab-active', k === t);
     });
+    if (typeof window._g10ShowTopicContent === 'function') window._g10ShowTopicContent();
     window.renderG6Content();
   };
 
@@ -1306,11 +1391,12 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     document.querySelectorAll('.g6-ts-btn').forEach(function(btn) {
       btn.disabled = false;
       btn.classList.remove('is-locked');
-      btn.textContent = '📄 Xem Tapescript';
+      btn.classList.add('is-unlocked');
+      btn.innerHTML = '📖 Xem Tapescript';
     });
     document.querySelectorAll('.g6-ts-lock-msg').forEach(function(el) {
-      el.textContent = '✅ Đã mở khóa Tapescript! Bấm nút "📄 Xem Tapescript" để đối chiếu lời thoại.';
-      el.style.color = '#15803d';
+      el.textContent = '✅ Đã mở khóa Tapescript! Bấm nút "📖 Xem Tapescript" để đối chiếu lời thoại.';
+      el.style.color = '#6d28d9';
     });
 
     var sc10 = Number(((r / Math.max(1, items.length)) * 10).toFixed(2));
@@ -1340,7 +1426,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
 
       var intlConv = (typeof window.ltaConvertIntlScore === 'function') ? window.ltaConvertIntlScore(g, r, items.length, items, window.curG6Ans) : null;
       msgHtml = '🎯 <b>Điểm: ' + sc10 + '/10</b> (' + r + '/' + items.length + ' câu đúng). ' +
-        (intlConv ? ('<span id="g6-intl-score-badge" style="display:inline-block;background:#eff6ff;color:' + intlConv.color + ';border:2px solid ' + intlConv.color + ';padding:3px 10px;border-radius:99px;font-weight:900;margin:0 4px;">' + intlConv.label + '</span> ') : '');
+        (intlConv ? ('<span id="g6-intl-score-badge" style="display:inline-block;background:#eff6ff;color:' + intlConv.color + ';border:2px solid ' + intlConv.color + ';padding:3px 10px;border-radius:99px;font-weight:900;margin:0 4px;">' + intlConv.label + '</span> ') : '') +
+        (intlConv && intlConv.twoColHtml ? intlConv.twoColHtml : '');
       if (elapsedSec < minTimeSec) {
         // [Layer 1 - Minimum Time Anti-Cheat]
         msgHtml += '<span id="g6-ac-warn" style="color:#dc2626;background:#fee2e2;padding:3px 9px;border-radius:8px;border:1px solid #f87171;">⛔ Làm bài quá nhanh (' + elapsedSec + 's / tối thiểu ' + minTimeSec + 's) — Không cộng điểm Đua Top!</span>';
@@ -1483,7 +1570,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           '<div><b>👤 Học sinh:</b> <span id="g6-pdf-name-val">' + g6Esc(defName || ('Học sinh Lớp ' + g)) + '</span> &nbsp;|&nbsp; <b>🏫 Lớp:</b> <span id="g6-pdf-class-val">' + g6Esc(defCls) + '</span></div>' +
           '<div><b>📘 Tên bài:</b> ' + g6Esc(lg.examTitle) + '</div>' +
           '<div><b>🕒 Ngày giờ nộp:</b> ' + g6Esc(lg.timeStr) + ' &nbsp;|&nbsp; <b>🏆 Điểm:</b> <span style="color:#dc2626;font-size:16px;font-weight:900;">' + lg.sc10 + ' / 10</span> (' + lg.right + '/' + lg.total + ' câu đúng)' + (lg.badge ? ' • 🎖️ Huy Hiệu Thành Thạo' : '') + '</div>' +
-          (lg.intlScore ? ('<div id="g6-pdf-intl-score" style="margin-top:6px;padding:7px 11px;border-radius:10px;background:#eff6ff;border:2px solid ' + lg.intlScore.color + ';color:' + lg.intlScore.color + ';font-size:14.5px;font-weight:900;">🌐 Quy Đổi Quốc Tế: ' + g6Esc(lg.intlScore.label) + '<div style="font-size:11.5px;font-weight:700;color:#475569;margin-top:2px;">' + g6Esc(lg.intlScore.detail) + '</div></div>') : '') +
+          (lg.intlScore ? ('<div id="g6-pdf-intl-score" style="margin-top:7px;padding:8px 11px;border-radius:10px;background:#eff6ff;border:2px solid ' + lg.intlScore.color + ';color:' + lg.intlScore.color + ';font-size:14.5px;font-weight:900;">🌐 Quy Đổi Quốc Tế: ' + g6Esc(lg.intlScore.label) + '<div style="font-size:11.5px;font-weight:700;color:#475569;margin-top:2px;">' + g6Esc(lg.intlScore.detail) + '</div>' + (lg.intlScore.twoColHtml || '') + '</div>') : '') +
         '</div>' +
         '<table class="g6-pdf-tbl"><thead><tr><th style="width:36px;">Câu</th><th>Nội dung câu hỏi</th><th style="width:125px;">HS chọn</th><th style="width:74px;">Kết quả</th><th style="width:125px;">Đáp án chuẩn</th><th>Giải thích</th></tr></thead><tbody>' +
         lg.rows.map(function(rw) {
@@ -2005,24 +2092,66 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       '#g6-tab-3.g6-tab-active { background:linear-gradient(180deg,#fbbf24,#f59e0b); border-color:#f59e0b; border-bottom-color:#b45309; color:#fff; box-shadow:0 5px 14px rgba(245,158,11,0.35); }' +
       '#g6-tab-4 { border-color:#c4b5fd; border-bottom-color:#7c3aed; color:#6d28d9; background:#f5f3ff; }' +
       '#g6-tab-4.g6-tab-active { background:linear-gradient(180deg,#a78bfa,#8b5cf6); border-color:#8b5cf6; border-bottom-color:#6d28d9; color:#fff; box-shadow:0 5px 14px rgba(139,92,246,0.35); }' +
-      '#g6-road-strip { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:11px; }' +
-      '.g6-node-btn { padding:6px 10px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; border-radius:11px; font-weight:800; font-size:12px; cursor:pointer; background:#ffffff; color:#334155; box-shadow:0 2px 6px rgba(15,23,42,0.06); transition:transform 0.1s ease, background 0.15s ease; }' +
-      '.g6-node-btn:active { transform:translateY(2px); border-bottom-width:2px; }' +
-      '.g6-node-btn.is-done { background:#ffffff; color:#334155; border-color:#cbd5e1; border-bottom-color:#94a3b8; }' +
-      '.g6-node-btn.is-exam { background:#ffffff; color:#334155; border-color:#cbd5e1; border-bottom-color:#94a3b8; }' +
-      '.g6-node-btn.is-active { background:#0ea5e9 !important; color:#ffffff !important; border-color:#0ea5e9 !important; border-bottom:4px solid #0284c7 !important; box-shadow:0 4px 10px rgba(14,165,233,0.32); }' +
-      '.g6-node-btn.is-active .g6-node-done { background:rgba(255,255,255,0.22); color:#ffffff; }' +
-      '.g6-node-done { font-size:10.5px; font-weight:800; background:rgba(255,255,255,0.75); color:#15803d; padding:1px 5px; border-radius:99px; margin-left:3px; }' +
-      '.g6-part-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; padding:8px 12px; border-radius:10px; margin:12px 0 8px; font-weight:800; font-size:13.5px; letter-spacing:0.2px; }' +
-      '.g6-audio-box { background:linear-gradient(135deg,#e0f2fe,#f0f9ff); border:2px solid #7dd3fc; border-bottom:4px solid #0284c7; border-radius:13px; padding:11px 12px; margin:6px 0 10px; }' +
-      '.g6-audio-btns { display:flex; flex-wrap:wrap; gap:7px; margin-top:7px; }' +
-      '.g6-ts-btn.is-locked { background:#cbd5e1 !important; border-bottom-color:#94a3b8 !important; color:#475569 !important; cursor:not-allowed !important; }' +
-      '.g6-opt-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }' +
-      '.g6-opt-btn { text-align:left; padding:9px 11px; border:2px solid #e2e8f0; border-bottom:3px solid #cbd5e1; border-radius:10px; background:#fff; font-weight:700; font-size:13.5px; cursor:pointer; color:#0f172a; transition:transform 0.1s ease; }' +
-      '.g6-opt-btn:active { transform:translateY(1px); }' +
-      '.g6-opt-btn.is-sel { background:#e0f2fe; border-color:#0ea5e9; border-bottom-color:#0284c7; color:#0369a1; }' +
-      '.g6-opt-btn.is-ok { background:#dcfce7 !important; border-color:#22c55e !important; border-bottom-color:#15803d !important; color:#14532d !important; }' +
-      '.g6-opt-btn.is-bad { background:#fee2e2 !important; border-color:#ef4444 !important; border-bottom-color:#b91c1c !important; color:#991b1b !important; }' +
+      '#g6-road-strip { display:flex; flex-wrap:wrap; gap:6.5px; margin-bottom:12px; }' +
+      '.g6-node-btn { padding:6.5px 11px; border:2px solid #bae6fd; border-bottom:3.5px solid #7dd3fc; border-radius:11px; font-family:"Plus Jakarta Sans",sans-serif !important; font-weight:700 !important; font-size:12px; cursor:pointer; background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%); color:#0f172a; box-shadow:0 3px 8px rgba(14,165,233,0.10); transition:transform 0.12s ease, box-shadow 0.16s ease, background 0.16s ease; white-space:nowrap; }' +
+      '.g6-node-btn:hover { transform:translateY(-1.5px); border-color:#38bdf8; box-shadow:0 5px 12px rgba(14,165,233,0.20); }' +
+      '.g6-node-btn:active { transform:translateY(1.5px); border-bottom-width:2px; }' +
+      '.g6-node-btn.is-done { background:linear-gradient(180deg,#f0fdf4 0%,#dcfce7 100%); border-color:#86efac; border-bottom-color:#22c55e; color:#14532d; }' +
+      '.g6-node-btn.is-exam { background:#f5f3ff; border:2px solid #8b5cf6; border-bottom:3.5px solid #7c3aed; color:#5b21b6; box-shadow:0 3px 10px rgba(124,58,237,0.14); }' +
+      '.g6-node-btn.is-exam:hover { background:#ede9fe; border-color:#7c3aed; box-shadow:0 6px 14px rgba(124,58,237,0.24); }' +
+      '.g6-node-btn.is-active { background:linear-gradient(135deg,#0284c7 0%,#0ea5e9 100%) !important; color:#ffffff !important; border-color:#0284c7 !important; border-bottom:4px solid #0369a1 !important; box-shadow:0 0 0 2.5px rgba(14,165,233,0.22), 0 6px 16px rgba(2,132,199,0.34) !important; }' +
+      '.g6-node-btn.is-exam.is-active { background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%) !important; color:#ffffff !important; border-color:#8b5cf6 !important; border-bottom:4px solid #4c1d95 !important; box-shadow:0 0 0 2.5px rgba(139,92,246,0.28), 0 6px 16px rgba(109,40,217,0.36) !important; }' +
+      '.g6-node-btn.is-active .g6-node-done { background:rgba(255,255,255,0.24); color:#ffffff; }' +
+      '.g6-node-done { font-size:10.5px; font-weight:800; background:rgba(255,255,255,0.86); color:#15803d; padding:1px 6px; border-radius:99px; margin-left:3px; }' +
+      '.g6-exam-banner { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%); border:2px solid #1e40af; border-bottom:4.5px solid #020617; padding:11px 13px; border-radius:14px; margin-bottom:10px; box-shadow:0 8px 22px rgba(15,23,42,0.24); color:#ffffff; }' +
+      '.g6-exam-banner #g6-exam-code-sel { flex:1; min-width:190px; padding:7.5px 10px; border:2px solid #7dd3fc; border-bottom:3.5px solid #0369a1; border-radius:10px; background:#f0f9ff; color:#0f172a; font-family:"Plus Jakarta Sans",sans-serif !important; font-weight:700 !important; font-size:12.5px; }' +
+      '.g6-exam-banner-title { color:#ffffff; flex:1; min-width:200px; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:14.2px; line-height:1.35; text-shadow:none; }' +
+      '#g6-roadmap-box #btn-regen-g6 { display:inline-flex; align-items:center; justify-content:center; gap:6px; background:linear-gradient(135deg,#f97316 0%,#ea580c 100%); color:#ffffff; border:1.5px solid #fdba74; border-bottom:4px solid #c2410c; padding:7px 14px; border-radius:11px; font-family:"Plus Jakarta Sans",sans-serif !important; font-weight:800 !important; font-size:12.5px; letter-spacing:0.1px; text-shadow:none !important; cursor:pointer; white-space:nowrap; box-shadow:0 4px 12px rgba(234,88,12,0.34); transition:transform 0.12s, box-shadow 0.16s; -webkit-font-smoothing:antialiased; }' +
+      '#g6-roadmap-box #btn-regen-g6:hover { transform:translateY(-1px); box-shadow:0 6px 16px rgba(234,88,12,0.42); }' +
+      '#g6-roadmap-box #btn-regen-g6:active { transform:translateY(1.5px); border-bottom-width:2px; }' +
+      '#g6-roadmap-box #btn-regen-g6 svg { flex-shrink:0; display:block; }' +
+      '#g6-exam-timer { background:linear-gradient(180deg,#fffbeb,#fef3c7); border:2px solid #fbbf24; border-bottom:3.5px solid #d97706; color:#92400e; padding:5px 12px; border-radius:10px; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:13.4px; white-space:nowrap; box-shadow:0 4px 10px rgba(15,23,42,0.18); }' +
+      '.g6-part-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; padding:9px 13px; border-radius:11px; margin:13px 0 8px; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:13.5px; letter-spacing:0.2px; box-shadow:0 4px 12px rgba(15,23,42,0.14); }' +
+      '@keyframes g6EqBounce { 0%,100% { height:5px; } 50% { height:16px; } }' +
+      '.g6-eq { display:inline-flex; align-items:flex-end; gap:2.5px; height:16px; margin-left:6px; opacity:0.38; transition:opacity 0.2s; vertical-align:middle; }' +
+      '.g6-eq i { display:block; width:3px; height:6px; border-radius:99px; background:#0284c7; }' +
+      '.g6-eq i:nth-child(2) { height:10px; } .g6-eq i:nth-child(3) { height:7px; } .g6-eq i:nth-child(4) { height:12px; }' +
+      '.g6-audio-box.is-playing .g6-eq { opacity:1; }' +
+      '.g6-audio-box.is-playing .g6-eq i { background:linear-gradient(180deg,#0ea5e9,#0284c7); animation:g6EqBounce 0.72s ease-in-out infinite; }' +
+      '.g6-audio-box.is-playing .g6-eq i:nth-child(2) { animation-delay:0.15s; }' +
+      '.g6-audio-box.is-playing .g6-eq i:nth-child(3) { animation-delay:0.30s; }' +
+      '.g6-audio-box.is-playing .g6-eq i:nth-child(4) { animation-delay:0.45s; }' +
+      '.g6-audio-box { background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%); border:2px solid #7dd3fc; border-bottom:4px solid #0284c7; border-radius:16px; padding:12px 14px; margin:8px 0 11px; box-shadow:0 8px 20px rgba(2,132,199,0.12); transition:box-shadow 0.2s; }' +
+      '.g6-audio-box.is-playing { box-shadow:0 0 0 3px rgba(14,165,233,0.22), 0 10px 24px rgba(2,132,199,0.20); }' +
+      '.g6-audio-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; font-family:"Plus Jakarta Sans",sans-serif; font-size:13.6px; font-weight:800; color:#0f172a; }' +
+      '.g6-audio-btns { display:flex; flex-wrap:wrap; gap:7.5px; margin-top:9px; }' +
+      '.g6-aud-btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:7.5px 13px; border-radius:11px; border:2px solid transparent; font-family:"Plus Jakarta Sans",sans-serif !important; font-weight:700 !important; font-size:12.2px; cursor:pointer; white-space:nowrap; transition:transform 0.12s, box-shadow 0.16s; min-height:40px; }' +
+      '.g6-aud-btn:active { transform:translateY(1.5px); border-bottom-width:2px !important; }' +
+      '.g6-aud-play-btn { background:linear-gradient(135deg,#0284c7 0%,#0ea5e9 100%); border-color:#0284c7; border-bottom:3.5px solid #0369a1; color:#ffffff; box-shadow:0 4px 12px rgba(2,132,199,0.28); }' +
+      '.g6-aud-play-btn.is-playing { box-shadow:0 0 0 3px rgba(56,189,248,0.45), 0 6px 16px rgba(2,132,199,0.38); }' +
+      '.g6-aud-slow-btn { background:linear-gradient(135deg,#0d9488 0%,#14b8a6 100%); border-color:#0d9488; border-bottom:3.5px solid #0f766e; color:#ffffff; box-shadow:0 4px 12px rgba(13,148,136,0.26); }' +
+      '.g6-aud-slow-btn.is-playing { box-shadow:0 0 0 3px rgba(45,212,191,0.45), 0 6px 16px rgba(13,148,136,0.36); }' +
+      '.g6-aud-stop-btn { background:linear-gradient(135deg,#e11d48 0%,#f43f5e 100%); border-color:#e11d48; border-bottom:3.5px solid #be123c; color:#ffffff; box-shadow:0 4px 12px rgba(225,29,72,0.25); }' +
+      '.g6-ts-btn { background:#f8fafc; border:2px solid #cbd5e1; border-bottom:3.5px solid #94a3b8; color:#334155; }' +
+      '.g6-ts-btn.is-locked { background:#f8fafc !important; border-color:#cbd5e1 !important; border-bottom:3.5px solid #94a3b8 !important; color:#334155 !important; cursor:not-allowed !important; }' +
+      '.g6-ts-btn.is-unlocked { background:linear-gradient(135deg,#7c3aed 0%,#8b5cf6 100%) !important; border-color:#7c3aed !important; border-bottom:3.5px solid #5b21b6 !important; color:#ffffff !important; box-shadow:0 4px 12px rgba(124,58,237,0.30) !important; }' +
+      '.g6-ts-box { display:none; margin-top:9px; background:#fffbeb; border:2px solid #fde68a; border-left:4px solid #f59e0b; border-radius:11px; padding:11px 13px; font-family:"Lexend",sans-serif; font-size:13.4px; line-height:1.7; color:#1e293b; }' +
+      '.g6-ts-spk { color:#b45309; font-weight:700; }' +
+      '.g6-ts-kw { background:#fef08a; color:#713f12; padding:0 3px; border-radius:4px; font-weight:600; }' +
+      '.g6-qcard-item { background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%); border:2px solid #dbeafe; border-left:4.5px solid #0ea5e9; border-bottom:3.5px solid #bae6fd; border-radius:13px; padding:12px 13px; margin-bottom:10px; box-shadow:0 4px 12px rgba(15,23,42,0.05); }' +
+      '.g6-qstem-txt { font-family:"Lexend",sans-serif; font-weight:600; margin-bottom:9px; font-size:14px; line-height:1.55; color:#0f172a; }' +
+      '.g6-opt-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }' +
+      '.g6-opt-btn { display:flex; align-items:center; gap:9px; text-align:left; padding:9px 11px; border:2px solid #cbd5e1; border-bottom:3.5px solid #94a3b8; border-radius:11px; background:linear-gradient(180deg,#f8fafc 0%,#f1f5f9 100%); font-family:"Lexend",sans-serif !important; font-weight:500 !important; font-size:13.4px; cursor:pointer; color:#1e293b; transition:transform 0.12s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease; min-height:44px; }' +
+      '.g6-opt-btn:hover { transform:translateY(-1px); border-color:#7dd3fc; background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%); }' +
+      '.g6-opt-btn:active { transform:translateY(1px); border-bottom-width:2px; }' +
+      '.g6-opt-badge { flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:#e0f2fe; border:1.5px solid #7dd3fc; border-bottom:2.5px solid #38bdf8; color:#0284c7; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:13px; }' +
+      '.g6-opt-txt { flex:1; min-width:0; line-height:1.4; }' +
+      '.g6-opt-btn.is-sel { background:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 100%); border-color:#0284c7; border-bottom:3.5px solid #0369a1; color:#0c4a6e; font-weight:600 !important; box-shadow:0 0 0 2.5px rgba(14,165,233,0.20), 0 5px 14px rgba(2,132,199,0.18); }' +
+      '.g6-opt-btn.is-sel .g6-opt-badge { background:linear-gradient(135deg,#0284c7,#0ea5e9); border-color:#0284c7; border-bottom-color:#0369a1; color:#ffffff; }' +
+      '.g6-opt-btn.is-ok { background:linear-gradient(135deg,#dcfce7 0%,#bbf7d0 100%) !important; border-color:#16a34a !important; border-bottom:3.5px solid #15803d !important; color:#14532d !important; font-weight:600 !important; }' +
+      '.g6-opt-btn.is-ok .g6-opt-badge { background:#16a34a !important; border-color:#16a34a !important; border-bottom-color:#14532d !important; color:#ffffff !important; }' +
+      '.g6-opt-btn.is-bad { background:linear-gradient(135deg,#fee2e2 0%,#fecaca 100%) !important; border-color:#dc2626 !important; border-bottom:3.5px solid #b91c1c !important; color:#7f1d1d !important; font-weight:600 !important; }' +
+      '.g6-opt-btn.is-bad .g6-opt-badge { background:#dc2626 !important; border-color:#dc2626 !important; border-bottom-color:#991b1b !important; color:#ffffff !important; }' +
       '.g6-prog-bar-wrap { background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:8px 11px; margin-bottom:8px; }' +
       '#g6-spk-mode-bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:10px; }' +
       '.g6-spk-pill { padding:8px 6px; border:2px solid #ddd6fe; border-bottom:4px solid #a78bfa; border-radius:11px; background:#f5f3ff; color:#5b21b6; font-weight:800; font-size:12.5px; cursor:pointer; text-align:center; transition:transform 0.1s ease; }' +
@@ -2185,6 +2314,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     if (!id) id = 1;
     return { id: id, title: G_GIU_TITLES[id] || G_GIU_TITLES[1], url: 'grammar-in-use.html?unit=' + id };
   }
+  window.g6GetUnitGiuInfo = g6GetUnitGiuInfo;
 
   function g6SplitFocusSections(nd) {
     var lines = String((nd && nd.grammar) || '').split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
@@ -2291,7 +2421,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
             '</div>' +
             '<button type="button" onclick="window._sayG6(\'' + safeW + '\')" style="background:linear-gradient(180deg,#38bdf8,#0ea5e9);color:#fff;border:none;border-bottom:3px solid #0284c7;padding:7px 11px;border-radius:10px;cursor:pointer;flex-shrink:0;align-self:flex-start;box-shadow:0 2px 6px rgba(2,132,199,0.22);" aria-label="Nghe phát âm ' + w.replace(/"/g, '') + '">🔊</button></div>';
         }).join('') +
-        '</div>';
+        '</div>' +
+        ((typeof window._renderUnitPatternsBlock === 'function') ? window._renderUnitPatternsBlock(curG, nd) : '');
     } else if (window.curG6Tab === 2) {
       var ex = nd.examList[window.curG6SubExam] || nd.examList[0];
       var isRetry = Array.isArray(window.curG6RetryIndices);
@@ -2307,27 +2438,33 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
         }
       }
       var items = g6GetActiveQuestions();
+      var curGTab2 = String(window.curGMasterGrade || '6');
+      if (curGTab2 === 'sat' && !isRetry && window.curSatModule && window.curSatModule !== 'all') {
+        var modSec = (window.curSatModule === 'm1') ? 'sat_mod1' : 'sat_mod2';
+        var filt = items.filter(function(it) { return it.q && it.q.sec === modSec; });
+        if (filt.length) items = filt;
+      }
       var hk1Cnt = ex.questions.filter(function(q) { return q.term === 1; }).length;
       var hk2Cnt = ex.questions.filter(function(q) { return q.term === 2; }).length;
       var fyBadge = (!isRetry && ex.isFullYear && hk1Cnt && hk2Cnt)
         ? ('<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:800;">⚖️ ' + hk1Cnt + ' câu HK1 (' + Math.round(hk1Cnt * 100 / Math.max(1, ex.questions.length)) + '%) + ' + hk2Cnt + ' câu HK2 (' + Math.round(hk2Cnt * 100 / Math.max(1, ex.questions.length)) + '%)</span>')
         : '';
       var sel = (!isRetry && nd.examList.length > 1)
-        ? ('<select id="g6-exam-code-sel" onchange="window.stopG6Audio();window.curG6SubExam=Number(this.value);window.curG6Ans={};window.curG6Graded=false;window.curG6RetryIndices=null;window.g6ExamStartTime=Date.now();window.g6ExamSec=' + (nd.isMock ? 3600 : (nd.isExam ? 2700 : 900)) + ';window.renderG6Content()" style="flex:1;min-width:180px;padding:7px 9px;border:2px solid #86efac;border-radius:9px;font-weight:800;font-size:12.5px;">' +
+        ? ('<select id="g6-exam-code-sel" onchange="window.stopG6Audio();window.curG6SubExam=Number(this.value);window.curG6Ans={};window.curG6Graded=false;window.curG6RetryIndices=null;window.g6ExamStartTime=Date.now();window.g6ExamSec=' + (nd.isMock ? 3600 : (nd.isExam ? 2700 : 900)) + ';window.renderG6Content()">' +
             nd.examList.map(function(e, k) {
               var numStr = (k + 1 < 10 ? '0' + (k + 1) : (k + 1));
               var totStr = (nd.examList.length < 10 ? '0' + nd.examList.length : nd.examList.length);
               return '<option value="' + k + '"' + (k === window.curG6SubExam ? ' selected' : '') + '>' + (nd.isMock ? 'Đề Thực Chiến ' : 'Đề ') + numStr + '/' + totStr + ' • ' + e.title + '</option>';
             }).join('') + '</select>')
-        : ('<strong style="color:#15803d;flex:1;min-width:200px;font-size:13.8px;line-height:1.35;">' + (isRetry ? ('🔁 Chế độ luyện lại câu làm sai (' + items.length + ' câu)') : ex.title) + '</strong>');
+        : ('<strong class="g6-exam-banner-title">' + (isRetry ? ('🔁 Chế độ luyện lại câu làm sai (' + items.length + ' câu)') : ex.title) + '</strong>');
 
       var top =
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#dcfce7;border:1.5px solid #86efac;padding:9px 11px;border-radius:11px;margin-bottom:8px;">' +
+        '<div class="g6-exam-banner">' +
           sel + fyBadge +
-          '<span id="g6-exam-timer" style="background:#e0f2fe;border:1.5px solid #7dd3fc;color:#0369a1;padding:4px 10px;border-radius:9px;font-weight:900;font-size:13.5px;white-space:nowrap;">⏱️ ' + g6FormatTime(window.g6ExamSec) + '</span>' +
+          '<span id="g6-exam-timer">⏱️ ' + g6FormatTime(window.g6ExamSec) + '</span>' +
           (isRetry
-            ? '<button type="button" onclick="exitG6RetryMode()" style="background:#e2e8f0;color:#1e293b;border:none;border-bottom:3px solid #94a3b8;padding:6px 11px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">⬅️ Xem lại toàn đề</button>'
-            : '<button type="button" id="btn-regen-g6" onclick="regenG6CurrentExam()" style="background:#f59e0b;color:#fff;border:none;border-bottom:3px solid #d97706;padding:6px 11px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;">🔄 Tạo Mã Đề Mới</button>') +
+            ? '<button type="button" onclick="exitG6RetryMode()" style="background:#f8fafc;color:#1e293b;border:2px solid #cbd5e1;border-bottom:3.5px solid #94a3b8;padding:6px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">⬅️ Xem lại toàn đề</button>'
+            : '<button type="button" id="btn-regen-g6" onclick="regenG6CurrentExam()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span>Tạo Mã Đề Mới</span></button>') +
         '</div>' +
         '<div class="g6-prog-bar-wrap">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
@@ -2345,16 +2482,19 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
         var tsBoxId = 'g6-ts-box-' + idxNum;
         var tsBtnId = 'g6-ts-btn-' + idxNum;
         var isUnlocked = !!window.curG6Graded;
-        return '<div class="g6-audio-box">' +
-          '<div style="font-size:13px;font-weight:800;color:#0369a1;">🎧 ' + label + '</div>' +
-          '<div class="g6-audio-btns">' +
-            '<button type="button" class="g6-spk-mini-btn" onclick="window.playG6AudioByKey(\'' + key + '\',0.92)">▶️ Nghe Bài Nghe</button>' +
-            '<button type="button" class="g6-spk-mini-btn is-slow" onclick="window.playG6AudioByKey(\'' + key + '\',0.75)">🐢 Nghe Chậm (0.75x)</button>' +
-            '<button type="button" class="g6-spk-mini-btn is-stop" onclick="window.stopG6Audio()">⏹️ Dừng Nghe</button>' +
-            '<button type="button" id="' + tsBtnId + '" class="g6-spk-mini-btn is-ts g6-ts-btn' + (isUnlocked ? '' : ' is-locked') + '" onclick="window.toggleG6Tapescript(\'' + tsBtnId + '\',\'' + tsBoxId + '\')"' + (isUnlocked ? '' : ' disabled') + '>' + (isUnlocked ? '📄 Xem Tapescript' : '🔒 Tapescript (Nộp bài để mở)') + '</button>' +
+        return '<div class="g6-audio-box" data-aud-key="' + key + '">' +
+          '<div class="g6-audio-head">' +
+            '<span>🎧 ' + label + '<span class="g6-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>' +
+            '<span style="font-size:11.2px;font-weight:700;color:#0369a1;background:rgba(255,255,255,0.75);padding:2px 8px;border-radius:99px;border:1px solid #bae6fd;">Chuẩn thi nghe</span>' +
           '</div>' +
-          '<div id="' + tsBoxId + '-lock" class="g6-ts-lock-msg" style="font-size:11.5px;color:#475569;font-weight:700;margin-top:6px;">' + (isUnlocked ? '✅ Đã mở khóa Tapescript!' : '🔒 Khóa Tapescript trước khi nộp bài để rèn kỹ năng nghe thật.') + '</div>' +
-          '<div id="' + tsBoxId + '" style="display:none;margin-top:7px;background:#fff;border:1.5px solid #c4b5fd;border-left:4px solid #8b5cf6;border-radius:9px;padding:9px 11px;font-size:13px;line-height:1.6;color:#1e293b;"><b>📄 Tapescript:</b> ' + g6Esc(scriptText) + '</div>' +
+          '<div class="g6-audio-btns">' +
+            '<button type="button" class="g6-aud-btn g6-aud-play-btn" onclick="window.playG6AudioByKey(\'' + key + '\',0.92)">▶️ Nghe Bài Nghe</button>' +
+            '<button type="button" class="g6-aud-btn g6-aud-slow-btn" onclick="window.playG6AudioByKey(\'' + key + '\',0.75)">🐢 Nghe Chậm (0.75x)</button>' +
+            '<button type="button" class="g6-aud-btn g6-aud-stop-btn" onclick="window.stopG6Audio()">⏹️ Dừng Nghe</button>' +
+            '<button type="button" id="' + tsBtnId + '" class="g6-aud-btn g6-ts-btn' + (isUnlocked ? ' is-unlocked' : ' is-locked') + '" onclick="window.toggleG6Tapescript(\'' + tsBtnId + '\',\'' + tsBoxId + '\')"' + (isUnlocked ? '' : ' disabled') + '>' + (isUnlocked ? '📖 Xem Tapescript' : '🔒 Tapescript (Nộp bài để mở)') + '</button>' +
+          '</div>' +
+          '<div id="' + tsBoxId + '-lock" class="g6-ts-lock-msg" style="font-size:11.6px;color:' + (isUnlocked ? '#6d28d9' : '#475569') + ';font-weight:700;margin-top:7px;">' + (isUnlocked ? '✅ Đã mở khóa Tapescript! Bấm nút "📖 Xem Tapescript" để đối chiếu lời thoại.' : '🔒 Khóa Tapescript trước khi nộp bài để rèn kỹ năng nghe thật.') + '</div>' +
+          '<div id="' + tsBoxId + '" class="g6-ts-box"><b>📖 Tapescript:</b> ' + window._formatG6Tapescript(scriptText) + '</div>' +
         '</div>';
       }
 
@@ -2367,7 +2507,6 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
         var q = it.q, qi = it.origIdx;
         var partHtml = '';
         var secTitle = PART_META[q.sec] || '';
-        var curG2 = String(window.curGMasterGrade);
         var extraSecNames = {
           dh_listening: 'Part I. Listening Comprehension (5 Câu)',
           dh_cloze: 'Part II. Announcement & Leaflet Cloze (6 Câu)',
@@ -2379,8 +2518,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           ielts_reading: 'IELTS Academic Reading (T/F/NG • Matching • Summary)',
           ielts_reading_1: 'IELTS Academic Reading Passage 1',
           ielts_reading_2: 'IELTS Academic Reading Passage 2',
-          sat_mod1: 'Digital SAT — Reading & Writing Module 1 (27 Qs)',
-          sat_mod2: 'Digital SAT — Reading & Writing Module 2 Adaptive (27 Qs)',
+          sat_mod1: 'Digital SAT — Reading & Writing Module 1 (27 Qs • 32 Min)',
+          sat_mod2: 'Digital SAT — Reading & Writing Module 2 Adaptive (27 Qs • 32 Min)',
           sat_craft: 'Craft and Structure',
           sat_info: 'Information and Ideas',
           sat_conv: 'Standard English Conventions',
@@ -2401,7 +2540,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           toeic_p7: 'TOEIC Reading — Part 7: Reading Comprehension'
         };
         if (extraSecNames[q.sec]) secTitle = extraSecNames[q.sec];
-        if (curG2 === '10') {
+        if (curGTab2 === '10') {
           var g10Names = {
             listening: 'Part I. Listening',
             phonetics: 'Part II. Phonetics & Stress',
@@ -2425,22 +2564,44 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
         }
         var passHtml = '';
         if (q.passage && q.passage !== lastPassage) {
-          passHtml = '<div style="background:#fffbeb;border:1.5px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:6px 0 8px;font-size:13.8px;line-height:1.65;color:#451a03;"><b>📖 Reading Passage:</b><br/>' + q.passage + '</div>';
+          var isLeaflet = (q.sec === 'dh_cloze') || /^(ANNOUNCEMENT|LEAFLET|NOTICE|ADVERTISEMENT|FLYER|EVENT|SCHOOL NOTICE)\b/i.test(String(q.passage).trim());
+          if (isLeaflet) {
+            var pLines = String(q.passage).split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+            var lfHead = pLines.length > 1 ? pLines[0] : '📢 ANNOUNCEMENT / LEAFLET (GDPT 2018)';
+            var lfBody = pLines.length > 1 ? pLines.slice(1).join('<br/><br/>') : String(q.passage);
+            passHtml = '<div class="lta-leaflet-card">' +
+              '<div class="lta-leaflet-tag">📌 THÔNG BÁO / TỜ RƠI THỰC TẾ (GDPT 2018)</div>' +
+              '<div class="lta-leaflet-head">' + lfHead + '</div>' +
+              '<div class="lta-leaflet-body">' + lfBody + '</div>' +
+            '</div>';
+          } else {
+            passHtml = '<div class="g6-passage-box" style="background:#fffbeb;border:1.5px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:6px 0 8px;font-size:13.8px;line-height:1.65;color:#451a03;"><b>📖 Reading Passage:</b><br/>' + String(q.passage).replace(/\n/g, '<br/>') + '</div>';
+          }
           lastPassage = q.passage;
         }
         var termTag = q.term ? ('<span style="background:' + (q.term === 1 ? '#dbeafe' : '#fce7f3') + ';color:' + (q.term === 1 ? '#1d4ed8' : '#be185d') + ';padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:800;margin-right:4px;">HK' + q.term + (q.unit ? ' • ' + q.unit : '') + '</span>') : '';
+        var isSatTrack = (curGTab2 === 'sat');
         return partHtml + audioHtml + passHtml +
-          '<div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:11px;padding:10px 12px;margin-bottom:8px;">' +
-          '<div style="font-weight:800;margin-bottom:7px;font-size:14px;line-height:1.5;color:#0f172a;">' + termTag + 'Question ' + (dispIdx + 1) + ': ' + window.formatG6QStem(q.q) + '</div>' +
+          '<div class="g6-qcard-item">' +
+          '<div class="g6-qstem-txt">' + termTag + 'Question ' + (dispIdx + 1) + ': ' + window.formatG6QStem(q.q) + '</div>' +
           '<div class="g6-opt-grid">' +
           q.opts.map(function(o, oi) {
-            return '<button type="button" class="g6-opt-btn' + (window.curG6Ans[qi] === oi ? ' is-sel' : '') + '" id="g6q-' + qi + '-' + oi + '" onclick="pickG6Q(' + qi + ',' + oi + ')">' + o + '</button>';
+            var optBtn = '<button type="button" class="g6-opt-btn' + (window.curG6Ans[qi] === oi ? ' is-sel' : '') + '" id="g6q-' + qi + '-' + oi + '" onclick="pickG6Q(' + qi + ',' + oi + ')">' + window._formatG6OptHtml(o, oi) + '</button>';
+            if (!isSatTrack) return optBtn;
+            var isElim = !!(window.curSatElim && window.curSatElim[qi + '_' + oi]);
+            return '<div id="sat-opt-wrap-' + qi + '-' + oi + '" class="sat-opt-wrap' + (isElim ? ' is-eliminated' : '') + '">' +
+              optBtn +
+              '<button type="button" id="sat-elim-btn-' + qi + '-' + oi + '" class="sat-elim-btn' + (isElim ? ' is-on' : '') + '" onclick="window.ltaToggleSatElim(' + qi + ',' + oi + ')" title="' + (isElim ? 'Khôi phục phương án' : 'Loại trừ phương án sai (Bluebook)') + '" aria-label="Loại trừ phương án">' + (isElim ? '↩' : '⊘') + '</button>' +
+            '</div>';
           }).join('') +
           '</div>' +
-          '<div id="g6e-' + qi + '" style="display:none;margin-top:7px;padding:7px 9px;background:#dcfce7;border-left:4px solid #22c55e;border-radius:7px;font-size:12.8px;color:#14532d;font-weight:700;">💡 ' + (q.exp || '') + '</div></div>';
+          '<div id="g6e-' + qi + '" style="display:none;margin-top:8px;padding:8px 10px;background:#dcfce7;border-left:4px solid #22c55e;border-radius:8px;font-family:\'Lexend\',sans-serif;font-size:12.8px;color:#14532d;font-weight:600;">💡 ' + (q.exp || '') + '</div></div>';
       }).join('');
 
-      box.innerHTML = draftNotice + top + topOfficialAudio + qH +
+      var extraToolBar = '';
+      if (curGTab2 === 'sat' && typeof window.ltaRenderSatToolbar === 'function') extraToolBar = window.ltaRenderSatToolbar(nd, ex);
+      else if (curGTab2 === 'toeic' && typeof window.ltaRenderToeicPartBar === 'function') extraToolBar = window.ltaRenderToeicPartBar();
+      box.innerHTML = draftNotice + top + extraToolBar + topOfficialAudio + qH +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
           '<button type="button" id="btn-grade-g6" onclick="gradeG6Node()"' + (window.curG6Graded ? ' disabled style="background:#64748b;color:#fff;border:none;border-bottom:4px solid #475569;padding:11px 20px;border-radius:13px;font-weight:800;font-size:14.5px;cursor:not-allowed;"' : ' style="background:linear-gradient(180deg,#4ade80,#22c55e);color:#fff;border:none;border-bottom:4px solid #15803d;padding:11px 20px;border-radius:13px;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 4px 12px rgba(34,197,94,0.3);"') + '>' + (window.curG6Graded ? '🔒 Đã Nộp Bài (Bấm Tạo Mã Đề Mới để làm lại)' : '✅ Nộp Bài &amp; Tính Điểm Đua Top') + '</button>' +
           '<div id="g6-grade-msg" style="font-weight:800;font-size:13.8px;color:#15803d;"></div>' +
@@ -3358,7 +3519,7 @@ window.edtechInjectProUI = function() {
     '.et-pill.is-xp { background:#fefce8; border-color:#fde047; border-bottom-color:#eab308; color:#a16207; }',
     '.et-btn-3d { cursor:pointer; transition:transform 0.09s ease, border-bottom-width 0.09s ease; }',
     '.et-btn-3d:active { transform:translateY(2px); border-bottom-width:2px; }',
-    '#edtech-tc-hdr-btn { background:linear-gradient(180deg,#fb923c,#f97316); border-color:#ea580c; border-bottom-color:#c2410c; color:#fff; }',
+    '#edtech-tc-hdr-btn { background:linear-gradient(135deg,#0f766e 0%,#0d9488 100%); border-color:#14b8a6; border-bottom:4px solid #115e59; color:#ffffff; font-family:"Plus Jakarta Sans",sans-serif; text-shadow:none; box-shadow:0 3px 10px rgba(15,118,110,0.28); }',
     '#edtech-theme-btn { background:var(--et-card2); border-color:var(--et-border); border-bottom-color:#94a3b8; color:var(--et-text); }',
     /* 5 Center Grade Cards */
     '#edtech-hero-wrap { max-width:980px; margin:12px auto 8px; padding:0 10px; }',
@@ -3386,8 +3547,20 @@ window.edtechInjectProUI = function() {
     '.g6-tc-chk-lbl { display:flex; align-items:center; gap:6px; padding:7px 9px; min-height:40px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; color:#0f172a; }',
     /* Dark Mode Overrides across all modules */
     'body.edtech-dark #g6-roadmap-box > div, body.edtech-dark #daily-gamify-card > div, body.edtech-dark #seo-guide-box, body.edtech-dark #prof-bar { background:#1e293b !important; color:#f1f5f9 !important; border-color:#334155 !important; }',
-    'body.edtech-dark .g6-node-btn:not(.is-active) { background:#1e293b !important; color:#e2e8f0 !important; border-color:#475569 !important; border-bottom-color:#0f172a !important; }',
+    'body.edtech-dark .g6-node-btn:not(.is-active):not(.is-exam) { background:#1e293b !important; color:#e2e8f0 !important; border-color:#475569 !important; border-bottom-color:#0f172a !important; }',
+    'body.edtech-dark .g6-node-btn.is-exam:not(.is-active) { background:#2e1065 !important; color:#ede9fe !important; border-color:#8b5cf6 !important; border-bottom-color:#6d28d9 !important; }',
+    'body.edtech-dark .g6-audio-box { background:linear-gradient(135deg,#0c2238 0%,#132f4c 100%) !important; border-color:#0284c7 !important; border-bottom-color:#0369a1 !important; }',
+    'body.edtech-dark .g6-ts-lock-msg { color:#c4b5fd !important; }',
+    'body.edtech-dark .g6-audio-head { color:#f1f5f9 !important; }',
+    'body.edtech-dark .g6-ts-box { background:#2d2514 !important; border-color:#d97706 !important; border-left-color:#f59e0b !important; color:#fef3c7 !important; }',
+    'body.edtech-dark .g6-ts-spk { color:#fbbf24 !important; }',
+    'body.edtech-dark .g6-ts-kw { background:#78350f !important; color:#fef08a !important; }',
+    'body.edtech-dark .g6-ts-btn.is-locked { background:#1e293b !important; border-color:#475569 !important; border-bottom-color:#334155 !important; color:#cbd5e1 !important; }',
+    'body.edtech-dark .g6-qcard-item { background:#1e293b !important; border-color:#334155 !important; border-left-color:#38bdf8 !important; border-bottom-color:#0f172a !important; }',
+    'body.edtech-dark .g6-qstem-txt { color:#f1f5f9 !important; }',
     'body.edtech-dark #g6-stage-body div[style*="background:#fff"], body.edtech-dark #g6-stage-body div[style*="background:#f8fafc"], body.edtech-dark #g6-stage-body div[style*="background:#f0f9ff"], body.edtech-dark .g6-opt-btn:not(.is-sel):not(.is-ok):not(.is-bad), body.edtech-dark .g6-po-box, body.edtech-dark .g6-tc-chk-lbl { background:#1e293b !important; color:#f1f5f9 !important; border-color:#475569 !important; }',
+    'body.edtech-dark .g6-opt-btn:not(.is-sel):not(.is-ok):not(.is-bad) .g6-opt-badge { background:#0f172a !important; border-color:#38bdf8 !important; color:#7dd3fc !important; }',
+    'body.edtech-dark .g6-opt-btn.is-sel { background:linear-gradient(135deg,#0c4a6e,#0369a1) !important; border-color:#38bdf8 !important; color:#f0f9ff !important; }',
     'body.edtech-dark .g6-po-lbl { color:#a5b4fc !important; }',
     'body.edtech-dark #g6-tc-modal > div, body.edtech-dark #edtech-mistake-modal > div, body.edtech-dark #g6-pdf-sheet { background:#1e293b !important; color:#f1f5f9 !important; }',
     'body.edtech-dark #g6-stage-body [style*="color:#0f172a"], body.edtech-dark #g6-stage-body [style*="color:#334155"], body.edtech-dark #g6-stage-body [style*="color:#475569"] { color:#e2e8f0 !important; }',
@@ -3439,7 +3612,7 @@ window.edtechInjectProUI = function() {
           '<button type="button" class="edtech-gcard" data-g="7" onclick="window.edtechSelectGradeCard(\'7\')"><span class="et-gc-ico">📗</span><span>Lớp 7</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
           '<button type="button" class="edtech-gcard" data-g="8" onclick="window.edtechSelectGradeCard(\'8\')"><span class="et-gc-ico">📙</span><span>Lớp 8</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
           '<button type="button" class="edtech-gcard" data-g="9" onclick="window.edtechSelectGradeCard(\'9\')"><span class="et-gc-ico">📕</span><span>Lớp 9</span><span class="et-gc-sub">12 Units + 5 Đề</span></button>' +
-          '<button type="button" class="edtech-gcard" data-g="10" onclick="window.edtechSelectGradeCard(\'10\')"><span class="et-gc-ico">🎓</span><span>Ôn Thi Vào 10</span><span class="et-gc-sub">15 Chặng Thi</span></button>' +
+          '<button type="button" class="edtech-gcard" data-g="10" onclick="window.edtechSelectGradeCard(\'10\')"><span class="et-gc-ico">🎓</span><span>Ôn Thi Vào 10</span><span class="et-gc-sub">10 Chuyên Đề + 34 Tỉnh</span></button>' +
         '</div>' +
         '<div class="edtech-grade-row row-thpt">' +
           '<button type="button" class="edtech-gcard" data-g="thpt10" onclick="window.edtechSelectGradeCard(\'thpt10\')"><span class="et-gc-ico">🏛️</span><span>Lớp 10</span><span class="et-gc-sub">10 Units + 5 Kỳ Thi</span></button>' +
@@ -3449,9 +3622,9 @@ window.edtechInjectProUI = function() {
         '</div>' +
         '<div class="edtech-grade-row row-intl">' +
           '<button type="button" class="edtech-gcard" data-g="ielts" onclick="window.edtechSelectGradeCard(\'ielts\')"><span class="et-gc-ico">🌍</span><span>Luyện Thi IELTS</span><span class="et-gc-sub">Band 4.0–9.0 • 4 KN</span></button>' +
-          '<button type="button" class="edtech-gcard" data-g="sat" onclick="window.edtechSelectGradeCard(\'sat\')"><span class="et-gc-ico">🇺🇸</span><span>Digital SAT (RW)</span><span class="et-gc-sub">54 Câu • 200–800đ</span></button>' +
+          '<button type="button" class="edtech-gcard" data-g="sat" onclick="window.edtechSelectGradeCard(\'sat\')"><span class="et-gc-ico">🇺🇸</span><span>Digital SAT (RW)</span><span class="et-gc-sub">Bluebook ⊘ • 200–800</span></button>' +
           '<button type="button" class="edtech-gcard" data-g="vstep" onclick="window.edtechSelectGradeCard(\'vstep\')"><span class="et-gc-ico">🎓</span><span>VSTEP (B1 – B2)</span><span class="et-gc-sub">Chuẩn 6 Bậc Bộ GD</span></button>' +
-          '<button type="button" class="edtech-gcard" data-g="toeic" onclick="window.edtechSelectGradeCard(\'toeic\')"><span class="et-gc-ico">💼</span><span>Luyện Thi TOEIC</span><span class="et-gc-sub">Part 1–7 • 10–990đ</span></button>' +
+          '<button type="button" class="edtech-gcard" data-g="toeic" onclick="window.edtechSelectGradeCard(\'toeic\')"><span class="et-gc-ico">💼</span><span>Luyện Thi TOEIC</span><span class="et-gc-sub">Part 1–7 • L/R 990</span></button>' +
         '</div>' +
       '</div>' +
       '<div id="edtech-dashboard">' +

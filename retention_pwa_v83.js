@@ -160,26 +160,56 @@
       /* Force hide legacy overlapping sections cleanly */
       'html body #thcs-main-header, html body .top-nav, html body #book-bar, html body #step1-grade-label, html body #grade-bar, html body #exam-hierarchy-ui, html body #mode-bar, html body #top-event-banner, html body #prof-bar, html body #thcs-v3-nav, html body #reg-modal { display:none !important; }',
       'html body #sec-exam { display:none !important; }',
-      /* Smart 5-Item Navigation (with prominent Grammar in Use) */
-      '#lta-smart-nav { max-width:980px; margin:8px auto 0; padding:0 10px; position:relative; z-index:990; }',
-      '.lta-nav-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }',
-      '.lta-ng { position:relative; }',
-      '.lta-ng-btn { width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:5px; padding:9px 6px; min-height:42px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#0f172a; font-weight:800; font-size:12.5px; text-decoration:none; cursor:pointer; font-family:"Be Vietnam Pro","Nunito",sans-serif; transition:transform .08s, box-shadow .16s; }',
-      '.lta-ng-btn:active { transform:translateY(2px); border-bottom-width:2px; }',
-      '.lta-ng-btn.c1 { background:#e0f2fe; border-color:#7dd3fc; border-bottom-color:#0284c7; color:#0369a1; }',
-      '.lta-ng-btn.c-gram { display:flex !important; background:linear-gradient(180deg,#eef2ff 0%,#e0e7ff 100%); border-color:#818cf8; border-bottom-color:#4338ca; color:#312e81; box-shadow:0 4px 12px rgba(67,56,202,0.16); }',
+      /* Smart 5-Item Navigation v95: Plus Jakarta Sans + Animated Border Beam + Circular Arrow Badge */
+      '@property --lta-angle { syntax:"<angle>"; initial-value:0deg; inherits:false; }',
+      '@keyframes ltaBeamSpin { 0% { --lta-angle:0deg; } 100% { --lta-angle:360deg; } }',
+      '@keyframes ltaBeamPulse { 0%,100% { box-shadow:0 4px 14px rgba(14,165,233,0.18); } 50% { box-shadow:0 6px 20px rgba(14,165,233,0.34); } }',
+      '#lta-smart-nav { max-width:1180px; margin:10px auto 0; padding:0 10px; position:relative; z-index:990; box-sizing:border-box; }',
+      '.lta-nav-grid { display:flex; flex-wrap:nowrap; justify-content:center; align-items:stretch; gap:8px; }',
+      '.lta-ng { position:relative; flex:1 1 auto; min-width:0; }',
+      '.lta-beam-wrap { position:relative; padding:2.5px; border-radius:15px; background:conic-gradient(from var(--lta-angle), rgba(14,165,233,0.14) 0deg, rgba(14,165,233,0.14) 220deg, #38bdf8 290deg, #0284c7 330deg, rgba(14,165,233,0.14) 360deg); animation:ltaBeamSpin 3.8s linear infinite, ltaBeamPulse 3.8s ease-in-out infinite; }',
+      '#lta-ng-2 .lta-beam-wrap { background:conic-gradient(from var(--lta-angle), rgba(139,92,246,0.14) 0deg, rgba(139,92,246,0.14) 220deg, #c084fc 290deg, #7c3aed 330deg, rgba(139,92,246,0.14) 360deg); }',
+      '#lta-ng-4 .lta-beam-wrap { background:conic-gradient(from var(--lta-angle), rgba(245,158,11,0.16) 0deg, rgba(245,158,11,0.16) 215deg, #fbbf24 285deg, #10b981 330deg, rgba(245,158,11,0.16) 360deg); }',
+      '.lta-ng-btn { width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 11px; min-height:44px; border-radius:13px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#0f172a; font-weight:800; font-size:12.6px; letter-spacing:-0.01em; text-decoration:none; cursor:pointer; font-family:"Plus Jakarta Sans","Lexend",sans-serif; white-space:nowrap; overflow:visible; transition:transform .1s, box-shadow .18s, background .18s; }',
+      '.lta-beam-wrap .lta-ng-btn { border:none; border-bottom:3px solid rgba(15,23,42,0.12); min-height:41px; border-radius:12.5px; }',
+      '.lta-ng-btn:active { transform:translateY(1px); }',
+      '.lta-ng-btn.c1 { background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%); color:#0369a1; }',
+      '.lta-ng-btn.c-gram { display:flex !important; background:linear-gradient(180deg,#eef2ff 0%,#e0e7ff 100%); border-color:#818cf8; border-bottom-color:#4338ca; color:#312e81; box-shadow:0 4px 12px rgba(67,56,202,0.15); }',
       '.lta-ng-btn.c-gram:hover { background:linear-gradient(180deg,#6366f1 0%,#4f46e5 100%); color:#ffffff; border-color:#4f46e5; border-bottom-color:#3730a3; }',
-      '.lta-ng-btn.c2 { background:#f3e8ff; border-color:#d8b4fe; border-bottom-color:#7c3aed; color:#6d28d9; }',
-      '.lta-ng-btn.c3 { background:#fef3c7; border-color:#fcd34d; border-bottom-color:#d97706; color:#92400e; }',
-      '.lta-ng-btn.c4 { background:#dcfce7; border-color:#86efac; border-bottom-color:#16a34a; color:#15803d; }',
-      '.lta-ng-menu { display:none; position:absolute; top:calc(100% + 5px); left:0; right:0; min-width:210px; background:#fff; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; border-radius:13px; padding:6px; box-shadow:0 12px 26px rgba(15,23,42,0.16); z-index:10002; }',
-      '.lta-ng.is-open .lta-ng-menu { display:block; }',
-      '.lta-ng:last-child .lta-ng-menu { left:auto; right:0; }',
-      '.lta-nm-item { display:flex; align-items:center; gap:7px; width:100%; text-align:left; padding:8px 10px; border-radius:9px; border:none; background:transparent; color:#0f172a; font-size:12.5px; font-weight:800; text-decoration:none; cursor:pointer; box-sizing:border-box; }',
-      '.lta-nm-item:hover { background:#e0f2fe; color:#0369a1; }',
-      'body.edtech-dark .lta-ng-menu { background:#1e293b; border-color:#475569; }',
-      'body.edtech-dark .lta-nm-item { color:#f1f5f9; }',
-      'body.edtech-dark .lta-nm-item:hover { background:#334155; }',
+      '.lta-ng-btn.c2 { background:linear-gradient(180deg,#faf5ff 0%,#f3e8ff 100%); color:#6d28d9; }',
+      '.lta-ng-btn.c3 { background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%); border-color:#fcd34d; border-bottom-color:#d97706; color:#92400e; }',
+      '.lta-ng-btn.c4 { background:linear-gradient(180deg,#f0fdf4 0%,#dcfce7 100%); color:#15803d; }',
+      '.lta-arr-badge { width:22px; height:22px; min-width:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#ffffff; box-shadow:0 2px 6px rgba(15,23,42,0.2); transition:transform .24s cubic-bezier(.34,1.56,.64,1); flex-shrink:0; }',
+      '.lta-arr-badge svg { width:11px; height:11px; display:block; }',
+      '.c1 .lta-arr-badge { background:linear-gradient(180deg,#0ea5e9,#0284c7); }',
+      '.c2 .lta-arr-badge { background:linear-gradient(180deg,#a855f7,#7c3aed); }',
+      '.c3 .lta-arr-badge { background:linear-gradient(180deg,#f59e0b,#d97706); }',
+      '.c4 .lta-arr-badge { background:linear-gradient(180deg,#22c55e,#15803d); }',
+      '.lta-ng.is-open .lta-arr-badge { transform:rotate(180deg); }',
+      '.lta-ng-menu { display:none; position:absolute; top:calc(100% + 8px); left:0; min-width:280px; max-width:min(320px,calc(100vw - 24px)); background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%); border:2.5px solid #7dd3fc; border-bottom:5px solid #0284c7; border-radius:16px; padding:8px; box-shadow:0 18px 42px rgba(2,132,199,0.22), 0 4px 12px rgba(15,23,42,0.08); z-index:10002; animation:ltaDropIn .18s ease-out; }',
+      '@keyframes ltaDropIn { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }',
+      '#lta-ng-2 .lta-ng-menu { border-color:#d8b4fe; border-bottom-color:#7c3aed; }',
+      '#lta-ng-3 .lta-ng-menu { border-color:#fcd34d; border-bottom-color:#d97706; }',
+      '#lta-ng-4 .lta-ng-menu { border-color:#86efac; border-bottom-color:#15803d; left:auto; right:0; }',
+      '.lta-ng.is-open .lta-ng-menu { display:grid; gap:4px; }',
+      '.lta-nm-item { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:9px 10px; border-radius:12px; border:1.5px solid transparent; background:transparent; color:#0f172a; text-decoration:none; cursor:pointer; box-sizing:border-box; transition:background .15s, border-color .15s, transform .1s; }',
+      '.lta-nm-item:hover { background:#e0f2fe; border-color:#7dd3fc; transform:translateX(2px); }',
+      '#lta-ng-2 .lta-nm-item:hover { background:#f3e8ff; border-color:#d8b4fe; }',
+      '#lta-ng-3 .lta-nm-item:hover { background:#fef3c7; border-color:#fcd34d; }',
+      '#lta-ng-4 .lta-nm-item:hover { background:#dcfce7; border-color:#86efac; }',
+      '.lta-nm-ico { width:36px; height:36px; min-width:36px; border-radius:11px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:inset 0 -2px 0 rgba(15,23,42,0.08); }',
+      '.lta-nm-txt { display:flex; flex-direction:column; gap:1px; min-width:0; }',
+      '.lta-nm-title { font-family:"Plus Jakarta Sans",sans-serif; font-size:13px; font-weight:800; color:#0f172a; line-height:1.25; }',
+      '.lta-nm-desc { font-family:"Lexend",sans-serif; font-size:11.2px; font-weight:400; color:#64748b; line-height:1.25; }',
+      'body.edtech-dark .lta-ng-btn.c1 { background:#1e293b; color:#7dd3fc; }',
+      'body.edtech-dark .lta-ng-btn.c2 { background:#1e293b; color:#d8b4fe; }',
+      'body.edtech-dark .lta-ng-btn.c3 { background:#1e293b; color:#fde047; border-color:#ca8a04; }',
+      'body.edtech-dark .lta-ng-btn.c4 { background:#1e293b; color:#86efac; }',
+      'body.edtech-dark .lta-ng-menu { background:linear-gradient(180deg,#1e293b,#0f172a); border-color:#38bdf8; }',
+      'body.edtech-dark .lta-nm-ico { background:#334155; }',
+      'body.edtech-dark .lta-nm-title { color:#f8fafc; }',
+      'body.edtech-dark .lta-nm-desc { color:#94a3b8; }',
+      'body.edtech-dark .lta-nm-item:hover { background:#334155; border-color:#38bdf8; }',
       /* Daily Quests + Countdown + Top 3 (placed below Central Roadmap & Ecosystem section) */
       '#lta-retention-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:10px; max-width:1120px; margin:14px auto 12px; padding:0 10px; box-sizing:border-box; }',
       '.lta-card { background:#fff; border:2px solid #e2e8f0; border-bottom:4px solid #cbd5e1; border-radius:15px; padding:11px 13px; }',
@@ -191,9 +221,9 @@
       '.lta-t3-chip { display:inline-flex; align-items:center; gap:4px; background:#fefce8; border:1.5px solid #fde047; color:#713f12; padding:4px 9px; border-radius:99px; font-size:12px; font-weight:800; }',
       'body.edtech-dark .lta-t3-chip { background:rgba(234,179,8,0.18); color:#fef08a; border-color:#ca8a04; }',
       /* Purple 3D PWA Button on Toolbar + Compact On-Demand Sheet (NO auto-banner on load!) */
-      '#lta-btn-pwa { display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:6px 11px; border-radius:11px; border:2px solid #e879f9; border-bottom:4px solid #7e22ce; background:linear-gradient(180deg,#a855f7,#9333ea); color:#ffffff !important; font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap; font-family:"Be Vietnam Pro","Nunito",sans-serif; transition:transform .1s; box-shadow:0 3px 8px rgba(147,51,234,0.28); }',
+      '#lta-btn-pwa { display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:6px 11px; border-radius:11px; border:2px solid #818cf8; border-bottom:4px solid #3730a3; background:linear-gradient(135deg,#6366f1 0%,#4f46e5 100%); color:#ffffff !important; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; font-family:"Plus Jakarta Sans","Lexend",sans-serif; text-shadow:none; transition:transform .1s; box-shadow:0 3px 10px rgba(79,70,229,0.28); }',
       '#lta-btn-pwa:active { transform:translateY(2px); border-bottom-width:2px; }',
-      '#lta-pwa-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.52); backdrop-filter:blur(2px); z-index:100060; align-items:flex-end; justify-content:center; padding:12px 12px 18px; font-family:"Be Vietnam Pro","Nunito",sans-serif; }',
+      '#lta-pwa-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.52); backdrop-filter:blur(2px); z-index:100060; align-items:flex-end; justify-content:center; padding:12px 12px 18px; font-family:"Plus Jakarta Sans","Lexend",sans-serif; }',
       '#lta-pwa-backdrop.show { display:flex; }',
       '#lta-pwa-backdrop.center-mode { align-items:center; }',
       '.lta-pwa-sheet { width:100%; max-width:400px; background:linear-gradient(155deg,#ffffff 0%,#f0f9ff 65%,#ecfdf5 100%); border:2.5px solid #0ea5e9; border-bottom:5px solid #0284c7; border-radius:20px; padding:15px 16px; box-shadow:0 18px 42px rgba(15,23,42,0.34); color:#0f172a; animation:ltaSheetUp .24s cubic-bezier(.34,1.56,.64,1); }',
@@ -203,13 +233,23 @@
       '.lta-ios-arrow { display:inline-flex; animation:ltaBounceArrow .9s infinite ease-in-out; }',
       '@keyframes ltaBounceArrow { 0%,100%{transform:translateY(0);opacity:1;} 50%{transform:translateY(8px);opacity:.45;} }',
       /* Responsive */
-      '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-ng-4 { grid-column:1 / -1; } #lta-retention-grid { grid-template-columns:1fr; } }',
-      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:11.5px; padding:8px 5px; } #lta-btn-pwa { padding:5px 8px; font-size:11.5px; } }'
+      '@media (max-width:980px) { .lta-nav-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; } .lta-ng { flex:none; } }',
+      '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-ng-4 { grid-column:1 / -1; } #lta-ng-2 .lta-ng-menu, #lta-ng-3 .lta-ng-menu { left:auto; right:0; } #lta-retention-grid { grid-template-columns:1fr; } }',
+      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:11.1px; padding:8px 5px; gap:4px; } .lta-arr-badge { width:19px; height:19px; min-width:19px; } .lta-arr-badge svg { width:9.5px; height:9.5px; } #lta-btn-pwa { padding:5px 8px; font-size:11.5px; } }'
     ].join('\n');
     document.head.appendChild(st);
   }
 
-  // ==================== BUILD SMART 4-GROUP NAV ====================
+  var ARROW_BADGE_HTML = '<span class="lta-arr-badge" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.2 4.2L6 8.1L9.8 4.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+
+  function navItemHtml(tag, attr, ico, title, desc) {
+    return '<' + tag + ' class="lta-nm-item" ' + attr + '>' +
+      '<span class="lta-nm-ico">' + ico + '</span>' +
+      '<span class="lta-nm-txt"><span class="lta-nm-title">' + title + '</span><span class="lta-nm-desc">' + desc + '</span></span>' +
+    '</' + tag + '>';
+  }
+
+  // ==================== BUILD SMART 5-TAB NAV (v95) ====================
   function mountSmartNav() {
     if (document.getElementById('lta-smart-nav')) return;
     var anchor = document.getElementById('edtech-hero-wrap') || document.getElementById('g6-roadmap-box') || document.body.firstChild;
@@ -220,47 +260,47 @@
     nav.innerHTML =
       '<div class="lta-nav-grid">' +
         '<div class="lta-ng" id="lta-ng-1">' +
-          '<button type="button" class="lta-ng-btn c1" onclick="window.ltaToggleNavGroup(\'lta-ng-1\')">🧭 Lộ Trình &amp; Đề Thi ▾</button>' +
+          '<div class="lta-beam-wrap"><button type="button" class="lta-ng-btn c1" onclick="window.ltaToggleNavGroup(\'lta-ng-1\')"><span>🧭 Lộ Trình &amp; Đề Thi</span>' + ARROW_BADGE_HTML + '</button></div>' +
           '<div class="lta-ng-menu">' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'6\');">📘 Lộ Trình Lớp 6–9</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'10\');">🎓 Ôn Thi Vào 10 (15 Chặng)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'thpt10\');">🏛️ Khối THPT (Lớp 10–12)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'daihoc\');">🎯 Thực Chiến Thi Đại Học</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'ielts\');">🌍 4 Chứng Chỉ Quốc Tế (IELTS/SAT/VSTEP/TOEIC)</button>' +
-            '<a class="lta-nm-item" href="doc-hieu-2026.html">📖 Đọc Hiểu &amp; Biển Báo 2026</a>' +
-            '<a class="lta-nm-item" href="meo-thi-10.html">⚡ Mẹo Giải Nhanh Vào 10</a>' +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'6\');"', '📘', 'Lộ Trình Lớp 6–9', 'Đủ 12 Unit SGK &amp; 5 đề định kỳ') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'10\');"', '🎓', 'Ôn Thi Vào 10', '10 chuyên đề &amp; đề chuẩn 34 Tỉnh/TP') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'thpt10\');"', '🏛️', 'Khối THPT (Lớp 10–12)', '30 Units Global Success • 34 từ/Unit') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'daihoc\');"', '🎯', 'Thực Chiến Thi Đại Học', '10 mã đề 40 câu/50p chuẩn GDPT 2018') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'ielts\');"', '🌍', 'Chứng Chỉ Quốc Tế', 'IELTS • Digital SAT • VSTEP • TOEIC') +
+            navItemHtml('a', 'href="doc-hieu-2026.html"', '📖', 'Đọc Hiểu &amp; Biển Báo', 'Dạng bài mới GDPT 2018') +
+            navItemHtml('a', 'href="meo-thi-10.html"', '⚡', 'Mẹo Giải Nhanh Vào 10', 'Chiến thuật ăn điểm tối đa') +
           '</div>' +
         '</div>' +
         '<div class="lta-ng" id="lta-ng-gram">' +
           '<a id="lta-btn-grammar" class="lta-ng-btn c-gram" href="grammar-in-use.html">📘 Grammar in Use</a>' +
         '</div>' +
         '<div class="lta-ng" id="lta-ng-2">' +
-          '<button type="button" class="lta-ng-btn c2" onclick="window.ltaToggleNavGroup(\'lta-ng-2\')">🎙️ Nói &amp; Viết AI ▾</button>' +
+          '<div class="lta-beam-wrap"><button type="button" class="lta-ng-btn c2" onclick="window.ltaToggleNavGroup(\'lta-ng-2\')"><span>🎙️ Nói &amp; Viết AI</span>' + ARROW_BADGE_HTML + '</button></div>' +
           '<div class="lta-ng-menu">' +
-            '<a class="lta-nm-item" href="luyen-noi-thcs.html">🎤 Luyện Nói AI Chuyên Sâu</a>' +
-            '<a class="lta-nm-item" href="luyen-viet-thcs.html">✍️ Luyện Viết AI Chấm Thang 10</a>' +
-            '<a class="lta-nm-item" href="luyen-nghe-thcs.html">🎧 Luyện Nghe 7 Dạng Bài</a>' +
-            '<a class="lta-nm-item" href="nghe-chep-truyen.html">📚 Nghe Chép Truyện Song Ngữ</a>' +
+            navItemHtml('a', 'href="luyen-noi-thcs.html"', '🎤', 'Luyện Nói AI Chuyên Sâu', 'Chấm từng từ &amp; nghe lại giọng') +
+            navItemHtml('a', 'href="luyen-viet-thcs.html"', '✍️', 'Luyện Viết AI Thang 10', 'Sửa lỗi ngữ pháp &amp; gợi ý câu') +
+            navItemHtml('a', 'href="luyen-nghe-thcs.html"', '🎧', 'Luyện Nghe 7 Dạng Bài', 'Audio chuẩn kèm tapescript') +
+            navItemHtml('a', 'href="nghe-chep-truyen.html"', '📚', 'Nghe Chép Song Ngữ', 'Truyện ngắn Anh – Việt dễ nhớ') +
           '</div>' +
         '</div>' +
         '<div class="lta-ng" id="lta-ng-3">' +
-          '<button type="button" class="lta-ng-btn c3" onclick="window.ltaToggleNavGroup(\'lta-ng-3\')">🎮 Trò Chơi &amp; Từ Vựng ▾</button>' +
+          '<button type="button" class="lta-ng-btn c3" onclick="window.ltaToggleNavGroup(\'lta-ng-3\')"><span>🎮 Trò Chơi &amp; Từ Vựng</span>' + ARROW_BADGE_HTML + '</button>' +
           '<div class="lta-ng-menu">' +
-            '<a class="lta-nm-item" href="tu-vung-thcs.html">📚 Kho Từ Vựng SGK</a>' +
-            '<a class="lta-nm-item" href="tu-vung-nang-cao.html">🚀 Từ Vựng Nâng Cao</a>' +
-            '<a class="lta-nm-item" href="grammar-in-use.html">📘 Grammar in Use</a>' +
-            '<a class="lta-nm-item" href="trong-am-thcs.html">🎯 Luyện Trọng Âm</a>' +
-            '<a class="lta-nm-item" href="mau-cau-thcs.html#ord">🧩 Trò Chơi Xếp Câu &amp; Mẫu Câu</a>' +
-            '<a class="lta-nm-item" href="bai-hat-tieng-anh.html">🎵 Bài Hát Karaoke</a>' +
+            navItemHtml('a', 'href="tu-vung-thcs.html"', '📚', 'Kho Từ Vựng SGK', 'Từ vựng kèm IPA &amp; phát âm') +
+            navItemHtml('a', 'href="tu-vung-nang-cao.html"', '🚀', 'Từ Vựng Nâng Cao', 'Mở rộng cho thi HSG &amp; Vào 10') +
+            navItemHtml('a', 'href="grammar-in-use.html"', '📘', 'Grammar in Use', '24 chuyên đề ngữ pháp cốt lõi') +
+            navItemHtml('a', 'href="trong-am-thcs.html"', '🎯', 'Luyện Trọng Âm', 'Quy tắc nhấn âm &amp; bài tập') +
+            navItemHtml('a', 'href="mau-cau-thcs.html#ord"', '🧩', 'Trò Chơi Xếp Câu', 'Phản xạ trật tự từ tiếng Anh') +
+            navItemHtml('a', 'href="bai-hat-tieng-anh.html"', '🎵', 'Bài Hát Karaoke', 'Học tiếng Anh qua âm nhạc') +
           '</div>' +
         '</div>' +
         '<div class="lta-ng" id="lta-ng-4">' +
-          '<button type="button" class="lta-ng-btn c4" onclick="window.ltaToggleNavGroup(\'lta-ng-4\')">🏆 Bảng Vàng &amp; GV ▾</button>' +
+          '<div class="lta-beam-wrap"><button type="button" class="lta-ng-btn c4" onclick="window.ltaToggleNavGroup(\'lta-ng-4\')"><span>🏆 Bảng Vàng &amp; GV</span>' + ARROW_BADGE_HTML + '</button></div>' +
           '<div class="lta-ng-menu">' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.openFbLeaderboardModal===\'function\')window.openFbLeaderboardModal(\'all\');">🏆 Bảng Vàng Top 20 Thật</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();window.ltaOpenCertModal();">🎓 Xuất Bằng Khen Điện Tử</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.openG6TeacherUnitModal===\'function\')window.openG6TeacherUnitModal();">👩‍🏫 Góc Giáo Viên (Ra Đề)</button>' +
-            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.openG6TeacherUnitModal===\'function\'){window.openG6TeacherUnitModal();setTimeout(function(){if(typeof window.tcSwitchMainTab===\'function\')window.tcSwitchMainTab(2);},100);}">📚 Giao Từ Mới &amp; Cụm Từ</button>' +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.openFbLeaderboardModal===\'function\')window.openFbLeaderboardModal(\'all\');"', '🏆', 'Bảng Vàng Top 20', 'Xếp hạng XP trực tiếp Firebase') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();window.ltaOpenCertModal();"', '🎓', 'Xuất Bằng Khen PDF', 'Bằng khen điện tử LuyenTiengAnh365') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.openG6TeacherUnitModal===\'function\')window.openG6TeacherUnitModal();"', '👩‍🏫', 'Góc Giáo Viên (Ra Đề)', 'Tạo mã đề 50/50, PDF &amp; Word') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.openG6TeacherUnitModal===\'function\'){window.openG6TeacherUnitModal();setTimeout(function(){if(typeof window.tvSwitchTcTab===\'function\')window.tvSwitchTcTab(2);},100);}"', '📚', 'Giao Từ Mới &amp; Cụm Từ', 'Link rút gọn ?t= &amp; thống kê') +
           '</div>' +
         '</div>' +
       '</div>';
@@ -387,7 +427,7 @@
     if (document.getElementById('lta365-thpt-test-ribbon')) return;
     var r = document.createElement('div');
     r.id = 'lta365-thpt-test-ribbon';
-    r.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99990;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fde047;border:2px solid #facc15;border-radius:99px;padding:5px 12px;font-size:11px;font-weight:900;box-shadow:0 4px 14px rgba(15,23,42,0.35);pointer-events:none;letter-spacing:0.3px;';
+    r.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99990;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fde047;border:2px solid #facc15;border-radius:99px;padding:5px 12px;font-family:"Plus Jakarta Sans",sans-serif;font-size:11px;font-weight:800;box-shadow:0 4px 14px rgba(15,23,42,0.35);pointer-events:none;letter-spacing:0.3px;';
     r.textContent = '[MÔI TRƯỜNG TEST THPT & ĐẠI HỌC]';
     document.body.appendChild(r);
   }

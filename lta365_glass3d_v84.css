@@ -387,7 +387,54 @@ html body .filter-btn.active {
   html body #g6-pdf-sheet { border: 1px solid #94a3b8 !important; box-shadow: none !important; }
   html body *::after, html body *::before { display: none !important; animation: none !important; }
 }
-/* ==================== 7. 3-ROW 13-TRACK THPT & INTERNATIONAL 3D GLASS-GLOW (v96) ==================== */
+
+/* ==================== 8. EDTECH TYPOGRAPHY SYSTEM (v95) ==================== */
+/* Headings, Logo, Nav, Grade Cards & Buttons -> Plus Jakarta Sans */
+html body h1, html body h2, html body h3, html body h4,
+html body #edtech-sticky-hdr,
+html body #edtech-sticky-hdr *,
+html body .et-logo,
+html body #lta-smart-nav,
+html body #lta-smart-nav .lta-ng-btn,
+html body .edtech-gcard,
+html body .edtech-gcard *,
+html body .g6-node-btn,
+html body .g6-tab-btn,
+html body .g6-tab-btn *,
+html body button,
+html body .et-btn-3d {
+  font-family: "Plus Jakarta Sans", "Lexend", system-ui, -apple-system, sans-serif !important;
+}
+
+/* Exam Body, Reading Passages, Vocabulary & Explanations -> Lexend */
+html body,
+html body #g6-stage-body,
+html body .g6-q-card,
+html body .g6-q-txt,
+html body .g6-opt-btn,
+html body .g6-passage-box,
+html body .g6-exp-box,
+html body .g6-vocab-card,
+html body .g6-vocab-card b,
+html body .g6-voc-vi,
+html body .g6-focus-sec,
+html body #tv-student-room,
+html body #tv-student-room .tv-cloze-row,
+html body #tv-student-room .tv-sent-row,
+html body #tv-student-room .tv-mcq-row,
+html body #seo-guide-box p {
+  font-family: "Lexend", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+html body #g6-stage-body .g6-opt-btn {
+  font-family: "Lexend", "Plus Jakarta Sans", sans-serif !important;
+  font-weight: 500;
+}
+html body #g6-stage-body .g6-passage-box,
+html body #g6-stage-body .g6-exp-box {
+  font-family: "Lexend", "Plus Jakarta Sans", sans-serif !important;
+  line-height: 1.65;
+}
+/* ==================== 9. 3-ROW 13-TRACK + THPT/INTL EXAM TOOLS (v102) ==================== */
 /* 3-Row 13-Track Grade Selector */
 html body #edtech-grade-cards.edtech-3row-wrap {
   display: flex !important;
@@ -395,10 +442,7 @@ html body #edtech-grade-cards.edtech-3row-wrap {
   gap: 8px !important;
   margin-bottom: 10px !important;
 }
-.edtech-grade-row {
-  display: grid;
-  gap: 8px;
-}
+.edtech-grade-row { display: grid; gap: 8px; }
 .edtech-grade-row.row-thcs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .edtech-grade-row.row-thpt { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .edtech-grade-row.row-intl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -422,7 +466,7 @@ html body #edtech-grade-cards.edtech-3row-wrap {
 }
 .edtech-grade-row .edtech-gcard:hover::after { animation: shimmerGlow 0.78s ease forwards; }
 
-/* Row 2: THPT (Grades 10-12 & Đại Học) */
+/* Row 2: THPT & Đại Học */
 .edtech-gcard[data-g="thpt10"] { background: linear-gradient(180deg,#ffffff 0%,#eef2ff 100%); border-color: #818cf8; border-bottom-color: #4f46e5; color: #312e81; }
 .edtech-gcard[data-g="thpt10"].is-active { background: linear-gradient(135deg,#6366f1,#4338ca); border-color: #3730a3; border-bottom-color: #312e81; color: #fff; box-shadow: 0 6px 18px rgba(79,70,229,0.34) !important; }
 .edtech-gcard[data-g="thpt11"] { background: linear-gradient(180deg,#ffffff 0%,#f5f3ff 100%); border-color: #a78bfa; border-bottom-color: #7c3aed; color: #4c1d95; }
@@ -432,7 +476,7 @@ html body #edtech-grade-cards.edtech-3row-wrap {
 .edtech-gcard[data-g="daihoc"] { background: linear-gradient(135deg,#fff1f2 0%,#ffe4e6 100%); border-color: #fb7185; border-bottom-color: #e11d48; color: #881337; }
 .edtech-gcard[data-g="daihoc"].is-active { background: linear-gradient(135deg,#f43f5e,#be123c); border-color: #9f1239; border-bottom-color: #881337; color: #fff; box-shadow: 0 6px 20px rgba(225,29,72,0.38) !important; }
 
-/* Row 3: International Certificates (IELTS, SAT, VSTEP, TOEIC) */
+/* Row 3: International Certificates */
 .edtech-gcard[data-g="ielts"] { background: linear-gradient(180deg,#ffffff 0%,#ecfeff 100%); border-color: #22d3ee; border-bottom-color: #0891b2; color: #164e63; }
 .edtech-gcard[data-g="ielts"].is-active { background: linear-gradient(135deg,#06b6d4,#0e7490); border-color: #155e75; border-bottom-color: #164e63; color: #fff; box-shadow: 0 6px 18px rgba(8,145,178,0.35) !important; }
 .edtech-gcard[data-g="sat"] { background: linear-gradient(180deg,#ffffff 0%,#eef2ff 100%); border-color: #60a5fa; border-bottom-color: #1d4ed8; color: #1e3a8a; }
@@ -442,7 +486,6 @@ html body #edtech-grade-cards.edtech-3row-wrap {
 .edtech-gcard[data-g="toeic"] { background: linear-gradient(180deg,#ffffff 0%,#fff7ed 100%); border-color: #fb923c; border-bottom-color: #ea580c; color: #7c2d12; }
 .edtech-gcard[data-g="toeic"].is-active { background: linear-gradient(135deg,#f97316,#c2410c); border-color: #9a3412; border-bottom-color: #7c2d12; color: #fff; box-shadow: 0 6px 18px rgba(234,88,12,0.35) !important; }
 
-/* Dark Mode for 3-Row 13 Cards */
 body.edtech-dark .edtech-gcard[data-g="thpt10"]:not(.is-active) { background: linear-gradient(180deg,#1e1b4b,#0f172a); color: #c7d2fe; border-color: #6366f1; }
 body.edtech-dark .edtech-gcard[data-g="thpt11"]:not(.is-active) { background: linear-gradient(180deg,#2e1065,#0f172a); color: #ddd6fe; border-color: #8b5cf6; }
 body.edtech-dark .edtech-gcard[data-g="thpt12"]:not(.is-active) { background: linear-gradient(180deg,#500724,#0f172a); color: #fbcfe8; border-color: #ec4899; }
@@ -452,125 +495,167 @@ body.edtech-dark .edtech-gcard[data-g="sat"]:not(.is-active) { background: linea
 body.edtech-dark .edtech-gcard[data-g="vstep"]:not(.is-active) { background: linear-gradient(180deg,#022c22,#0f172a); color: #a7f3d0; border-color: #34d399; }
 body.edtech-dark .edtech-gcard[data-g="toeic"]:not(.is-active) { background: linear-gradient(180deg,#431407,#0f172a); color: #fed7aa; border-color: #fb923c; }
 
-/* Tab 1 Focus Box, Grammar Link, Vocab Cards with POS & Example */
+/* Tab 1 Focus Box, Grammar Link, Vocab Cards (POS + Example) */
 .g6-focus-sec { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #bae6fd; }
 .g6-grammar-link {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 7px;
-  padding: 6px 11px;
-  border-radius: 11px;
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 7px; padding: 6px 11px; border-radius: 11px;
   background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
-  border: 2px solid #60a5fa;
-  border-bottom: 3.5px solid #2563eb;
-  color: #1e3a8a;
-  font-weight: 800;
-  font-size: 13px;
-  text-decoration: none;
+  border: 2px solid #60a5fa; border-bottom: 3.5px solid #2563eb;
+  color: #1e3a8a; font-weight: 800; font-size: 13px; text-decoration: none;
   transition: transform 0.12s ease, box-shadow 0.18s ease;
 }
 .g6-grammar-link:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.22); }
 body.edtech-dark .g6-grammar-link { background: linear-gradient(180deg,#1e3a8a,#172554); border-color: #60a5fa; color: #e0f2fe; }
 
-.g6-vocab-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 9px;
-}
+.g6-vocab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 9px; }
 .g6-vocab-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 14px;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  padding: 10px 12px; border-radius: 14px;
   background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
-  border: 2px solid #bae6fd;
-  border-left: 4.5px solid #0ea5e9;
-  border-bottom: 3.5px solid #7dd3fc;
-  box-shadow: 0 4px 12px rgba(14,165,233,0.08);
-  transition: transform 0.15s ease, box-shadow 0.18s ease;
+  border: 2px solid #bae6fd; border-left: 4.5px solid #0ea5e9; border-bottom: 3.5px solid #7dd3fc;
+  box-shadow: 0 4px 12px rgba(14,165,233,0.08); transition: transform 0.15s ease, box-shadow 0.18s ease;
 }
-.g6-vocab-card:hover {
-  transform: translateY(-2px);
-  border-color: #38bdf8;
-  border-left-color: #0284c7;
-  box-shadow: 0 6px 16px rgba(14,165,233,0.18);
-}
-.g6-pos-pill {
-  display: inline-block;
-  font-size: 10.8px;
-  font-weight: 800;
-  padding: 1px 7px;
-  border-radius: 99px;
-  background: #ede9fe;
-  color: #6d28d9;
-  border: 1px solid #c4b5fd;
-  white-space: nowrap;
-}
-body.edtech-dark .g6-vocab-card {
-  background: linear-gradient(180deg,#1e293b 0%,#0f172a 100%) !important;
-  border-color: rgba(56,189,248,0.5) !important;
-  border-left-color: #38bdf8 !important;
-  color: #f1f5f9 !important;
-}
+.g6-vocab-card:hover { transform: translateY(-2px); border-color: #38bdf8; border-left-color: #0284c7; box-shadow: 0 6px 16px rgba(14,165,233,0.18); }
+.g6-pos-pill { display: inline-block; font-size: 10.8px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; white-space: nowrap; }
+body.edtech-dark .g6-vocab-card { background: linear-gradient(180deg,#1e293b 0%,#0f172a 100%) !important; border-color: rgba(56,189,248,0.5) !important; border-left-color: #38bdf8 !important; color: #f1f5f9 !important; }
 body.edtech-dark .g6-pos-pill { background: #3b0764; color: #e9d5ff; border-color: #9333ea; }
 body.edtech-dark .g6-voc-ex { color: #cbd5e1 !important; }
 body.edtech-dark .g6-voc-coll { color: #c4b5fd !important; }
 body.edtech-dark #g6-vocab-search { background: #0f172a; color: #f8fafc; border-color: #38bdf8; }
 
-/* Writing Labs & VSTEP Speaking Mind Map */
+/* GDPT 2018 Announcement / Leaflet Poster Card */
+.lta-leaflet-card {
+  background: linear-gradient(180deg, #fffdf5 0%, #f0f9ff 100%);
+  border: 2.5px dashed #0284c7;
+  outline: 3px double #bae6fd;
+  border-radius: 15px;
+  padding: 15px 18px;
+  margin: 10px 0 12px;
+  box-shadow: 0 8px 22px rgba(2,132,199,0.11);
+  color: #0f172a;
+}
+.lta-leaflet-tag {
+  text-align: center;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0369a1;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.lta-leaflet-head {
+  text-align: center;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 15.8px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #0f172a;
+  letter-spacing: 0.3px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 2px double #7dd3fc;
+}
+.lta-leaflet-body {
+  font-family: "Lexend", sans-serif;
+  font-size: 14px;
+  line-height: 1.72;
+  color: #1e293b;
+}
+body.edtech-dark .lta-leaflet-card { background: linear-gradient(180deg,#1e293b 0%,#0c2238 100%) !important; border-color: #38bdf8; outline-color: #0369a1; color: #f1f5f9; }
+body.edtech-dark .lta-leaflet-head { color: #fde047 !important; border-bottom-color: #38bdf8; }
+body.edtech-dark .lta-leaflet-tag { color: #7dd3fc; }
+body.edtech-dark .lta-leaflet-body { color: #e2e8f0; }
+
+/* Logical Arrangement a-b-c-d-e bold blue letters */
+.g6-po-line { padding: 3px 0; line-height: 1.62; }
+.g6-po-lbl { display: inline-block; min-width: 22px; color: #1d4ed8 !important; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; }
+body.edtech-dark .g6-po-lbl { color: #60a5fa !important; }
+
+/* Writing Labs (Word Counter + 60m Timer + 4-Criteria Rubric) */
 .lta-wlab-box, .lta-sim-box {
   background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
-  border: 2.5px solid #38bdf8;
-  border-bottom: 5px solid #0284c7;
-  border-radius: 16px;
-  padding: 13px;
-  margin-bottom: 12px;
+  border: 2.5px solid #38bdf8; border-bottom: 5px solid #0284c7;
+  border-radius: 16px; padding: 13px; margin-bottom: 12px;
   box-shadow: 0 8px 20px rgba(2,132,199,0.12);
 }
-body.edtech-dark .lta-wlab-box, body.edtech-dark .lta-sim-box {
-  background: linear-gradient(180deg,#1e293b 0%,#0f172a 100%) !important;
-  border-color: #38bdf8 !important;
-  color: #f1f5f9 !important;
-}
-.vstep-mindmap {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 10px 0;
-}
-.vstep-mm-center {
-  grid-column: 1 / -1;
-  text-align: center;
-  background: linear-gradient(135deg, #10b981, #047857);
-  color: #fff;
-  padding: 10px 14px;
-  border-radius: 12px;
-  font-weight: 900;
-  font-size: 14.5px;
-  box-shadow: 0 4px 12px rgba(5,150,105,0.28);
-}
-.vstep-mm-branch {
+.lta-wlab-editor-wrap {
   background: #ffffff;
-  border: 2px solid #34d399;
-  border-left: 5px solid #059669;
-  border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #064e3b;
+  border: 2px solid #bae6fd;
+  border-radius: 13px;
+  padding: 11px 12px;
+  margin-top: 8px;
 }
+.lta-wc-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 11px; border-radius: 99px;
+  font-family: "Plus Jakarta Sans", sans-serif; font-size: 12.2px; font-weight: 800;
+}
+.lta-wc-badge.is-pending { background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; }
+.lta-wc-badge.is-reached { background: #dcfce7; border: 1.5px solid #16a34a; color: #15803d; }
+.lta-rubric-box {
+  margin-top: 10px; padding: 10px 11px; border-radius: 11px;
+  background: #f8fafc; border: 1.5px solid #c7d2fe;
+}
+.lta-rubric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.lta-rub-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  background: #fff; border: 1.5px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; font-size: 12px;
+}
+.lta-rub-item span { display: flex; flex-direction: column; }
+.lta-rub-item small { font-size: 10.8px; color: #64748b; }
+.lta-rub-item select { padding: 4px 6px; border: 1.5px solid #818cf8; border-radius: 7px; font-weight: 800; font-size: 12px; color: #312e81; background: #eef2ff; }
+body.edtech-dark .lta-wlab-box, body.edtech-dark .lta-sim-box, body.edtech-dark .lta-wlab-editor-wrap, body.edtech-dark .lta-rubric-box, body.edtech-dark .lta-rub-item {
+  background: #1e293b !important; border-color: #38bdf8 !important; color: #f1f5f9 !important;
+}
+body.edtech-dark #wlab-editor, body.edtech-dark #ielts-cue-notes { background: #0f172a; color: #f8fafc; border-color: #38bdf8; }
+
+/* Digital SAT Bluebook Answer Eliminator (⊘ Loại trừ) */
+.sat-opt-wrap { display: flex; align-items: stretch; gap: 5px; }
+.sat-opt-wrap .g6-opt-btn { flex: 1; min-width: 0; }
+.sat-elim-btn {
+  flex: 0 0 38px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  border-bottom: 3.5px solid #94a3b8;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.sat-elim-btn:hover { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
+.sat-elim-btn.is-on { background: #dc2626; border-color: #991b1b; border-bottom-color: #7f1d1d; color: #ffffff; }
+.sat-opt-wrap.is-eliminated .g6-opt-btn {
+  opacity: 0.42 !important;
+  text-decoration: line-through !important;
+  filter: grayscale(0.7);
+}
+.sat-opt-wrap.is-eliminated .g6-opt-txt { text-decoration: line-through !important; }
+.sat-mod-pill {
+  padding: 5px 10px; border-radius: 9px; border: 1.5px solid #818cf8;
+  background: #ffffff; color: #312e81; font-weight: 800; font-size: 12px; cursor: pointer;
+}
+.sat-mod-pill.is-active { background: #4338ca; border-color: #312e81; color: #ffffff; }
+body.edtech-dark .sat-elim-btn:not(.is-on) { background: #1e293b; border-color: #475569; color: #cbd5e1; }
+
+/* VSTEP Mind Map */
+.vstep-mindmap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.vstep-mm-center { grid-column: 1 / -1; text-align: center; background: linear-gradient(135deg, #10b981, #047857); color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 900; font-size: 14.5px; }
+.vstep-mm-branch { background: #ffffff; border: 2px solid #34d399; border-left: 5px solid #059669; border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 800; color: #064e3b; }
 body.edtech-dark .vstep-mm-branch { background: #0f172a; color: #a7f3d0; border-color: #10b981; }
 
-/* Mobile Responsive 3-Row Grid — Zero Horizontal Overflow on 390px / 412px / 768px */
+/* Mobile Responsive 3-Row Grid — Zero Horizontal Overflow */
 @media (max-width: 768px) {
   .edtech-grade-row.row-thcs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
   .edtech-grade-row.row-thpt, .edtech-grade-row.row-intl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .edtech-grade-row .edtech-gcard { padding: 7px 3px !important; font-size: 11px !important; min-height: 56px !important; }
   .edtech-grade-row .edtech-gcard .et-gc-sub { display: none !important; }
+  .lta-rubric-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   .edtech-grade-row.row-thcs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
@@ -578,4 +663,5 @@ body.edtech-dark .vstep-mm-branch { background: #0f172a; color: #a7f3d0; border-
   .edtech-grade-row .edtech-gcard { font-size: 11px !important; padding: 7px 4px !important; min-height: 52px !important; border-radius: 12px !important; }
   .g6-vocab-grid { grid-template-columns: 1fr; }
   .vstep-mindmap { grid-template-columns: 1fr; }
+  .lta-toeic-2col { grid-template-columns: 1fr !important; }
 }

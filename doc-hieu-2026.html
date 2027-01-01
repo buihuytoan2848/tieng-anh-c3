@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chuyên Đề Đọc Hiểu &amp; Biển Báo Công Cộng 2026 (Lớp 9 Ôn Thi Vào 10)</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -149,7 +151,17 @@ function gradeR() {
   if (r > 0 && typeof window.awardThcsPoints === 'function') window.awardThcsPoints(r * 5, 'Đọc hiểu 2026 (' + r + '/12)');
 }
 
-renderArea();
+(function(){
+  try {
+    var m = (new URLSearchParams(location.search)).get('mode') || (location.hash || '').replace('#', '');
+    if (m === 'read' || m === 'doc-hieu') {
+      var btn = document.getElementById('tab-read');
+      switchMode('read', btn);
+      return;
+    }
+  } catch (e) {}
+  renderArea();
+})();
 </script>
 <script src="nav_thcs.js?v=42"></script>
 </body>
