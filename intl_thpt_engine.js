@@ -61,7 +61,7 @@
         cert: 'Digital SAT (RW)',
         value: String(sat),
         label: 'Digital SAT Reading & Writing: ' + sat + ' / 800',
-        shortBadge: '🇺🇸 SAT ' + sat + ' / 800',
+        shortBadge: '📝 SAT ' + sat + ' / 800',
         detail: 'Quy đổi chuẩn College Board Digital SAT Reading & Writing (200 – 800 điểm)',
         color: '#4338ca'
       };
@@ -143,7 +143,7 @@
     if (typeof window._gShuffleOpts === 'function') all40 = all40.map(window._gShuffleOpts);
     var cStr = (codeNum < 10 ? '0' + codeNum : String(codeNum));
     var tStr = totalCodes ? ('/' + (totalCodes < 10 ? '0' + totalCodes : String(totalCodes))) : '';
-    return { title: 'Đề ' + cStr + tStr + ' • Thực Chiến Thi Đại Học Tự Sinh (GDPT 2018 • ' + all40.length + ' Câu / 50 Phút)', isFullYear: false, durationSec: 3000, audio: '', questions: all40 };
+    return { title: 'Đề ' + cStr + tStr + ' • Luyện Thi Tốt Nghiệp THPT Tự Sinh (GDPT 2018 • ' + all40.length + ' Câu / 50 Phút)', isFullYear: false, durationSec: 3000, audio: '', questions: all40 };
   };
 
   window.buildInfiniteIeltsExam = function(codeNum, totalCodes) {
@@ -781,7 +781,7 @@
           '<button type="button" class="sat-mod-pill' + (cm === 'm2' ? ' is-active' : '') + '" onclick="window.ltaSetSatModule(\'m2\')">🚀 Module 2 Adaptive (27 câu • 32p)</button>' +
           '<button type="button" class="sat-mod-pill' + (cm === 'all' ? ' is-active' : '') + '" onclick="window.ltaSetSatModule(\'all\')">🎯 Cả 2 Module (54 câu • 64p)</button>' +
         '</div>')
-      : '<span style="font-size:12px;font-weight:800;color:#1e3a8a;">🇺🇸 Chế độ Digital SAT Bluebook</span>';
+      : '<span style="font-size:12px;font-weight:800;color:#1e3a8a;">📝 Chế độ Digital SAT Bluebook</span>';
     return '<div id="sat-module-bar" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(135deg,#eef2ff,#e0e7ff);border:2px solid #818cf8;border-bottom:4px solid #4338ca;border-radius:13px;padding:9px 12px;margin-bottom:9px;">' +
       modBtns +
       '<span style="font-size:11.8px;font-weight:800;color:#312e81;background:#fff;border:1.5px solid #a5b4fc;padding:3px 9px;border-radius:99px;">⊘ Bấm nút Loại trừ cạnh A/B/C/D để gạch bỏ đáp án nhiễu</span>' +

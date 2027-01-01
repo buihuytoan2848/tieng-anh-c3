@@ -164,13 +164,14 @@
       '@property --lta-angle { syntax:"<angle>"; initial-value:0deg; inherits:false; }',
       '@keyframes ltaBeamSpin { 0% { --lta-angle:0deg; } 100% { --lta-angle:360deg; } }',
       '@keyframes ltaBeamPulse { 0%,100% { box-shadow:0 4px 14px rgba(14,165,233,0.18); } 50% { box-shadow:0 6px 20px rgba(14,165,233,0.34); } }',
-      '#lta-smart-nav { max-width:1180px; margin:10px auto 0; padding:0 10px; position:relative; z-index:990; box-sizing:border-box; }',
+      '#lta-smart-nav { max-width:1200px; margin:10px auto 0; padding:0 10px; position:relative; z-index:990; box-sizing:border-box; }',
       '.lta-nav-grid { display:flex; flex-wrap:nowrap; justify-content:center; align-items:stretch; gap:8px; }',
-      '.lta-ng { position:relative; flex:1 1 auto; min-width:0; }',
+      '.lta-ng { position:relative; flex:1 0 auto; min-width:0; }',
       '.lta-beam-wrap { position:relative; padding:2.5px; border-radius:15px; background:conic-gradient(from var(--lta-angle), rgba(14,165,233,0.14) 0deg, rgba(14,165,233,0.14) 220deg, #38bdf8 290deg, #0284c7 330deg, rgba(14,165,233,0.14) 360deg); animation:ltaBeamSpin 3.8s linear infinite, ltaBeamPulse 3.8s ease-in-out infinite; }',
       '#lta-ng-2 .lta-beam-wrap { background:conic-gradient(from var(--lta-angle), rgba(139,92,246,0.14) 0deg, rgba(139,92,246,0.14) 220deg, #c084fc 290deg, #7c3aed 330deg, rgba(139,92,246,0.14) 360deg); }',
       '#lta-ng-4 .lta-beam-wrap { background:conic-gradient(from var(--lta-angle), rgba(245,158,11,0.16) 0deg, rgba(245,158,11,0.16) 215deg, #fbbf24 285deg, #10b981 330deg, rgba(245,158,11,0.16) 360deg); }',
-      '.lta-ng-btn { width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:6px; padding:9px 11px; min-height:44px; border-radius:13px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#0f172a; font-weight:800; font-size:12.6px; letter-spacing:-0.01em; text-decoration:none; cursor:pointer; font-family:"Plus Jakarta Sans","Lexend",sans-serif; white-space:nowrap; overflow:visible; transition:transform .1s, box-shadow .18s, background .18s; }',
+      '.lta-ng-btn { width:100%; box-sizing:border-box; display:inline-flex; flex-direction:row !important; flex-wrap:nowrap !important; align-items:center; justify-content:center; gap:6px; padding:9px 10px; min-height:44px; border-radius:13px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#0f172a; font-weight:800; font-size:12.5px; letter-spacing:-0.01em; text-decoration:none; cursor:pointer; font-family:"Plus Jakarta Sans","Lexend",sans-serif; white-space:nowrap !important; overflow:visible; transition:transform .1s, box-shadow .18s, background .18s; }',
+      '.lta-ng-btn > span:first-child { white-space:nowrap !important; display:inline-block; line-height:1.2; }',
       '.lta-beam-wrap .lta-ng-btn { border:none; border-bottom:3px solid rgba(15,23,42,0.12); min-height:41px; border-radius:12.5px; }',
       '.lta-ng-btn:active { transform:translateY(1px); }',
       '.lta-ng-btn.c1 { background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%); color:#0369a1; }',
@@ -235,7 +236,7 @@
       /* Responsive */
       '@media (max-width:980px) { .lta-nav-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; } .lta-ng { flex:none; } }',
       '@media (max-width:768px) { .lta-nav-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #lta-ng-4 { grid-column:1 / -1; } #lta-ng-2 .lta-ng-menu, #lta-ng-3 .lta-ng-menu { left:auto; right:0; } #lta-retention-grid { grid-template-columns:1fr; } }',
-      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:11.1px; padding:8px 5px; gap:4px; } .lta-arr-badge { width:19px; height:19px; min-width:19px; } .lta-arr-badge svg { width:9.5px; height:9.5px; } #lta-btn-pwa { padding:5px 8px; font-size:11.5px; } }'
+      '@media (max-width:480px) { #lta-smart-nav { padding:0 6px; } .lta-ng-btn { font-size:10.7px; padding:7.5px 5px; gap:3.5px; white-space:nowrap !important; flex-wrap:nowrap !important; } .lta-arr-badge { width:17px; height:17px; min-width:17px; } .lta-arr-badge svg { width:9px; height:9px; } #lta-btn-pwa { padding:5px 8px; font-size:11.5px; } }'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -265,7 +266,7 @@
             navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'6\');"', '📘', 'Lộ Trình Lớp 6–9', 'Đủ 12 Unit SGK &amp; 5 đề định kỳ') +
             navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'10\');"', '🎓', 'Ôn Thi Vào 10', '10 chuyên đề &amp; đề chuẩn 34 Tỉnh/TP') +
             navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'thpt10\');"', '🏛️', 'Khối THPT (Lớp 10–12)', '30 Units Global Success • 34 từ/Unit') +
-            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'daihoc\');"', '🎯', 'Thực Chiến Thi Đại Học', '10 mã đề 40 câu/50p chuẩn GDPT 2018') +
+            navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'daihoc\');"', '🎯', 'Luyện Thi Tốt Nghiệp THPT', '3 Tầng: 10 CĐ • 5 Vũ Khí • 10 Đề Bộ &amp; Sở') +
             navItemHtml('button', 'type="button" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'ielts\');"', '🌍', 'Chứng Chỉ Quốc Tế', 'IELTS • Digital SAT • VSTEP • TOEIC') +
             navItemHtml('a', 'href="doc-hieu-2026.html"', '📖', 'Đọc Hiểu &amp; Biển Báo', 'Dạng bài mới GDPT 2018') +
             navItemHtml('a', 'href="meo-thi-10.html"', '⚡', 'Mẹo Giải Nhanh Vào 10', 'Chiến thuật ăn điểm tối đa') +

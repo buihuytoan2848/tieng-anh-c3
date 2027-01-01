@@ -15,7 +15,7 @@ window.LTA_ALL_GRADES = ['6', '7', '8', '9', '10', 'thpt10', 'thpt11', 'thpt12',
 window.LTA_TRACK_LABELS = {
   '6': 'Lớp 6', '7': 'Lớp 7', '8': 'Lớp 8', '9': 'Lớp 9', '10': 'Ôn Thi Vào 10',
   'thpt10': 'Lớp 10 (THPT)', 'thpt11': 'Lớp 11 (THPT)', 'thpt12': 'Lớp 12 (THPT)',
-  'daihoc': 'Thực Chiến Thi Đại Học',
+  'daihoc': 'Luyện Thi Tốt Nghiệp THPT',
   'ielts': 'Luyện Thi IELTS', 'sat': 'Digital SAT (RW)', 'vstep': 'VSTEP (B1 – B2)', 'toeic': 'Luyện Thi TOEIC'
 };
 window.ltaTrackLabel = function(g) {
@@ -30,7 +30,7 @@ window._gDataSrcMap = {
   'thpt10': 'data_lop10_units_master.js?v=102',
   'thpt11': 'data_lop11_units_master.js?v=102',
   'thpt12': 'data_lop12_units_master.js?v=102',
-  'daihoc': 'data_thi_dai_hoc.js?v=102',
+  'daihoc': 'data_thi_dai_hoc.js?v=103',
   'ielts': 'data_ielts_master.js?v=102',
   'sat': 'data_sat_master.js?v=102',
   'vstep': 'data_vstep_master.js?v=102',
@@ -46,7 +46,7 @@ window._gIsDataReady = function(g) {
   if (g === 'thpt10') return Array.isArray(window.THPT10_UNITS_10) && window.THPT10_UNITS_10.length >= 10;
   if (g === 'thpt11') return Array.isArray(window.THPT11_UNITS_10) && window.THPT11_UNITS_10.length >= 10;
   if (g === 'thpt12') return Array.isArray(window.THPT12_UNITS_10) && window.THPT12_UNITS_10.length >= 10;
-  if (g === 'daihoc') return Array.isArray(window.DAIHOC_EXAMS_10) && window.DAIHOC_EXAMS_10.length >= 10;
+  if (g === 'daihoc') return Array.isArray(window.DAIHOC_EXAMS_10) && window.DAIHOC_EXAMS_10.length >= 10 && Array.isArray(window.DAIHOC_TOPICS_10) && window.DAIHOC_TOPICS_10.length >= 10;
   if (g === 'ielts') return !!(window.IELTS_MASTER && Array.isArray(window.IELTS_MASTER.topics) && window.IELTS_MASTER.topics.length >= 10);
   if (g === 'sat') return !!(window.SAT_MASTER && Array.isArray(window.SAT_MASTER.topics) && window.SAT_MASTER.topics.length >= 10);
   if (g === 'vstep') return !!(window.VSTEP_MASTER && Array.isArray(window.VSTEP_MASTER.topics) && window.VSTEP_MASTER.topics.length >= 10);
@@ -268,7 +268,7 @@ window._gGetUnits = function(g) {
   window.G_UNITS_BY_GRADE['thpt11'] = window.THPT11_UNITS_10 || window.G_UNITS_BY_GRADE['thpt11'] || [];
   window.G_UNITS_BY_GRADE['thpt12'] = window.THPT12_UNITS_10 || window.G_UNITS_BY_GRADE['thpt12'] || [];
   if (key === '10' && Array.isArray(window.G10_TRACK_15)) return window.G10_TRACK_15;
-  if (key === 'daihoc' && Array.isArray(window.DAIHOC_EXAMS_10)) return window.DAIHOC_EXAMS_10;
+  if (key === 'daihoc') return (Array.isArray(window.DAIHOC_TOPICS_10) ? window.DAIHOC_TOPICS_10 : []).concat(Array.isArray(window.DAIHOC_EXAMS_10) ? window.DAIHOC_EXAMS_10 : []);
   if (key === 'ielts' && window.IELTS_MASTER) return (window.IELTS_MASTER.topics || []).concat(window.IELTS_MASTER.mocks || []);
   if (key === 'sat' && window.SAT_MASTER) return (window.SAT_MASTER.topics || []).concat(window.SAT_MASTER.mocks || []);
   if (key === 'vstep' && window.VSTEP_MASTER) return (window.VSTEP_MASTER.topics || []).concat(window.VSTEP_MASTER.mocks || []);
@@ -695,20 +695,37 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       ];
     }
 
-    if (g === 'daihoc' && Array.isArray(window.DAIHOC_EXAMS_10) && window.DAIHOC_EXAMS_10.length) {
-      return window.DAIHOC_EXAMS_10.map(function(ex, idx) {
-        var qs = (ex.questions || []).map(function(q) { return Object.assign({}, q, { opts: (q.opts || []).slice() }); });
-        return {
-          id: ex.id || ('de' + (idx + 1)),
-          short: ex.short || ('Đề ' + (idx < 9 ? '0' : '') + (idx + 1) + '/10'),
-          name: ex.name || ('Đề Thực Chiến Thi Đại Học ' + (idx + 1)),
-          isExam: true, isMock: true, durationSec: 3000, uIdx: idx,
-          vocab: ex.vocab || [], vocab_examples: ex.vocab_examples || {},
-          grammar: ex.grammar || 'Cấu trúc Đề Thi Tốt Nghiệp THPT & Đại Học GDPT 2018 (40 câu / 50 phút): Part I Listening (5c) • Part II Announcement/Leaflet Cloze (6c) • Part III Logical Arrangement a–e (5c) • Part IV Cohesion (6c) • Part V Reading Comprehension (18c).',
-          speak: ex.speak || { words: (ex.vocab || []).slice(0, 10).map(function(v){return v[0];}), sents: [], paras: [], free_topic: 'Discuss a national exam reading topic for 2 minutes.' },
-          examList: [{ title: ex.title || ('🎯 ' + ex.name + ' (40 Câu / 50 Phút)'), durationSec: 3000, audio: '', questions: qs }]
-        };
-      });
+    if (g === 'daihoc') {
+      if (Array.isArray(window.DAIHOC_TOPICS_10) && window.DAIHOC_TOPICS_10.length) {
+        return window.DAIHOC_TOPICS_10.map(function(tp, idx) {
+          var qs = (tp.questions || []).map(function(q) { return Object.assign({}, q, { opts: (q.opts || []).slice() }); });
+          return {
+            id: tp.id || ('cd' + (idx + 1)),
+            short: tp.short || ('CĐ' + (idx + 1)),
+            name: tp.name || ('Chuyên Đề ' + (idx + 1)),
+            isExam: false, isMock: false, durationSec: 900, uIdx: idx,
+            vocab: tp.vocab || [], vocab_examples: tp.vocab_examples || {},
+            grammar: tp.grammar || 'Trọng tâm chuyên đề Luyện Thi Tốt Nghiệp THPT (GDPT 2018).',
+            speak: tp.speak || { words: (tp.vocab || []).slice(0, 10).map(function(v){return v[0];}), sents: [], paras: [], free_topic: 'Present key ideas for ' + (tp.name || 'this THPT topic') + '.' },
+            examList: [{ title: '🎯 ' + (tp.name || ('Chuyên Đề ' + (idx + 1))) + ' (' + qs.length + ' Câu Thực Chiến)', durationSec: 900, audio: '', questions: qs }]
+          };
+        });
+      }
+      if (Array.isArray(window.DAIHOC_EXAMS_10) && window.DAIHOC_EXAMS_10.length) {
+        return window.DAIHOC_EXAMS_10.map(function(ex, idx) {
+          var qs = (ex.questions || []).map(function(q) { return Object.assign({}, q, { opts: (q.opts || []).slice() }); });
+          return {
+            id: ex.id || ('de' + (idx + 1)),
+            short: ex.short || ('Đề ' + (idx < 9 ? '0' : '') + (idx + 1) + '/10'),
+            name: ex.name || ('Đề Thi Tốt Nghiệp THPT ' + (idx + 1)),
+            isExam: true, isMock: true, durationSec: 3000, uIdx: idx,
+            vocab: ex.vocab || [], vocab_examples: ex.vocab_examples || {},
+            grammar: ex.grammar || 'Cấu trúc Đề Thi Tốt Nghiệp THPT GDPT 2018 (40 câu / 50 phút).',
+            speak: ex.speak || { words: (ex.vocab || []).slice(0, 10).map(function(v){return v[0];}), sents: [], paras: [], free_topic: 'Discuss a national exam reading topic for 2 minutes.' },
+            examList: [{ title: ex.title || ('🎯 ' + ex.name + ' (40 Câu / 50 Phút)'), durationSec: 3000, audio: '', questions: qs }]
+          };
+        });
+      }
     }
 
     function mkIntlNode(item, idx, isMock, defDur) {
@@ -973,9 +990,9 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       'thpt10': '🏛️ Lộ Trình Tiếng Anh Lớp 10 Global Success (10 Units + 5 Kỳ Thi Định Kỳ)',
       'thpt11': '🚀 Lộ Trình Tiếng Anh Lớp 11 Global Success (10 Units + 5 Kỳ Thi Định Kỳ)',
       'thpt12': '👑 Lộ Trình Tiếng Anh Lớp 12 Global Success (10 Units + 5 Kỳ Thi Định Kỳ)',
-      'daihoc': '🎯 Thực Chiến Thi Tốt Nghiệp THPT &amp; Đại Học (10 Mã Đề 40 Câu / 50 Phút GDPT 2018)',
+      'daihoc': '🎯 Luyện Thi Tốt Nghiệp THPT — Tầng 1: 10 Chuyên Đề Trọng Tâm',
       'ielts': '🌍 Luyện Thi IELTS Academic (12 Chủ Đề + 10 Mock Tests + Writing Lab + Speaking 3 Parts)',
-      'sat': '🇺🇸 Digital SAT Reading &amp; Writing (10 Domains + 6 Đề Adaptive 54 Câu • Bluebook Eliminator)',
+      'sat': '📝 Digital SAT Reading &amp; Writing (10 Domains + 6 Đề Adaptive 54 Câu • Bluebook Eliminator)',
       'vstep': '🎓 Luyện Thi VSTEP B1–B2–C1 (10 Chủ Đề + 10 Đề 52 Câu + Writing Lab + Speaking Mind Map)',
       'toeic': '💼 Luyện Thi TOEIC Format Mới (Part 1–7 Chuyên Sâu + 10 Bộ Đề • Listening/Reading 990)'
     };
@@ -1050,6 +1067,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     window.selectG6Tab(window.curG6Tab || 1);
     if (window.g10T3State) window.g10T3State.examActive = false;
     if (typeof window._syncG10ThreeTiers === 'function') window._syncG10ThreeTiers();
+    if (typeof window._syncDhThreeTiers === 'function') window._syncDhThreeTiers();
   };
 
   // --- Unified Audio Controls with Equalizer, Pause/Resume & Auto-Cancel ---
@@ -2286,7 +2304,8 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     '10': { t1:1, t2:1, t3:14, t4:13, t5:18, t6:23, t7:24, t8:20, t9:16, t10:24, m1:1, m2:14, m3:17, m4:16, m5:24 },
     'thpt10': { u1:1, u2:10, u3:24, u4:6, u5:3, u6:13, u7:19, u8:16, u9:17, u10:14, gk1:1, ck1:3, gk2:13, ck2:14, cn:16 },
     'thpt11': { u1:3, u2:20, u3:2, u4:18, u5:18, u6:18, u7:18, u8:16, u9:24, u10:22, gk1:3, ck1:18, gk2:18, ck2:24, cn:24 },
-    'thpt12': { u1:5, u2:22, u3:23, u4:3, u5:24, u6:13, u7:24, u8:14, u9:23, u10:17, gk1:22, ck1:3, gk2:13, ck2:14, cn:17 }
+    'thpt12': { u1:5, u2:22, u3:23, u4:3, u5:24, u6:13, u7:24, u8:14, u9:23, u10:17, gk1:22, ck1:3, gk2:13, ck2:14, cn:17 },
+    'daihoc': { cd1:1, cd2:14, cd3:16, cd4:23, cd5:18, cd6:24, cd7:22, cd8:18, cd9:19, cd10:16 }
   };
 
   function g6GetUnitGiuInfo(grade, nd) {
@@ -3458,7 +3477,7 @@ window._edtechUpdateDashboard = function() {
   if (!box) return;
   var g = String(window.curGMasterGrade || '6');
   var rm = window.G6_ROADMAP || [];
-  var total = rm.length || (g === '10' ? 15 : 17);
+  var total = rm.length || ((g === '10' || g === 'daihoc') ? 10 : ((g === 'thpt10' || g === 'thpt11' || g === 'thpt12') ? 15 : 17));
   var bestMap = (typeof window._g6GetBestScores === 'function') ? window._g6GetBestScores() : {};
   var doneKeys = Object.keys(bestMap);
   var doneCnt = rm.filter(function(nd) { return bestMap[nd.id] !== undefined; }).length;
@@ -3467,11 +3486,12 @@ window._edtechUpdateDashboard = function() {
   var avg = doneKeys.length ? (sum / doneKeys.length).toFixed(1) : '0.0';
   var pct = total > 0 ? Math.round((doneCnt / total) * 100) : 0;
   var trackLbl = window.ltaTrackLabel(g);
+  var unitNoun = (g === '10' || g === 'daihoc') ? 'chuyên đề' : 'chặng';
 
   var txt = document.getElementById('edtech-dash-txt');
   var fill = document.getElementById('edtech-dash-fill');
   var badge = document.getElementById('edtech-dash-pct');
-  if (txt) txt.innerHTML = '📊 <b>' + trackLbl + ':</b> Đã chinh phục <b>' + doneCnt + '/' + total + '</b> chặng • Điểm TB: <b>' + avg + 'đ</b>';
+  if (txt) txt.innerHTML = '📊 <b>' + trackLbl + ':</b> Đã chinh phục <b>' + doneCnt + '/' + total + '</b> ' + unitNoun + ' • Điểm TB: <b>' + avg + 'đ</b>';
   if (fill) fill.style.width = pct + '%';
   if (badge) badge.textContent = pct + '%';
   var mbEl = document.getElementById('edtech-mb-cnt');
@@ -3618,11 +3638,11 @@ window.edtechInjectProUI = function() {
           '<button type="button" class="edtech-gcard" data-g="thpt10" onclick="window.edtechSelectGradeCard(\'thpt10\')"><span class="et-gc-ico">🏛️</span><span>Lớp 10</span><span class="et-gc-sub">10 Units + 5 Kỳ Thi</span></button>' +
           '<button type="button" class="edtech-gcard" data-g="thpt11" onclick="window.edtechSelectGradeCard(\'thpt11\')"><span class="et-gc-ico">🚀</span><span>Lớp 11</span><span class="et-gc-sub">10 Units + 5 Kỳ Thi</span></button>' +
           '<button type="button" class="edtech-gcard" data-g="thpt12" onclick="window.edtechSelectGradeCard(\'thpt12\')"><span class="et-gc-ico">👑</span><span>Lớp 12</span><span class="et-gc-sub">10 Units + 5 Kỳ Thi</span></button>' +
-          '<button type="button" class="edtech-gcard" data-g="daihoc" onclick="window.edtechSelectGradeCard(\'daihoc\')"><span class="et-gc-ico">🎯</span><span>Thực Chiến Thi Đại Học</span><span class="et-gc-sub">40 Câu / 50p GDPT 2018</span></button>' +
+          '<button type="button" class="edtech-gcard" data-g="daihoc" onclick="window.edtechSelectGradeCard(\'daihoc\')"><span class="et-gc-ico">🎯</span><span>Luyện Thi Tốt Nghiệp THPT</span><span class="et-gc-sub">40 Câu / 50p • Chuẩn GDPT 2018</span></button>' +
         '</div>' +
         '<div class="edtech-grade-row row-intl">' +
           '<button type="button" class="edtech-gcard" data-g="ielts" onclick="window.edtechSelectGradeCard(\'ielts\')"><span class="et-gc-ico">🌍</span><span>Luyện Thi IELTS</span><span class="et-gc-sub">Band 4.0–9.0 • 4 KN</span></button>' +
-          '<button type="button" class="edtech-gcard" data-g="sat" onclick="window.edtechSelectGradeCard(\'sat\')"><span class="et-gc-ico">🇺🇸</span><span>Digital SAT (RW)</span><span class="et-gc-sub">Bluebook ⊘ • 200–800</span></button>' +
+          '<button type="button" class="edtech-gcard" data-g="sat" onclick="window.edtechSelectGradeCard(\'sat\')"><span class="et-gc-ico">📝</span><span>Digital SAT (RW)</span><span class="et-gc-sub">Bluebook ⊘ • 200–800</span></button>' +
           '<button type="button" class="edtech-gcard" data-g="vstep" onclick="window.edtechSelectGradeCard(\'vstep\')"><span class="et-gc-ico">🎓</span><span>VSTEP (B1 – B2)</span><span class="et-gc-sub">Chuẩn 6 Bậc Bộ GD</span></button>' +
           '<button type="button" class="edtech-gcard" data-g="toeic" onclick="window.edtechSelectGradeCard(\'toeic\')"><span class="et-gc-ico">💼</span><span>Luyện Thi TOEIC</span><span class="et-gc-sub">Part 1–7 • L/R 990</span></button>' +
         '</div>' +

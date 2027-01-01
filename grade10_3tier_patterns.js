@@ -517,7 +517,7 @@
     var strip = document.getElementById('g6-road-strip');
     var titleEl = document.getElementById('g6-master-title');
     var isG10 = (String(window.curGMasterGrade) === '10');
-    if (strip) strip.classList.toggle('is-g10-grid', isG10);
+    if (strip) strip.classList.toggle('is-g10-grid', isG10 || String(window.curGMasterGrade) === 'daihoc');
     if (isG10 && titleEl) {
       titleEl.innerHTML = '🎓 Ôn Thi Vào 10 — Tầng 1: 10 Chuyên Đề Cốt Lõi';
     }

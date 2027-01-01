@@ -814,7 +814,7 @@
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
           '<div><label class="fb-lbl">Khối lớp:</label>' +
             '<select id="fb-reg-grade" class="fb-inp">' +
-              '<option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option><option value="10">Ôn Thi Vào 10</option><option value="thpt10">Lớp 10 (THPT)</option><option value="thpt11">Lớp 11 (THPT)</option><option value="thpt12">Lớp 12 (THPT)</option><option value="daihoc">Thi Đại Học</option><option value="ielts">IELTS</option><option value="sat">Digital SAT</option><option value="vstep">VSTEP</option><option value="toeic">TOEIC</option>' +
+              '<option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option><option value="10">Ôn Thi Vào 10</option><option value="thpt10">Lớp 10 (THPT)</option><option value="thpt11">Lớp 11 (THPT)</option><option value="thpt12">Lớp 12 (THPT)</option><option value="daihoc">Luyện Thi Tốt Nghiệp THPT</option><option value="ielts">IELTS</option><option value="sat">Digital SAT</option><option value="vstep">VSTEP</option><option value="toeic">TOEIC</option>' +
             '</select></div>' +
           '<div><label class="fb-lbl">Lớp (VD: 6A1):</label>' +
             '<input id="fb-reg-class" class="fb-inp" placeholder="VD: 6A1" /></div>' +
@@ -877,9 +877,9 @@
           '<button type="button" class="fb-lb-chip" data-g="thpt10" onclick="window.fbSetLbFilter(\'thpt10\')">🏛️ Lớp 10</button>' +
           '<button type="button" class="fb-lb-chip" data-g="thpt11" onclick="window.fbSetLbFilter(\'thpt11\')">🚀 Lớp 11</button>' +
           '<button type="button" class="fb-lb-chip" data-g="thpt12" onclick="window.fbSetLbFilter(\'thpt12\')">👑 Lớp 12</button>' +
-          '<button type="button" class="fb-lb-chip" data-g="daihoc" onclick="window.fbSetLbFilter(\'daihoc\')">🎯 Đại Học</button>' +
+          '<button type="button" class="fb-lb-chip" data-g="daihoc" onclick="window.fbSetLbFilter(\'daihoc\')">🎯 TN THPT</button>' +
           '<button type="button" class="fb-lb-chip" data-g="ielts" onclick="window.fbSetLbFilter(\'ielts\')">🌍 IELTS</button>' +
-          '<button type="button" class="fb-lb-chip" data-g="sat" onclick="window.fbSetLbFilter(\'sat\')">🇺🇸 SAT</button>' +
+          '<button type="button" class="fb-lb-chip" data-g="sat" onclick="window.fbSetLbFilter(\'sat\')">📝 SAT</button>' +
           '<button type="button" class="fb-lb-chip" data-g="vstep" onclick="window.fbSetLbFilter(\'vstep\')">🎓 VSTEP</button>' +
           '<button type="button" class="fb-lb-chip" data-g="toeic" onclick="window.fbSetLbFilter(\'toeic\')">💼 TOEIC</button>' +
         '</div>' +

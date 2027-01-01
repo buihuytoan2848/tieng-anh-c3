@@ -357,7 +357,7 @@
     var lk = String(w || '').toLowerCase().trim();
     var pools = [
       window.G6_UNITS_12, window.G7_UNITS_12, window.G8_UNITS_12, window.G9_UNITS_12, window.G10_TRACK_15,
-      window.THPT10_UNITS_10, window.THPT11_UNITS_10, window.THPT12_UNITS_10, window.DAIHOC_EXAMS_10,
+      window.THPT10_UNITS_10, window.THPT11_UNITS_10, window.THPT12_UNITS_10, window.DAIHOC_TOPICS_10, window.DAIHOC_EXAMS_10,
       window.IELTS_MASTER && window.IELTS_MASTER.topics,
       window.VSTEP_MASTER && window.VSTEP_MASTER.topics,
       window.SAT_MASTER && window.SAT_MASTER.topics,
@@ -804,11 +804,11 @@
               '<optgroup label="THCS &amp; Tuyển Sinh 10">' +
                 '<option value="6">📘 Lớp 6</option><option value="7">📗 Lớp 7</option><option value="8">📙 Lớp 8</option><option value="9">📕 Lớp 9</option><option value="10">🎓 Ôn Thi Vào 10</option>' +
               '</optgroup>' +
-              '<optgroup label="THPT &amp; Thi Đại Học">' +
-                '<option value="thpt10">🏛️ Lớp 10 (THPT)</option><option value="thpt11">🚀 Lớp 11 (THPT)</option><option value="thpt12">👑 Lớp 12 (THPT)</option><option value="daihoc">🎯 Thực Chiến Thi Đại Học</option>' +
+              '<optgroup label="THPT &amp; Tốt Nghiệp THPT">' +
+                '<option value="thpt10">🏛️ Lớp 10 (THPT)</option><option value="thpt11">🚀 Lớp 11 (THPT)</option><option value="thpt12">👑 Lớp 12 (THPT)</option><option value="daihoc">🎯 Luyện Thi Tốt Nghiệp THPT</option>' +
               '</optgroup>' +
               '<optgroup label="Chứng Chỉ Quốc Tế">' +
-                '<option value="ielts">🌍 Luyện Thi IELTS</option><option value="sat">🇺🇸 Digital SAT (RW)</option><option value="vstep">🎓 VSTEP (B1 – B2)</option><option value="toeic">💼 Luyện Thi TOEIC</option>' +
+                '<option value="ielts">🌍 Luyện Thi IELTS</option><option value="sat">📝 Digital SAT (RW)</option><option value="vstep">🎓 VSTEP (B1 – B2)</option><option value="toeic">💼 Luyện Thi TOEIC</option>' +
               '</optgroup>' +
             '</select>' +
             '<select id="tv-u-sel" onchange="window.tvLoadUnitWords()" style="flex:1;min-width:160px;padding:6px 8px;border:1.5px solid #c4b5fd;border-radius:7px;font-weight:700;"></select>' +
