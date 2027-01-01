@@ -475,7 +475,7 @@
         '</select>' +
         '<div style="background:#f0f9ff;border-left:4px solid #0284c7;border-radius:9px;padding:9px 11px;font-size:13.5px;font-weight:700;margin-bottom:8px;"><b>📋 Đề bài (' + esc(item.task) + ' — ' + esc(item.type) + '):</b><br/>' + esc(item.prompt) + '</div>' +
         buildWritingInteractiveShell('ielts', item) +
-        '<div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:9px;padding:9px 11px;font-size:13px;margin:9px 0 8px;"><b>🧭 Dàn ý chi tiết (Outline):</b><ul style="margin:5px 0 0 18px;padding:0;">' +
+        '<div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:9px;padding:9px 11px;font-size:13px;margin:9px 0 8px;"><b>📋 Dàn ý chi tiết (Outline):</b><ul style="margin:5px 0 0 18px;padding:0;">' +
           (item.outline || []).map(function(o) { return '<li style="margin:3px 0;">' + esc(o) + '</li>'; }).join('') +
         '</ul></div>' +
         '<div style="margin-bottom:8px;"><b style="font-size:12.5px;color:#0f766e;">💎 Từ vựng Band 8.0+:</b><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">' +
@@ -561,7 +561,7 @@
       if (lbl) {
         lbl.textContent = window._ltaCuePhase === 'prep'
           ? '⏱️ Giai đoạn 1: 01:00 Chuẩn bị (Ghi chú ý chính bên dưới)'
-          : '🎙️ Giai đoạn 2: 02:00 Nói & Ghi Âm (Đang bật Micro AI)';
+          : '🎤 Giai đoạn 2: 02:00 Nói & Ghi Âm (Đang bật Micro AI)';
       }
       if (notesWrap) {
         notesWrap.style.borderColor = window._ltaCuePhase === 'prep' ? '#0ea5e9' : '#f59e0b';
@@ -607,9 +607,9 @@
       var p3 = Array.isArray(sp.ielts_part3) ? sp.ielts_part3 : [];
       window._ltaCueSampleRef = String(p2.sample || '');
       var tabs = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;">' +
-        '<button type="button" id="ielts-sp-tab-1" onclick="window._ltaSimPart=1;window.renderG6Content();" style="padding:8px 5px;border-radius:10px;border:2px solid #06b6d4;background:' + (p === 1 ? '#06b6d4' : '#ecfeff') + ';color:' + (p === 1 ? '#fff' : '#164e63') + ';font-weight:900;font-size:12.5px;cursor:pointer;">Part 1: Phỏng Vấn</button>' +
-        '<button type="button" id="ielts-sp-tab-2" onclick="window._ltaSimPart=2;window.renderG6Content();" style="padding:8px 5px;border-radius:10px;border:2px solid #06b6d4;background:' + (p === 2 ? '#06b6d4' : '#ecfeff') + ';color:' + (p === 2 ? '#fff' : '#164e63') + ';font-weight:900;font-size:12.5px;cursor:pointer;">Part 2: Cue Card (1p+2p)</button>' +
-        '<button type="button" id="ielts-sp-tab-3" onclick="window._ltaSimPart=3;window.renderG6Content();" style="padding:8px 5px;border-radius:10px;border:2px solid #06b6d4;background:' + (p === 3 ? '#06b6d4' : '#ecfeff') + ';color:' + (p === 3 ? '#fff' : '#164e63') + ';font-weight:900;font-size:12.5px;cursor:pointer;">Part 3: Thảo Luận Sâu</button>' +
+        '<button type="button" id="ielts-sp-tab-1" onclick="window._ltaSimPart=1;if(typeof window._renderIelts3Tier===\'function\'&&String(window.curGMasterGrade)===\'ielts\')window._renderIelts3Tier();else window.renderG6Content();" style="padding:8px 5px;border-radius:10px;border:2px solid #06b6d4;background:' + (p === 1 ? '#06b6d4' : '#ecfeff') + ';color:' + (p === 1 ? '#fff' : '#164e63') + ';font-weight:900;font-size:12.5px;cursor:pointer;">Part 1: Phỏng Vấn</button>' +
+        '<button type="button" id="ielts-sp-tab-2" onclick="window._ltaSimPart=2;if(typeof window._renderIelts3Tier===\'function\'&&String(window.curGMasterGrade)===\'ielts\')window._renderIelts3Tier();else window.renderG6Content();" style="padding:8px 5px;border-radius:10px;border:2px solid #06b6d4;background:' + (p === 2 ? '#06b6d4' : '#ecfeff') + ';color:' + (p === 2 ? '#fff' : '#164e63') + ';font-weight:900;font-size:12.5px;cursor:pointer;">Part 2: Cue Card (1p+2p)</button>' +
+        '<button type="button" id="ielts-sp-tab-3" onclick="window._ltaSimPart=3;if(typeof window._renderIelts3Tier===\'function\'&&String(window.curGMasterGrade)===\'ielts\')window._renderIelts3Tier();else window.renderG6Content();" style="padding:8px 5px;border-radius:10px;border:2px solid #06b6d4;background:' + (p === 3 ? '#06b6d4' : '#ecfeff') + ';color:' + (p === 3 ? '#fff' : '#164e63') + ';font-weight:900;font-size:12.5px;cursor:pointer;">Part 3: Thảo Luận Sâu</button>' +
       '</div>';
       var content = '';
       if (p === 1) {
@@ -636,7 +636,7 @@
               '<div id="ielts-cue-timer" style="font-size:26px;font-weight:900;color:#5b21b6;line-height:1.15;margin:2px 0;">01:00</div>' +
               '<div style="display:flex;gap:5px;margin-top:4px;justify-content:center;flex-wrap:wrap;">' +
                 '<button type="button" id="btn-cue-prep" onclick="window.ltaCueTimerAction(\'prep\')" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;border-radius:7px;padding:4px 9px;font-size:11.2px;font-weight:800;cursor:pointer;">⏱️ 1p Chuẩn Bị</button>' +
-                '<button type="button" id="btn-cue-speak" onclick="window.ltaCueTimerAction(\'speak\')" style="background:#dc2626;color:#fff;border:none;border-bottom:3px solid #991b1b;border-radius:7px;padding:4px 9px;font-size:11.2px;font-weight:800;cursor:pointer;">🎙️ 2p Nói &amp; Ghi Âm</button>' +
+                '<button type="button" id="btn-cue-speak" onclick="window.ltaCueTimerAction(\'speak\')" style="background:#dc2626;color:#fff;border:none;border-bottom:3px solid #991b1b;border-radius:7px;padding:4px 9px;font-size:11.2px;font-weight:800;cursor:pointer;">🎤 2p Nói &amp; Ghi Âm</button>' +
                 '<button type="button" onclick="window.ltaCueTimerAction(\'stop\')" style="background:#e2e8f0;color:#334155;border:none;border-radius:7px;padding:4px 8px;font-size:11.2px;font-weight:800;cursor:pointer;">⏹️</button>' +
               '</div>' +
             '</div>' +
@@ -650,7 +650,7 @@
             '<textarea id="ielts-cue-notes" rows="3" placeholder="- Main topic / Who / Where...\n- Key details & 2-3 academic collocations...\n- Personal feeling & conclusion..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #7dd3fc;border-radius:9px;font-family:\'Lexend\',sans-serif;font-size:13px;line-height:1.5;"></textarea>' +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">' +
-            '<button type="button" class="g6-spk-mini-btn is-mic" onclick="startG6SpeechCheck(\'' + safeP2 + '\',\'g6-spk-result\')">🎙️ Thu Âm Part 2 (AI Chấm)</button>' +
+            '<button type="button" class="g6-spk-mini-btn is-mic" onclick="startG6SpeechCheck(\'' + safeP2 + '\',\'g6-spk-result\')">🎤 Thu Âm Part 2 (AI Chấm)</button>' +
             '<button type="button" class="g6-spk-mini-btn is-vi" onclick="window.g6ReplayOwnVoice()">🎧 Nghe Lại Giọng Em</button>' +
             '<button type="button" class="g6-spk-mini-btn" onclick="window._sayG6(\'' + safeP2 + '\',0.90)">🔊 Nghe Mẫu Band 8.5</button>' +
             '<button type="button" class="g6-spk-mini-btn is-stop" onclick="window.stopG6Audio()">⏹️ Dừng</button>' +
@@ -691,7 +691,7 @@
           '<ul style="margin:0 0 8px 18px;font-size:13.5px;font-weight:700;">' + (vs.part1.qs2 || []).map(function(q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul>' +
           '<div style="font-size:12.5px;color:#0f766e;background:#fff;padding:7px 9px;border-radius:8px;margin-bottom:8px;"><b>💡 Mẹo ăn điểm B2:</b> ' + esc(vs.part1.sample_tips) + '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-            '<button type="button" class="g6-spk-mini-btn is-mic" onclick="startG6SpeechCheck(\'\',\'g6-free-transcript\')">🎙️ Thu âm Part 1</button>' +
+            '<button type="button" class="g6-spk-mini-btn is-mic" onclick="startG6SpeechCheck(\'\',\'g6-free-transcript\')">🎤 Thu âm Part 1</button>' +
             '<button type="button" class="g6-spk-mini-btn is-vi" onclick="window.g6ReplayOwnVoice()">🎧 Nghe Lại Giọng Em</button>' +
           '</div><div id="g6-free-transcript" style="display:none;margin-top:8px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px;"></div></div>';
       } else if (p === 2 && vs.part2) {
@@ -699,13 +699,13 @@
         window._ltaCueSampleRef = String(vs.part2.sample || '');
         vbody = '<div style="background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:12px;">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
-            '<div style="font-weight:900;color:#92400e;font-size:14.5px;flex:1;min-width:200px;">🧭 Situation: ' + esc(vs.part2.situation) + '</div>' +
+            '<div style="font-weight:900;color:#92400e;font-size:14.5px;flex:1;min-width:200px;">🎯 Situation: ' + esc(vs.part2.situation) + '</div>' +
             '<div style="background:#f5f3ff;border:2px solid #8b5cf6;border-radius:11px;padding:6px 11px;text-align:center;">' +
               '<div id="ielts-cue-phase" style="font-size:10.8px;font-weight:800;color:#6d28d9;">⏱️ 1p Chuẩn bị → 2p Thảo luận</div>' +
               '<div id="ielts-cue-timer" style="font-size:22px;font-weight:900;color:#5b21b6;">01:00</div>' +
               '<div style="display:flex;gap:4px;justify-content:center;margin-top:3px;">' +
                 '<button type="button" onclick="window.ltaCueTimerAction(\'prep\')" style="background:#0ea5e9;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer;">⏱️ 1p</button>' +
-                '<button type="button" onclick="window.ltaCueTimerAction(\'speak\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer;">🎙️ 2p</button>' +
+                '<button type="button" onclick="window.ltaCueTimerAction(\'speak\')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer;">🎤 2p</button>' +
                 '<button type="button" onclick="window.ltaCueTimerAction(\'stop\')" style="background:#e2e8f0;color:#334155;border:none;border-radius:6px;padding:3px 6px;font-size:11px;font-weight:800;cursor:pointer;">⏹️</button>' +
               '</div>' +
             '</div>' +
@@ -721,7 +721,7 @@
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' +
             '<button type="button" class="g6-spk-mini-btn" onclick="window._sayG6(\'' + safeV2 + '\',0.90)">🔊 Nghe Mẫu B2</button>' +
             '<button type="button" class="g6-spk-mini-btn is-stop" onclick="window.stopG6Audio()">⏹️ Dừng</button>' +
-            '<button type="button" class="g6-spk-mini-btn is-mic" onclick="startG6SpeechCheck(\'' + safeV2 + '\',\'g6-spk-result\')">🎙️ Thu Âm Part 2 (AI Chấm)</button>' +
+            '<button type="button" class="g6-spk-mini-btn is-mic" onclick="startG6SpeechCheck(\'' + safeV2 + '\',\'g6-spk-result\')">🎤 Thu Âm Part 2 (AI Chấm)</button>' +
             '<button type="button" class="g6-spk-mini-btn is-vi" onclick="window.g6ReplayOwnVoice()">🎧 Nghe Lại Giọng Em</button>' +
           '</div>' +
           '<details open style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:9px;padding:8px 10px;"><summary style="font-weight:800;color:#15803d;cursor:pointer;">📖 Bài Mẫu Chọn 1 – Bác Bỏ 2 (B2)</summary><p style="font-size:13.5px;line-height:1.65;margin:6px 0 4px;">' + esc(vs.part2.sample) + '</p><p style="font-size:12.5px;color:#475569;margin:0;">🇻🇳 ' + esc(vs.part2.vi) + '</p></details></div>';
@@ -740,7 +740,7 @@
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' +
             '<button type="button" class="g6-spk-mini-btn" onclick="window._sayG6(\'' + safeV3 + '\',0.90)">🔊 Nghe Mẫu B2</button>' +
             '<button type="button" class="g6-spk-mini-btn is-stop" onclick="window.stopG6Audio()">⏹️ Dừng</button>' +
-            '<button type="button" class="g6-spk-mini-btn is-mic" onclick="startG6SpeechCheck(\'' + safeV3 + '\',\'g6-spk-result\')">🎙️ Thu Âm Part 3 (AI Chấm)</button>' +
+            '<button type="button" class="g6-spk-mini-btn is-mic" onclick="startG6SpeechCheck(\'' + safeV3 + '\',\'g6-spk-result\')">🎤 Thu Âm Part 3 (AI Chấm)</button>' +
             '<button type="button" class="g6-spk-mini-btn is-vi" onclick="window.g6ReplayOwnVoice()">🎧 Nghe Lại Giọng Em</button>' +
           '</div>' +
           '<details open style="background:#fff;border:1.5px solid #86efac;border-radius:9px;padding:8px 10px;"><summary style="font-weight:800;color:#15803d;cursor:pointer;">📖 Bài Nói Mẫu Part 3 (B2)</summary><p style="font-size:13.5px;line-height:1.65;margin:6px 0 4px;">' + esc(vs.part3.sample) + '</p><p style="font-size:12.5px;color:#475569;margin:0;">🇻🇳 ' + esc(vs.part3.vi) + '</p></details></div>';

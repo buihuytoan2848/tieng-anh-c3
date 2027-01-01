@@ -285,7 +285,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;">' +
         '<button type="button" class="fwa-sample-btn" onclick="window.ltaFwaLoadSample(\'' + p + '\',1)">📝 Ví dụ mẫu 1 (TikTok &amp; Học tập)</button>' +
         '<button type="button" class="fwa-sample-btn" onclick="window.ltaFwaLoadSample(\'' + p + '\',2)">📝 Ví dụ mẫu 2 (AI &amp; Giáo dục)</button>' +
-        '<button type="button" class="fwa-sample-btn" onclick="window.ltaFwaLoadSample(\'' + p + '\',0)">🧹 Xóa trắng</button>' +
+        '<button type="button" class="fwa-sample-btn" onclick="window.ltaFwaLoadSample(\'' + p + '\',0)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px;"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>Xóa trắng</button>' +
       '</div>' +
       '<textarea id="' + p + '-editor" class="fwa-ta" rows="6" oninput="window.ltaFwaUpdateCounter(\'' + p + '\')" placeholder="Nhập hoặc dán đoạn văn tiếng Anh của em vào đây...&#10;VD: Nowadays, many kids spend a lot of time on TikTok. I think it is very bad for their study."></textarea>' +
       '<div class="fwa-stats">' +

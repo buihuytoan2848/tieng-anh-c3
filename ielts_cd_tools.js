@@ -1,20 +1,29 @@
 // ============================================================================
-// ielts_cd_tools.js (v106)
+// ielts_cd_tools.js (v108)
 // Computer-Delivered IELTS Suite (IDP / British Council Standard) for LuyenTiengAnh365.com:
 //   1. Split-Screen Reading (>=768px dual 75vh scroll columns | <768px 2 quick tabs)
-//      + Text Highlighter (🖍️ Tô vàng từ khóa / 🧹 Xóa tô màu)
-//      + Evidence Locator (🔍 Xem Dẫn Chứng Trong Bài -> auto-scroll + emerald flash)
-//      + Pinned Question Palette (1..N) & Review Flagging (🚩 Gắm cờ xem lại)
-//   2. Multi-Accent Voice Switcher (🇬🇧 en-GB | 🇦🇺 en-AU | 🇺🇸 en-US)
-//      + Listening Dictation Mode (✍️ Nghe Chép Chính Tả — word-by-word green/red diff)
+//      + Text Highlighter (SVG Tô vàng từ khóa / Xóa tô màu)
+//      + Evidence Locator (Xem Dẫn Chứng Trong Bài -> auto-scroll + emerald flash)
+//      + Pinned Question Palette (1..N) & Review Flagging (Gắm cờ xem lại)
+//   2. Multi-Accent Voice Switcher (UK en-GB | AU en-AU | US en-US)
+//      + Compact Single-Row Dictation + Accent Toolbar (Zero Answer Spoilers)
 //   3. AI Examiner Virtual Interview (Full 3 Parts: P1 -> P2 Cue 1m/2m -> P3)
 //      + WPM (Words Per Minute) + Filler Word Alert (um, uh, like) + Own Voice Replay
 //   4. 1-Tap Purple Lexical Upgrader (Writing Lab & Free Writing AI)
-//      + Band 8.0+ Paraphrase Bank & 3-Min Matching Mini-Test (⏱️ 03:00)
+//      + Band 8.0+ Paraphrase Bank & 3-Min Matching Mini-Test (03:00)
 //      + IELTS Mock Certificate PNG Export (html2canvas)
 // ============================================================================
 (function() {
   'use strict';
+
+  // Crisp inline SVG icons (zero tofu boxes across Windows / Android / iOS)
+  var SVG_HL = '<svg class="icd-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  var SVG_ERASE = '<svg class="icd-svg-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+  var SVG_VOICE = '<svg class="icd-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  var SVG_GRID = '<svg class="icd-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+  var SVG_PEN = '<svg class="icd-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+  var SVG_MIC = '<svg class="icd-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>';
+  var SVG_SPARK = '<svg class="icd-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>';
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -101,10 +110,19 @@
       '.icd-pal-num.is-ans { background:#16a34a; border-color:#15803d; color:#fff; }',
       '.icd-pal-num.is-flagged { border:2.5px solid #f97316 !important; box-shadow:0 0 0 2px rgba(249,115,22,0.28); }',
       '.icd-ev-btn { display:inline-flex; align-items:center; gap:4px; margin-top:6px; padding:4px 10px; border-radius:8px; border:1.5px solid #10b981; background:#ecfdf5; color:#065f46; font-size:11.6px; font-weight:800; cursor:pointer; }',
-      /* 2. Multi-Accent Selector & Dictation */
-      '.icd-accent-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:7px 10px; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:11px; margin-bottom:9px; font-size:12px; font-weight:800; color:#1e3a8a; }',
-      '.icd-acc-btn { padding:4px 10px; border-radius:8px; border:1.5px solid #93c5fd; background:#fff; color:#1e40af; font-size:11.8px; font-weight:800; cursor:pointer; }',
-      '.icd-acc-btn.is-active { background:#1d4ed8; border-color:#1e3a8a; color:#fff; }',
+      /* 2. Multi-Accent Selector & Compact Single-Row Dictation Toolbar */
+      '.icd-svg-ico { display:inline-block; vertical-align:-2px; flex-shrink:0; margin-right:4px; }',
+      '.icd-accent-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:7px 10px; background:linear-gradient(135deg,#eff6ff,#e0f2fe); border:1.5px solid #93c5fd; border-radius:11px; margin-bottom:9px; font-size:12px; font-weight:800; color:#1e3a8a; }',
+      '.icd-compact-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:linear-gradient(135deg,#f0f9ff,#e0f2fe); border:1.5px solid #38bdf8; border-bottom:3.5px solid #0284c7; border-radius:12px; margin-bottom:10px; }',
+      '.icd-compact-left { display:flex; align-items:center; gap:7px; flex:1 1 210px; min-width:0; }',
+      '.icd-compact-sel { flex:1; min-width:140px; max-width:340px; padding:6px 10px; border-radius:9px; border:1.5px solid #0284c7; background:#ffffff; color:#0f172a; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.4px; cursor:pointer; }',
+      '.icd-compact-acc { display:inline-flex; align-items:center; gap:5px; flex-wrap:nowrap; }',
+      '.icd-acc-btn { display:inline-flex; align-items:center; gap:4px; padding:5px 10px; border-radius:8px; border:1.5px solid #93c5fd; border-bottom:2.5px solid #60a5fa; background:#fff; color:#1e40af; font-family:"Plus Jakarta Sans",sans-serif; font-size:11.6px; font-weight:800; cursor:pointer; white-space:nowrap; }',
+      '.icd-acc-btn.is-active { background:linear-gradient(135deg,#0284c7,#1d4ed8); border-color:#38bdf8; border-bottom-color:#1e3a8a; color:#fff; }',
+      '.icd-acc-tag { display:inline-flex; align-items:center; justify-content:center; padding:1px 5px; border-radius:5px; font-size:10px; font-weight:900; background:#dbeafe; color:#1e3a8a; letter-spacing:0.3px; }',
+      '.icd-acc-btn.is-active .icd-acc-tag { background:rgba(255,255,255,0.24); color:#ffffff; }',
+      '.icd-dot-ok { display:inline-block; width:10px; height:10px; border-radius:3px; background:#16a34a; vertical-align:-1px; margin-right:3px; }',
+      '.icd-dot-fl { display:inline-block; width:10px; height:10px; border-radius:3px; background:#f97316; vertical-align:-1px; margin-right:3px; }',
       '.icd-dict-card { background:#fff; border:2px solid #bae6fd; border-left:5px solid #0284c7; border-radius:12px; padding:11px 12px; margin-bottom:9px; }',
       '.icd-diff-ok { background:#dcfce7; color:#14532d; padding:1px 5px; border-radius:5px; font-weight:800; margin:2px; display:inline-block; }',
       '.icd-diff-bad { background:#fee2e2; color:#b91c1c; padding:1px 5px; border-radius:5px; font-weight:800; text-decoration:line-through; margin:2px; display:inline-block; }',
@@ -136,7 +154,10 @@
       'body.edtech-dark .icd-q-col, body.edtech-dark .icd-dict-card, body.edtech-dark .icd-wpm-card, body.edtech-dark .icd-purple-preview, body.edtech-dark .icd-purple-menu, body.edtech-dark .icd-pm-tile:not(.is-ok):not(.is-sel) { background:#0f172a; color:#f1f5f9; border-color:#475569; }',
       'body.edtech-dark .icd-passage-body { color:#f1f5f9; }',
       'body.edtech-dark .icd-palette-bar { background:rgba(15,23,42,0.96); border-color:#38bdf8; }',
-      'body.edtech-dark .icd-accent-bar { background:#1e293b; border-color:#38bdf8; color:#bae6fd; }',
+      'body.edtech-dark .icd-accent-bar, body.edtech-dark .icd-compact-bar { background:linear-gradient(135deg,#0f172a,#1e293b); border-color:#38bdf8; color:#bae6fd; box-shadow:0 0 12px rgba(56,189,248,0.16); }',
+      'body.edtech-dark .icd-compact-sel { background:#0f172a; color:#f1f5f9; border-color:#38bdf8; }',
+      'body.edtech-dark .icd-acc-btn:not(.is-active) { background:#1e293b; color:#e2e8f0; border-color:#475569; }',
+      'body.edtech-dark .icd-acc-btn:not(.is-active) .icd-acc-tag { background:#334155; color:#bae6fd; }',
       'body.edtech-dark .icd-exam-shell { background:linear-gradient(160deg,#1e1b4b,#0f172a); border-color:#8b5cf6; }',
       'body.edtech-dark .icd-purple-box { background:#2e1065; border-color:#a855f7; }',
       /* Mobile Responsive (< 768px) */
@@ -158,14 +179,14 @@
     injectCdStyles();
     var cur = window.ltaIeltsAccent || 'en-GB';
     var opts = [
-      ['en-GB', '🇬🇧 Anh - Anh (en-GB)'],
-      ['en-AU', '🇦🇺 Anh - Úc (en-AU)'],
-      ['en-US', '🇺🇸 Anh - Mỹ (en-US)']
+      ['en-GB', 'UK', 'Anh - Anh'],
+      ['en-AU', 'AU', 'Anh - Úc'],
+      ['en-US', 'US', 'Anh - Mỹ']
     ];
     return '<div class="icd-accent-bar">' +
-      '<span>🗣️ Giọng Giám khảo:</span>' +
+      '<span style="display:inline-flex;align-items:center;">' + SVG_VOICE + 'Giọng Giám khảo:</span>' +
       opts.map(function(o) {
-        return '<button type="button" class="icd-acc-btn' + (cur === o[0] ? ' is-active' : '') + '" data-acc="' + o[0] + '" onclick="window.icdSetAccent(\'' + o[0] + '\')">' + o[1] + '</button>';
+        return '<button type="button" class="icd-acc-btn' + (cur === o[0] ? ' is-active' : '') + '" data-acc="' + o[0] + '" onclick="window.icdSetAccent(\'' + o[0] + '\')"><span class="icd-acc-tag">' + o[1] + '</span>' + o[2] + '</button>';
       }).join('') +
     '</div>';
   };
@@ -211,8 +232,8 @@
     pop = document.createElement('div');
     pop.id = 'icd-hl-pop';
     pop.innerHTML =
-      '<button type="button" id="icd-hl-apply" onclick="window.icdApplyHighlight()">🖍️ Tô vàng từ khóa</button>' +
-      '<button type="button" class="is-clr" onclick="window.icdClearSelectionHighlight()">🧹 Xóa tô màu</button>';
+      '<button type="button" id="icd-hl-apply" onclick="window.icdApplyHighlight()">' + SVG_HL + 'Tô vàng từ khóa</button>' +
+      '<button type="button" class="is-clr" onclick="window.icdClearSelectionHighlight()">' + SVG_ERASE + 'Xóa tô màu</button>';
     document.body.appendChild(pop);
 
     document.addEventListener('mouseup', function() { setTimeout(checkReadingSelection, 30); });
@@ -405,8 +426,8 @@
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding-bottom:8px;margin-bottom:9px;border-bottom:1.5px dashed #fcd34d;">' +
             '<strong style="font-size:13.5px;color:#92400e;">📖 ' + esc(title) + '</strong>' +
             '<div style="display:flex;gap:5px;align-items:center;">' +
-              '<span style="font-size:11px;font-weight:700;color:#b45309;">🖍️ Bôi đen chữ để tô vàng</span>' +
-              '<button type="button" onclick="window.icdClearAllHighlights(\'' + prefix + '\')" style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:3px 7px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">🧹 Xóa tô màu</button>' +
+              '<span style="font-size:11px;font-weight:700;color:#b45309;display:inline-flex;align-items:center;">' + SVG_HL + 'Bôi đen chữ để tô vàng</span>' +
+              '<button type="button" onclick="window.icdClearAllHighlights(\'' + prefix + '\')" style="display:inline-flex;align-items:center;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:3px 7px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">' + SVG_ERASE + 'Xóa tô màu</button>' +
             '</div>' +
           '</div>' +
           '<div id="' + prefix + '_passage_body" class="icd-passage-body"><p style="margin:0 0 11px;">' + passHtml + '</p></div>' +
@@ -417,9 +438,9 @@
         '</div>' +
       '</div>' +
       '<div class="icd-palette-bar" id="' + prefix + '_palette">' +
-        '<span style="font-size:11.6px;font-weight:900;color:#0369a1;">🧭 Bảng Câu Hỏi:</span>' +
+        '<span style="font-size:11.6px;font-weight:900;color:#0369a1;display:inline-flex;align-items:center;">' + SVG_GRID + 'Bảng Câu Hỏi:</span>' +
         palNums +
-        '<span style="margin-left:auto;font-size:11px;font-weight:700;color:#64748b;">🟩 Đã làm • 🟧🚩 Gắm cờ xem lại</span>' +
+        '<span style="margin-left:auto;font-size:11px;font-weight:700;color:#64748b;"><span class="icd-dot-ok"></span>Đã làm • <span class="icd-dot-fl"></span>🚩 Gắm cờ xem lại</span>' +
       '</div>' +
     '</div>';
   };
@@ -489,18 +510,39 @@
     if (!list.length) return '<div style="padding:12px;">Chưa có dữ liệu Dictation cho chặng này.</div>';
     var idx = (window.icdState.dictIdx || 0) % list.length;
     var dr = list[idx];
-    var nav = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
-      list.map(function(d, i) {
-        return '<button type="button" class="i3-drill-btn' + (i === idx ? ' is-active' : '') + '" onclick="window.icdSelectDictIdx(' + i + ')">✍️ Dictation 0' + (i + 1) + '</button>';
-      }).join('') +
-    '</div>';
+    var curAcc = window.ltaIeltsAccent || 'en-GB';
+    var accOpts = [
+      ['en-GB', 'UK'],
+      ['en-AU', 'AU'],
+      ['en-US', 'US']
+    ];
+    // Single compact horizontal toolbar: Dictation 01..03 selector + UK/AU/US accents on ONE row
+    var compactBar =
+      '<div class="icd-compact-bar" id="icd-dict-compact-bar">' +
+        '<div class="icd-compact-left">' +
+          '<span style="display:inline-flex;align-items:center;font-size:12px;font-weight:900;color:#0369a1;white-space:nowrap;">' + SVG_PEN + 'Bài Dictation:</span>' +
+          '<select id="icd-dict-select" class="icd-compact-sel" onchange="window.icdSelectDictIdx(this.value)" aria-label="Chọn bài Dictation">' +
+            list.map(function(d, i) {
+              var shortT = String(d.title || ('Dictation 0' + (i + 1))).replace(/^Dictation\s*0?\d+\s*[—–-]\s*/i, '');
+              return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>Dictation 0' + (i + 1) + ' — ' + esc(shortT) + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+        '<div class="icd-compact-acc">' +
+          '<span style="display:inline-flex;align-items:center;font-size:11.6px;font-weight:800;color:#0369a1;white-space:nowrap;">' + SVG_VOICE + 'Giọng:</span>' +
+          accOpts.map(function(o) {
+            return '<button type="button" class="icd-acc-btn' + (curAcc === o[0] ? ' is-active' : '') + '" data-acc="' + o[0] + '" onclick="window.icdSetAccent(\'' + o[0] + '\')" title="Giọng ' + o[0] + '"><span class="icd-acc-tag">' + o[1] + '</span></button>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+
     var linesHtml = (dr.lines || []).map(function(ln, i) {
       var safeTxt = String(ln.text || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       var savedVal = window.icdState.dictInputs[dr.id + '_' + i] || '';
       var savedRes = window.icdState.dictResults[dr.id + '_' + i] || '';
       return '<div class="icd-dict-card">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
-          '<strong style="font-size:13px;color:#0369a1;">🎧 Câu ' + (i + 1) + '/5 — ' + esc(ln.hint) + '</strong>' +
+          '<strong class="icd-dict-hint-title" style="font-size:13px;color:#0369a1;">🎧 Câu ' + (i + 1) + '/5 — ' + esc(ln.hint) + '</strong>' +
           '<div style="display:flex;flex-wrap:wrap;gap:5px;">' +
             '<button type="button" onclick="window.icdSpeakText(\'' + safeTxt + '\',0.92)" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11.8px;cursor:pointer;">▶️ Nghe chuẩn</button>' +
             '<button type="button" onclick="window.icdSpeakText(\'' + safeTxt + '\',0.72)" style="background:#f59e0b;color:#fff;border:none;border-bottom:3px solid #b45309;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11.8px;cursor:pointer;">🐢 Chậm 0.72x</button>' +
@@ -508,16 +550,15 @@
           '</div>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
-          '<input id="icd-dict-inp-' + dr.id + '-' + i + '" type="text" value="' + esc(savedVal) + '" placeholder="Gõ chính xác câu em vừa nghe (tên riêng, số, ngày tháng)..." style="flex:1;min-width:220px;padding:8px 10px;border:1.5px solid #7dd3fc;border-radius:9px;font-family:\'Lexend\',sans-serif;font-size:13.2px;" />' +
+          '<input id="icd-dict-inp-' + dr.id + '-' + i + '" type="text" value="' + esc(savedVal) + '" placeholder="Gõ chính xác câu em vừa nghe (chỉ hiện đáp án sau khi bấm Kiểm Tra)..." style="flex:1;min-width:220px;padding:8px 10px;border:1.5px solid #7dd3fc;border-radius:9px;font-family:\'Lexend\',sans-serif;font-size:13.2px;" />' +
           '<button type="button" class="icd-dict-check-btn" onclick="window.icdCheckDictLine(\'' + dr.id + '\',' + i + ',\'' + safeTxt + '\')" style="background:#16a34a;color:#fff;border:none;border-bottom:3px solid #15803d;padding:8px 13px;border-radius:9px;font-weight:800;font-size:12.2px;cursor:pointer;">✅ Kiểm Tra Chính Tả</button>' +
         '</div>' +
         '<div id="icd-dict-res-' + dr.id + '-' + i + '" style="display:' + (savedRes ? 'block' : 'none') + ';margin-top:7px;padding:8px 10px;background:#f8fafc;border-radius:9px;border:1px solid #cbd5e1;">' + savedRes + '</div>' +
       '</div>';
     }).join('');
     return '<div>' +
-      window.icdRenderAccentBar() +
-      nav +
-      '<div style="font-size:13.5px;font-weight:800;color:#0369a1;margin-bottom:8px;">✍️ [' + esc(dr.id) + '] ' + esc(dr.title) + ' (' + esc(bandLabel) + ')</div>' +
+      compactBar +
+      '<div style="font-size:13.2px;font-weight:800;color:#0369a1;margin-bottom:8px;">✍️ [' + esc(dr.id) + '] ' + esc(dr.title) + ' (' + esc(bandLabel) + ')</div>' +
       linesHtml +
     '</div>';
   };
@@ -560,7 +601,7 @@
             st.exP2Phase = 'speak';
             st.exSecLeft = 120;
             var ph = document.getElementById('icd-ex-p2-phase');
-            if (ph) ph.textContent = '🎙️ GIAI ĐOẠN 2: NÓI & GHI ÂM (02:00)';
+            if (ph) ph.textContent = '🎤 GIAI ĐOẠN 2: NÓI & GHI ÂM (02:00)';
             window.icdSpeakText('Your one minute preparation time is up. Please begin speaking now.', 0.92, 'en-GB');
           } else {
             stopExTimer();
@@ -574,7 +615,7 @@
   window.icdExAskAndRecord = function(questionText, refSample, stageKey) {
     var st = window.icdState;
     var statusEl = document.getElementById('icd-ex-live-status');
-    if (statusEl) statusEl.innerHTML = '<span style="color:#4338ca;">🇬🇧 Giám khảo đang đọc câu hỏi bằng giọng Anh - Anh...</span>';
+    if (statusEl) statusEl.innerHTML = '<span style="color:#4338ca;">[UK] Giám khảo đang đọc câu hỏi bằng giọng Anh - Anh...</span>';
     window.icdSpeakText(questionText, 0.92, 'en-GB', function() {
       st.exRecStartMs = Date.now();
       // Try MediaRecorder for own-voice replay
@@ -658,10 +699,10 @@
       var safeS1 = String(q1.sample || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       stageContent =
         '<div style="background:#fff;border:1.5px solid #c4b5fd;border-radius:12px;padding:11px;">' +
-          '<div style="font-size:11.8px;font-weight:900;color:#6d28d9;">🇬🇧 PART 1 — PHỎNG VẤN MỞ ĐẦU (GIỌNG ANH - ANH)</div>' +
+          '<div style="font-size:11.8px;font-weight:900;color:#6d28d9;">🎯 PART 1 — PHỎNG VẤN MỞ ĐẦU (GIỌNG ANH - ANH • UK)</div>' +
           '<div style="font-size:15px;font-weight:800;margin:5px 0;">Examiner: "' + esc(q1.q) + '"</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">' +
-            '<button type="button" class="i3-cta-btn" onclick="window.icdExAskAndRecord(\'' + safeQ1 + '\',\'' + safeS1 + '\',\'p1\')">🎙️ Giám Khảo Hỏi &amp; Bật Micro Tự Động</button>' +
+            '<button type="button" class="i3-cta-btn" onclick="window.icdExAskAndRecord(\'' + safeQ1 + '\',\'' + safeS1 + '\',\'p1\')">' + SVG_MIC + 'Giám Khảo Hỏi &amp; Bật Micro Tự Động</button>' +
             '<button type="button" onclick="window.icdExReplayVoice()" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;padding:8px 12px;border-radius:10px;font-weight:800;font-size:12.2px;cursor:pointer;">🎧 Nghe Lại Giọng Em</button>' +
             '<button type="button" class="i3-cta-btn is-amber" onclick="window.icdExStartStage(2,\'' + esc(sDr.id) + '\')">➡️ Chuyển Sang Part 2 (Cue Card 1p/2p)</button>' +
           '</div>' +
@@ -672,14 +713,14 @@
       stageContent =
         '<div style="background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:11px;">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-            '<div><div id="icd-ex-p2-phase" style="font-size:11.8px;font-weight:900;color:#b45309;">' + (st.exP2Phase === 'prep' ? '⏱️ GIAI ĐOẠN 1: 01:00 CHUẨN BỊ GHI NHÁP' : '🎙️ GIAI ĐOẠN 2: 02:00 NÓI &amp; GHI ÂM') + '</div>' +
+            '<div><div id="icd-ex-p2-phase" style="font-size:11.8px;font-weight:900;color:#b45309;">' + (st.exP2Phase === 'prep' ? '⏱️ GIAI ĐOẠN 1: 01:00 CHUẨN BỊ GHI NHÁP' : '🎤 GIAI ĐOẠN 2: 02:00 NÓI &amp; GHI ÂM') + '</div>' +
             '<div style="font-size:15px;font-weight:900;color:#0f172a;margin-top:2px;">' + esc(p2.cue) + '</div></div>' +
             '<div id="icd-ex-p2-timer" style="font-size:26px;font-weight:900;color:#7c3aed;background:#f5f3ff;border:2px solid #8b5cf6;border-radius:11px;padding:4px 12px;">' + fmtMMSS(st.exSecLeft) + '</div>' +
           '</div>' +
           '<ul style="margin:6px 0 8px 18px;font-size:13px;font-weight:700;">' + (p2.bullets || []).map(function(b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' +
           '<textarea id="icd-ex-p2-notes" rows="2" placeholder="Ghi chú nhanh từ khóa trong 1 phút chuẩn bị..." style="width:100%;box-sizing:border-box;padding:7px 9px;border:1.5px solid #fcd34d;border-radius:8px;font-family:\'Lexend\',sans-serif;font-size:13px;margin-bottom:8px;"></textarea>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-            '<button type="button" class="i3-cta-btn is-rose" onclick="window.icdExAskAndRecord(\'' + safeCue + '\',\'' + safeS2 + '\',\'p2\')">🎙️ Bắt Đầu Nói Part 2 Ngay</button>' +
+            '<button type="button" class="i3-cta-btn is-rose" onclick="window.icdExAskAndRecord(\'' + safeCue + '\',\'' + safeS2 + '\',\'p2\')">' + SVG_MIC + 'Bắt Đầu Nói Part 2 Ngay</button>' +
             '<button type="button" onclick="window.icdExReplayVoice()" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;padding:8px 12px;border-radius:10px;font-weight:800;font-size:12.2px;cursor:pointer;">🎧 Nghe Lại Giọng Em</button>' +
             '<button type="button" class="i3-cta-btn is-amber" onclick="window.icdExStartStage(3,\'' + esc(sDr.id) + '\')">➡️ Chuyển Sang Part 3 (Tranh Biện)</button>' +
           '</div>' +
@@ -690,11 +731,11 @@
       var safeS3 = String(q3.idea_en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       stageContent =
         '<div style="background:#fff;border:1.5px solid #c4b5fd;border-radius:12px;padding:11px;">' +
-          '<div style="font-size:11.8px;font-weight:900;color:#6d28d9;">🇬🇧 PART 3 — THẢO LUẬN &amp; TRANH BIỆN CHUYÊN SÂU</div>' +
+          '<div style="font-size:11.8px;font-weight:900;color:#6d28d9;">🎯 PART 3 — THẢO LUẬN &amp; TRANH BIỆN CHUYÊN SÂU (UK)</div>' +
           '<div style="font-size:15px;font-weight:800;margin:5px 0;">Examiner: "' + esc(q3.q) + '"</div>' +
           '<div style="font-size:12.5px;color:#475569;margin-bottom:8px;">💡 Gợi ý hướng lập luận: ' + esc(q3.idea_en) + '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-            '<button type="button" class="i3-cta-btn" onclick="window.icdExAskAndRecord(\'' + safeQ3 + '\',\'' + safeS3 + '\',\'p3\')">🎙️ Giám Khảo Hỏi Part 3 &amp; Thu Âm</button>' +
+            '<button type="button" class="i3-cta-btn" onclick="window.icdExAskAndRecord(\'' + safeQ3 + '\',\'' + safeS3 + '\',\'p3\')">' + SVG_MIC + 'Giám Khảo Hỏi Part 3 &amp; Thu Âm</button>' +
             '<button type="button" onclick="window.icdExReplayVoice()" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;padding:8px 12px;border-radius:10px;font-weight:800;font-size:12.2px;cursor:pointer;">🎧 Nghe Lại Giọng Em</button>' +
             '<button type="button" class="i3-cta-btn is-green" onclick="window.icdExStartStage(1,\'' + esc(sDr.id) + '\')">🔄 Phỏng Vấn Lại Từ Part 1</button>' +
           '</div>' +
@@ -776,7 +817,7 @@
     if (cursor < text.length) parts.push(esc(text.slice(cursor)));
 
     return '<div class="icd-purple-box" id="' + esc(mountId) + '_purple_wrap">' +
-      '<div style="font-weight:900;font-size:13.2px;color:#6b21a8;margin-bottom:6px;">🟣 Nâng Cấp Từ Vựng Học Thuật 1 Chạm (Phát hiện ' + hits.length + ' cụm cơ bản — Bấm vào từ tô tím để thay thế trực tiếp):</div>' +
+      '<div style="font-weight:900;font-size:13.2px;color:#6b21a8;margin-bottom:6px;display:flex;align-items:center;">' + SVG_SPARK + 'Nâng Cấp Từ Vựng Học Thuật 1 Chạm (Phát hiện ' + hits.length + ' cụm cơ bản — Bấm vào từ tô tím để thay thế trực tiếp):</div>' +
       '<div class="icd-purple-preview">' + parts.join('') + '</div>' +
       '<div id="' + esc(mountId) + '_purple_menu" class="icd-purple-menu" style="display:none;"></div>' +
     '</div>';
