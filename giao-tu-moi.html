@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề Luyện Từ Mới Tổng Hợp (6 Kỹ Năng &amp; Xuất PDF 1 Lần)</title>
+<link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
+<script src="data_thcs.js"></script>
+<script src="custom_vocab_pack.js?v=32"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 45px; }
+  .hero { background: linear-gradient(135deg, #065f46, #047857, #059669); color: #fff; text-align: center; padding: 15px 12px; }
+  .hero h1 { font-size: 18.5px; margin-bottom: 4px; }
+  .wrap { max-width: 980px; margin: 12px auto; padding: 0 12px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
+  .sec-head { font-size: 15.5px; font-weight: 800; color: #065f46; border-bottom: 2px solid #d1fae5; padding-bottom: 6px; margin-bottom: 10px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
+  .t-pill { border: none; padding: 8px 14px; border-radius: 99px; font-weight: 800; font-size: 13px; cursor: pointer; background: #fff; color: #334155; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .t-pill.active { background: #059669; color: #fff; }
+  .inp, .area { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 9px 11px; font-size: 14px; outline: none; margin-top: 4px; }
+  .area { min-height: 115px; line-height: 1.5; }
+  .btn { border: none; padding: 9px 14px; border-radius: 9px; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff; }
+  .btn-green { background: #059669; } .btn-blue { background: #2563eb; } .btn-red { background: #dc2626; } .btn-purple { background: #7e22ce; }
+  .row-box { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px; margin-bottom: 9px; background: #f8fafc; }
+  .tile { display: inline-block; padding: 7px 11px; margin: 3px; border-radius: 8px; border: 1.5px solid #0284c7; background: #e0f2fe; color: #0369a1; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .tile:disabled { opacity: 0.35; cursor: default; }
+  .wf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  @media (max-width: 600px) { .wf-grid { grid-template-columns: repeat(2, 1fr); } }
+  .wb-chip { display: inline-block; background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; font-weight: 800; padding: 4px 10px; border-radius: 99px; margin: 3px; font-size: 13px; }
+  .opt-btn { display: block; width: 100%; text-align: left; padding: 8px 12px; margin: 5px 0; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #fff; font-weight: 700; cursor: pointer; }
+  @media print { body * { visibility: hidden !important; } #pdf-report-sheet, #pdf-report-sheet * { visibility: visible !important; } #pdf-report-sheet { position: fixed; left: 0; top: 0; width: 100%; background: #fff !important; } .no-print { display: none !important; } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="pdf_zalo_1tap.js?v=1" defer></script>
+</head>
+<body>
+<div id="app-nav"></div>
+<header class="hero">
+  <h1>📝 Đề Luyện Từ Mới Tổng Hợp (6 Phần Liền Mạch &amp; Xuất PDF 1 Lần)</h1>
+  <p>Tối đa 8 từ/link • Nghe &amp; Ghép chữ • Đọc AI • Họ từ V2/V3 • Đặt câu • Điền 8–10 câu • Trắc nghiệm</p>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="t-pill active" id="tab-study" onclick="switchView('study', this)">🎒 Đề Bài Học Sinh Làm</button>
+    <button class="t-pill" id="tab-teacher" onclick="switchView('teacher', this)">👩‍🏫 Giáo Viên Soạn Đề &amp; Tạo Link</button>
+  </div>
+
+  <div id="view-teacher" style="display:none;">
+    <div class="card">
+      <h3 style="color:#065f46;margin-bottom:8px;">👩‍🏫 Soạn Đề Từ Mới (Tối Đa 8 Từ / Cụm Từ)</h3>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+        <div><label style="font-size:12.5px;font-weight:700;">Tên bài học:</label><input id="tc-title" class="inp" value="Unit 10: Từ mới trọng tâm"></div>
+        <div><label style="font-size:12.5px;font-weight:700;">Mã lớp:</label><input id="tc-cls" class="inp" value="7A"></div>
+      </div>
+      <div style="margin-top:10px;padding:10px;background:#f0fdf4;border-radius:10px;border:1px solid #bbf7d0;">
+        <div style="font-size:13px;font-weight:800;color:#166534;margin-bottom:6px;">☑️ Tích chọn các phần có trong đề thi của học sinh:</div>
+        <label style="display:block;margin:4px 0;font-size:13.5px;"><input type="checkbox" class="tk-chk" value="1" checked> Phần 1. Nghe &amp; Xếp chữ cái nhớ mặt từ</label>
+        <label style="display:block;margin:4px 0;font-size:13.5px;"><input type="checkbox" class="tk-chk" value="2" checked> Phần 2. Luyện đọc phát âm AI (Được đọc nhiều lần nâng điểm)</label>
+        <label style="display:block;margin:4px 0;font-size:13.5px;"><input type="checkbox" class="tk-chk" value="3" checked> Phần 3. Ghi Họ từ (N / V / Adj / Adv) &amp; Động từ V2 / V3</label>
+        <label style="display:block;margin:4px 0;font-size:13.5px;"><input type="checkbox" class="tk-chk" value="4" checked> Phần 4. Đặt 1 câu tiếng Anh ứng dụng cho mỗi từ</label>
+        <label style="display:block;margin:4px 0;font-size:13.5px;"><input type="checkbox" class="tk-chk" value="5" checked> Phần 5. Điền từ mới vào chỗ trống (8–10 câu ngữ cảnh)</label>
+        <label style="display:block;margin:4px 0;font-size:13.5px;"><input type="checkbox" class="tk-chk" value="6" checked> Phần 6. Trắc nghiệm kiểm tra nghĩa nhanh</label>
+      </div>
+      <div style="margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+          <span>Nhập mỗi dòng 1 từ (<code>tiếng Anh - nghĩa Việt</code> hoặc thêm <code>- câu ví dụ</code>):</span>
+          <span id="tc-count-badge" style="color:#059669;">Số lượng: 5 / 8 từ</span>
+        </div>
+        <textarea id="tc-lines" class="area" oninput="checkTeacherLimit()">protect - bảo vệ - Everyone must work together to protect our green environment.
+pollute - gây ô nhiễm - Smoke from old factories can pollute the air in big cities.
+solar energy - năng lượng mặt trời - Many families install roof panels to use clean solar energy.
+reusable bag - túi tái sử dụng - My mother always brings a reusable bag when going shopping.
+save electricity - tiết kiệm điện - Remember to turn off unused lights to save electricity at home.</textarea>
+      </div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-green" id="btn-gen-link" onclick="generateZaloLink()">🔗 Tạo &amp; Copy Link Đề Gửi Zalo</button>
+        <button class="btn btn-blue" onclick="previewStudentPkg()">👁️ Xem &amp; Làm Thử Đề Này</button>
+      </div>
+      <input id="tc-share-url" class="inp" readonly placeholder="Link đề bài sẽ hiện tại đây..." style="margin-top:8px;background:#f0fdf4;font-weight:700;">
+    </div>
+  </div>
+
+  <div id="view-study">
+    <div class="card" style="border-left:5px solid #059669;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div><h3 id="st-title" style="color:#065f46;"></h3><div id="st-meta" style="font-size:13px;color:#475569;"></div></div>
+        <input id="st-name" class="inp" placeholder="Nhập Họ Tên học sinh..." style="max-width:230px;margin:0;">
+      </div>
+    </div>
+
+    <div id="exam-sheet-body"></div>
+
+    <div class="card" style="text-align:center;border:2px solid #7e22ce;">
+      <button class="btn btn-purple" id="btn-submit-all" style="font-size:15px;padding:12px 24px;" onclick="submitWholeExam()">🏆 Nộp Toàn Bộ Bài &amp; Xuất Phiếu PDF (1 Lần)</button>
+      <div id="pdf-report-sheet" style="display:none;text-align:left;margin-top:14px;padding:16px;border:2px solid #0f172a;border-radius:12px;background:#fff;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var curPkg = null, tileState = {}, speakBests = {}, wfData = {}, sentData = {}, gapQs = [], gapInputs = {}, quizAns = {};
+
+function checkTeacherLimit() {
+  var lines = document.getElementById('tc-lines').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  var badge = document.getElementById('tc-count-badge'), btn = document.getElementById('btn-gen-link');
+  badge.style.color = lines.length > 8 ? '#dc2626' : '#059669';
+  badge.textContent = lines.length > 8 ? ('⚠️ Vượt quá: ' + lines.length + ' / 8 từ!') : ('Số lượng: ' + lines.length + ' / 8 từ');
+  btn.disabled = lines.length > 8; btn.style.opacity = lines.length > 8 ? '0.5' : '1';
+}
+
+function parseTeacherForm() {
+  var tasks = Array.from(document.querySelectorAll('.tk-chk:checked')).map(function(c){return parseInt(c.value,10);});
+  if (!tasks.length) tasks = [1,2,4,5,6];
+  var items = [];
+  document.getElementById('tc-lines').value.split('\n').map(function(s){return s.trim();}).filter(Boolean).slice(0,8).forEach(function(ln){
+    var p = ln.split(/\s*[-–:]\s*/);
+    if (p.length >= 2) items.push({ en: p[0].trim(), vi: p[1].trim(), ex: p.slice(2).join(' - ').trim() });
+  });
+  return { title: document.getElementById('tc-title').value.trim() || 'Đề luyện từ mới', cls: document.getElementById('tc-cls').value.trim() || 'THCS', tasks: tasks, items: items };
+}
+
+function generateZaloLink() {
+  var obj = parseTeacherForm(); if (!obj.items.length) return;
+  var link = location.href.split('?')[0] + '?pkg=' + encodeURIComponent(window.encodeVocabPkg(obj));
+  var inp = document.getElementById('tc-share-url'); inp.value = link; inp.select();
+  try { navigator.clipboard.writeText(link); } catch(e) {}
+}
+
+function previewStudentPkg() { curPkg = parseTeacherForm(); resetState(); switchView('study', document.getElementById('tab-study')); renderSingleSheet(); }
+
+function switchView(v, btn) {
+  document.getElementById('view-study').style.display = (v==='study')?'block':'none';
+  document.getElementById('view-teacher').style.display = (v==='teacher')?'block':'none';
+  document.querySelectorAll('.wrap > .tabs .t-pill').forEach(function(b){b.classList.remove('active');});
+  if (btn) btn.classList.add('active');
+}
+
+function resetState() {
+  tileState = {}; speakBests = {}; wfData = {}; sentData = {}; gapInputs = {}; quizAns = {};
+  curPkg.items.forEach(function(it, i){
+    tileState[i] = { built:[], used:{}, groups:window.scramblePhrase(it.en), done:false };
+    wfData[i] = { n:'', v:'', adj:'', adv:'', v2:'', v3:'', none:false };
+  });
+  gapQs = window.buildGapFillQuestions(curPkg.items);
+}
+
+function renderSingleSheet() {
+  document.getElementById('st-title').textContent = '📋 ' + curPkg.title + ' (Lớp ' + curPkg.cls + ')';
+  document.getElementById('st-meta').textContent = 'Tổng số: ' + curPkg.items.length + ' từ mới • Hoàn thành các phần bên dưới và bấm Nộp Bài 1 lần ở cuối trang.';
+  var html = '';
+
+  if (curPkg.tasks.indexOf(1) !== -1) {
+    html += '<div class="card"><div class="sec-head">Phần I. Nghe Phát Âm &amp; Xếp Chữ Cái Nhớ Mặt Từ</div>' +
+      curPkg.items.map(function(it, i){
+        return '<div class="row-box"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>Câu '+(i+1)+': '+it.vi+'</strong>' +
+          '<div><button class="btn btn-blue" style="padding:5px 10px;font-size:12px;" onclick="speakMobileSafe(curPkg.items['+i+'].en,0.9)">🔊 Nghe chuẩn</button> ' +
+          '<button class="btn btn-blue" style="padding:5px 10px;font-size:12px;background:#0284c7;" onclick="speakMobileSafe(curPkg.items['+i+'].en,0.7)">🐢 Chậm</button> ' +
+          '<button class="btn btn-red" style="padding:5px 9px;font-size:12px;" onclick="resetTile('+i+')">🔄 Xếp lại</button></div></div>' +
+          '<div id="tile-ans-'+i+'" style="min-height:34px;margin:8px 0;padding:6px 10px;background:#fff;border:1.5px dashed #0284c7;border-radius:8px;font-weight:800;font-size:17px;letter-spacing:2px;color:#0369a1;"></div>' +
+          '<div id="tile-pool-'+i+'"></div><div id="tile-st-'+i+'" style="font-size:13px;font-weight:700;margin-top:4px;"></div></div>';
+      }).join('') + '</div>';
+  }
+
+  if (curPkg.tasks.indexOf(2) !== -1) {
+    html += '<div class="card"><div class="sec-head">Phần II. Luyện Đọc Phát Âm AI (Được Đọc Nhiều Lần Nâng Kỷ Lục)</div>' +
+      curPkg.items.map(function(it, i){
+        return '<div class="row-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><strong>'+(i+1)+'. '+it.en+'</strong> ('+it.vi+')' +
+          '<div id="sp-rec-'+i+'" style="font-size:13px;font-weight:800;color:#b45309;">🏆 Kỷ lục cao nhất: Chưa đọc</div></div>' +
+          '<div><button class="btn btn-blue" style="padding:7px 11px;" onclick="speakMobileSafe(curPkg.items['+i+'].en,0.85)">🔊 Mẫu</button> ' +
+          '<button class="btn btn-red" id="btn-mic-'+i+'" onclick="runSpeakItem('+i+')">🎙️ Đọc / Đọc Lại</button></div></div>';
+      }).join('') + '</div>';
+  }
+
+  if (curPkg.tasks.indexOf(3) !== -1) {
+    html += '<div class="card"><div class="sec-head">Phần III. Ghi Họ Từ (N, V, Adj, Adv) &amp; Quá Khứ (V2, V3)</div>' +
+      curPkg.items.map(function(it, i){
+        return '<div class="row-box"><div style="display:flex;justify-content:space-between;"><strong>'+(i+1)+'. '+it.en+' ('+it.vi+')</strong>' +
+          '<label style="font-size:12.5px;"><input type="checkbox" onchange="wfData['+i+'].none=this.checked"> Cụm từ không chia dạng</label></div>' +
+          '<div class="wf-grid"><input class="inp" placeholder="Danh từ (N)..." oninput="wfData['+i+'].n=this.value"><input class="inp" placeholder="Động từ (V)..." oninput="wfData['+i+'].v=this.value"><input class="inp" placeholder="Tính từ (Adj)..." oninput="wfData['+i+'].adj=this.value"><input class="inp" placeholder="Trạng từ (Adv)..." oninput="wfData['+i+'].adv=this.value"><input class="inp" placeholder="Quá khứ (V2)..." oninput="wfData['+i+'].v2=this.value"><input class="inp" placeholder="Phân từ 2 (V3)..." oninput="wfData['+i+'].v3=this.value"></div></div>';
+      }).join('') + '</div>';
+  }
+
+  if (curPkg.tasks.indexOf(4) !== -1) {
+    html += '<div class="card"><div class="sec-head">Phần IV. Đặt 1 Câu Tiếng Anh Ứng Dụng Cho Mỗi Từ Mới</div>' +
+      curPkg.items.map(function(it, i){
+        return '<div class="row-box"><strong>'+(i+1)+'. '+it.en+' ('+it.vi+')</strong>' +
+          '<div style="display:flex;gap:6px;margin-top:6px;"><input id="s-inp-'+i+'" class="inp" style="margin:0;" placeholder="Viết 1 câu tiếng Anh có chứa \''+it.en+'\'...">' +
+          '<button class="btn btn-green" onclick="checkSent('+i+')">✅ Kiểm Tra</button></div><div id="s-msg-'+i+'" style="font-size:13px;font-weight:700;margin-top:4px;"></div></div>';
+      }).join('') + '</div>';
+  }
+
+  if (curPkg.tasks.indexOf(5) !== -1) {
+    var wb = curPkg.items.map(function(it){ return '<span class="wb-chip">' + it.en + '</span>'; }).join('');
+    html += '<div class="card"><div class="sec-head">Phần V. Điền Từ Mới Vào Chỗ Trống (' + gapQs.length + ' Câu Ngữ Cảnh)</div>' +
+      '<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:8px 10px;margin-bottom:10px;"><strong>📦 Hộp từ gợi ý:</strong> ' + wb + '</div>' +
+      gapQs.map(function(gq, gi){
+        return '<div class="row-box"><div style="font-size:14.5px;font-weight:600;margin-bottom:6px;">Câu '+(gi+1)+': '+gq.sentence+'</div>' +
+          '<input class="inp" id="gap-inp-'+gi+'" style="max-width:280px;margin:0;" placeholder="Nhập từ/cụm từ điền vào chỗ trống..." oninput="gapInputs['+gi+']=this.value">' +
+          '<div id="gap-res-'+gi+'" style="font-size:13px;font-weight:700;margin-top:4px;"></div></div>';
+      }).join('') + '</div>';
+  }
+
+  if (curPkg.tasks.indexOf(6) !== -1) {
+    html += '<div class="card"><div class="sec-head">Phần VI. Trắc Nghiệm Kiểm Tra Nghĩa Nhanh</div>' +
+      curPkg.items.map(function(it, qi){
+        var dist = curPkg.items.filter(function(_,j){return j!==qi;}).map(function(x){return x.vi;});
+        while(dist.length<3) dist.push('nghĩa từ khác');
+        var opts = [it.vi].concat(dist.slice(0,3)).sort();
+        return '<div class="row-box"><strong>Câu '+(qi+1)+': Nghĩa của "'+it.en+'" là gì?</strong>' +
+          opts.map(function(o,oi){return '<button class="opt-btn" onclick="pickQuiz('+qi+','+(o===it.vi?1:0)+',this)">'+String.fromCharCode(65+oi)+'. '+o+'</button>';}).join('') + '</div>';
+      }).join('') + '</div>';
+  }
+
+  document.getElementById('exam-sheet-body').innerHTML = html;
+  if (curPkg.tasks.indexOf(1) !== -1) curPkg.items.forEach(function(_, i){ renderTiles(i); });
+}
+
+function renderTiles(idx) {
+  var st = tileState[idx], targetClean = curPkg.items[idx].en.replace(/\s+/g,'').toLowerCase();
+  document.getElementById('tile-ans-'+idx).textContent = st.built.join('');
+  var html = '';
+  st.groups.forEach(function(grp, gi){ grp.forEach(function(ch, ci){ var k = gi+'_'+ci; html += '<button class="tile" '+(st.used[k]?'disabled':'')+' onclick="tapTile('+idx+',\''+k+'\',\''+ch+'\')">'+ch+'</button>'; }); if (gi < st.groups.length-1) html += '<span style="display:inline-block;width:14px;"></span>'; });
+  document.getElementById('tile-pool-'+idx).innerHTML = html;
+  var msg = document.getElementById('tile-st-'+idx);
+  if (st.built.join('').toLowerCase() === targetClean) { st.done = true; msg.style.color='#15803d'; msg.textContent='✅ Chính xác! Em đã nhớ mặt từ "'+curPkg.items[idx].en+'".'; } else { st.done = false; msg.textContent=''; }
+}
+function tapTile(i, k, c) { tileState[i].used[k]=true; tileState[i].built.push(c); renderTiles(i); }
+function resetTile(i) { tileState[i].used={}; tileState[i].built=[]; renderTiles(i); }
+
+window.recordSpeakScore = function(idx, spoken) {
+  var sc = window.scoreSpeechMatch(curPkg.items[idx].en, spoken);
+  if (sc >= (speakBests[idx]||0)) speakBests[idx]=sc;
+  var el = document.getElementById('sp-rec-'+idx);
+  if (el) el.textContent = '🏆 Kỷ lục cao nhất: '+speakBests[idx].toFixed(1)+'/10 (Lần vừa đọc: '+sc.toFixed(1)+'đ)';
+};
+function runSpeakItem(idx) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Hãy dùng Google Chrome hoặc Edge để dùng Micro nhé!'); return; }
+  var btn = document.getElementById('btn-mic-'+idx), sr = new SR();
+  sr.lang='en-US'; sr.interimResults=false; btn.textContent='🎙️ Đang nghe...';
+  sr.onresult=function(e){ window.recordSpeakScore(idx, e.results[0][0].transcript); };
+  sr.onend=function(){ btn.textContent='🔄 Đọc Lại Nâng Điểm'; };
+  sr.start();
+}
+
+function checkSent(i) {
+  var v = document.getElementById('s-inp-'+i).value, r = window.checkStudentSentence(curPkg.items[i].en, v);
+  var m = document.getElementById('s-msg-'+i); m.style.color=r.ok?'#15803d':'#dc2626'; m.textContent=r.msg;
+  if(r.ok) sentData[i]=v.trim();
+}
+
+function pickQuiz(qi, ok, btn) {
+  quizAns[qi]=(ok===1);
+  btn.parentElement.querySelectorAll('.opt-btn').forEach(function(b){b.style.background='#fff';});
+  btn.style.background='#dbeafe';
+}
+
+function submitWholeExam() {
+  var stName = document.getElementById('st-name').value.trim() || 'Học sinh lớp ' + curPkg.cls;
+  var total = curPkg.items.length;
+  var tileOk = Object.values(tileState).filter(function(s){return s.done;}).length;
+  var spVals = Object.values(speakBests);
+  var avgSp = spVals.length ? (spVals.reduce(function(a,b){return a+b;},0)/total).toFixed(1) : '0.0';
+  var sentOk = Object.keys(sentData).length;
+  var qOk = Object.values(quizAns).filter(Boolean).length;
+
+  var gapOk = 0;
+  gapQs.forEach(function(gq, gi){
+    var uVal = String(gapInputs[gi] || '').trim().toLowerCase();
+    var isRight = (uVal === gq.answer.toLowerCase());
+    if (isRight) gapOk++;
+    var rEl = document.getElementById('gap-res-' + gi);
+    if (rEl) {
+      rEl.style.color = isRight ? '#15803d' : '#dc2626';
+      rEl.textContent = isRight ? '✅ Chính xác!' : ('❌ Đáp án đúng: ' + gq.answer);
+    }
+  });
+
+  var rowsHtml = curPkg.items.map(function(it, i){
+    var wf = wfData[i];
+    var wfTxt = wf.none ? 'Không chia' : ['N:'+(wf.n||'-'),'V:'+(wf.v||'-'),'Adj:'+(wf.adj||'-'),'Adv:'+(wf.adv||'-'),'V2:'+(wf.v2||'-'),'V3:'+(wf.v3||'-')].join(' | ');
+    return '<tr><td style="border:1px solid #334155;padding:5px;"><b>'+it.en+'</b><br/><i>'+it.vi+'</i></td>' +
+           '<td style="border:1px solid #334155;padding:5px;text-align:center;">'+(tileState[i].done?'✅':'❌')+' / '+((speakBests[i]||0).toFixed(1))+'đ</td>' +
+           '<td style="border:1px solid #334155;padding:5px;font-size:12px;">'+wfTxt+'</td>' +
+           '<td style="border:1px solid #334155;padding:5px;font-size:12.5px;">'+(sentData[i]||'<i>Chưa đặt câu</i>')+'</td></tr>';
+  }).join('');
+
+  var sheet = document.getElementById('pdf-report-sheet');
+  sheet.style.display = 'block';
+  sheet.innerHTML = '<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:10px;">' +
+    '<h3>PHIẾU BÁO CÁO HOÀN THÀNH ĐỀ TỪ MỚI TỔNG HỢP (THCS)</h3>' +
+    '<div>Học sinh: <b>'+stName+'</b> • Lớp: <b>'+curPkg.cls+'</b> • Đề: <b>'+curPkg.title+'</b></div></div>' +
+    '<div style="margin-bottom:8px;font-weight:800;color:#065f46;">🧩 Ghép chữ: '+tileOk+'/'+total+' • 🎤 Đọc AI TB: '+avgSp+'/10 • ✍️ Đặt câu: '+sentOk+'/'+total+' • 📦 Điền câu: '+gapOk+'/'+gapQs.length+' • 🎯 Trắc nghiệm: '+qOk+'/'+total+'</div>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #334155;padding:5px;">Từ mới</th><th style="border:1px solid #334155;padding:5px;">Chữ / Đọc AI</th><th style="border:1px solid #334155;padding:5px;">Họ từ &amp; V2/V3</th><th style="border:1px solid #334155;padding:5px;">Câu học sinh tự đặt</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>' +
+    '<div class="no-print" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">' +
+    '<button type="button" class="btn btn-red" id="btn-print-pdf" onclick="if(window.PdfZalo1Tap)window.PdfZalo1Tap.downloadPdf(\'pdf-report-sheet\',{button:this,studentName:document.getElementById(\'st-name\')?.value})" style="background:linear-gradient(180deg,#ef4444,#dc2626);color:#fff;border:none;border-bottom:3px solid #991b1b;padding:9px 15px;border-radius:10px;font-weight:900;cursor:pointer;">📕 Tải File PDF Ngay (1 Chạm)</button>' +
+    '<button type="button" class="btn btn-blue" id="btn-share-zalo-pdf" onclick="if(window.PdfZalo1Tap)window.PdfZalo1Tap.shareZaloImage(\'pdf-report-sheet\',{button:this,studentName:document.getElementById(\'st-name\')?.value})" style="background:linear-gradient(180deg,#0ea5e9,#0068ff);color:#fff;border:none;border-bottom:3px solid #004ecc;padding:9px 15px;border-radius:10px;font-weight:900;cursor:pointer;">📲 Gửi Nhanh Qua Zalo (1 Chạm)</button>' +
+    '</div>';
+  sheet.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+var pRaw = new URLSearchParams(location.search).get('pkg');
+curPkg = (pRaw && window.decodeVocabPkg(pRaw)) || window.DEFAULT_PKG;
+resetState(); renderSingleSheet();
+if (new URLSearchParams(location.search).get('role') === 'teacher') { switchView('teacher', document.getElementById('tab-teacher')); }
+</script>
+<script src="nav_thcs.js?v=42"></script>
+</body>
+</html>

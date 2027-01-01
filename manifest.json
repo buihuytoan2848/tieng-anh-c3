@@ -1,0 +1,26 @@
+{
+  "name": "LuyenTiengAnh365 - Luyện Thi Tiếng Anh & AI",
+  "short_name": "LuyenTiengAnh365",
+  "description": "Nền tảng học và luyện đề tiếng Anh chuẩn GDPT 2018 (Lớp 6–9 & Ôn Thi Vào 10), Luyện nói AI, Mini-game 3D và Bảng vàng đua top.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0284c7",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

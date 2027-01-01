@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luyện Viết Tiếng Anh AI — Chấm Điểm Thang 10 &amp; Sửa Lỗi Ngữ Pháp (THCS)</title>
+<script src="data_writing.js?v=30"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 45px; }
+  .top-nav { background: #0f172a; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; position: sticky; top: 0; z-index: 100; }
+  .top-nav a { text-decoration: none; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.08); }
+  @media (max-width: 768px) { .top-nav { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; } .top-nav a { flex: 0 0 auto; white-space: nowrap; } }
+  .hero { background: linear-gradient(135deg, #3b0764, #6b21a8, #7e22ce); color: #fff; text-align: center; padding: 20px 16px; }
+  .hero h1 { font-size: 21px; margin-bottom: 5px; }
+  .bar { max-width: 960px; margin: 12px auto; padding: 0 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .pill { border: none; padding: 8px 15px; border-radius: 99px; font-size: 13.5px; font-weight: 700; cursor: pointer; background: #fff; color: #334155; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .pill.active { background: #7e22ce; color: #fff; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 12px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.07); border: 1px solid #e2e8f0; margin-bottom: 14px; }
+  .prompt-box { background: #faf5ff; border-left: 5px solid #7e22ce; border-radius: 12px; padding: 14px 16px; margin: 10px 0; font-size: 15.5px; font-weight: 700; line-height: 1.55; }
+  .kw-chip { display: inline-block; background: #f3e8ff; color: #6b21a8; padding: 3px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 800; margin: 2px 4px 2px 0; }
+  .essay-box { width: 100%; min-height: 160px; border: 2px solid #d8b4fe; border-radius: 12px; padding: 14px; font-size: 15.5px; line-height: 1.6; outline: none; margin: 10px 0; }
+  .btn-grade { background: #7e22ce; color: #fff; border: none; padding: 12px 22px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .btn-sample { background: #0284c7; color: #fff; border: none; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .res-card { display: none; margin-top: 16px; padding: 16px; border-radius: 14px; background: #f0fdf4; border: 1.5px solid #86efac; }
+  .rubric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 10px 0; }
+  .rubric-item { background: #fff; padding: 10px; border-radius: 10px; border: 1px solid #bbf7d0; font-size: 13px; }
+</style>
+<link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
+</head>
+<body>
+<div id="app-nav"></div>
+<header class="hero">
+  <h1>✍️ Luyện Viết Đoạn Văn Tiếng Anh AI (Writing THCS Lớp 6–9)</h1>
+  <p>Chấm điểm thang 10 theo 4 tiêu chí chuẩn • Bắt lỗi ngữ pháp &amp; chính tả • Bài mẫu tham khảo có phát âm</p>
+</header>
+<div style="max-width:960px;margin:12px auto;padding:0 12px;">
+  <div style="background:#fff;border-radius:14px;padding:12px;border:1px solid #e2e8f0;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+    <div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:7px;">📌 Bước 1: Chọn Khối Lớp Học</div>
+    <div id="w-grade-bar" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+      <button class="pill" onclick="setWG('6', this)">6️⃣ Lớp 6</button>
+      <button class="pill active" onclick="setWG('7', this)">7️⃣ Lớp 7</button>
+      <button class="pill" onclick="setWG('8', this)">8️⃣ Lớp 8</button>
+      <button class="pill" onclick="setWG('9', this)">9️⃣ Lớp 9</button>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+      <div style="font-size:12px;font-weight:800;color:#6b21a8;text-transform:uppercase;margin-bottom:7px;">✍️ Bước 2: Chọn Đề Bài Hoặc Chủ Đề Tự Do</div>
+      <div id="topic-tabs" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;"></div>
+    </div>
+  </div>
+</div>
+<main class="container">
+  <div class="card">
+    <h3 id="w-title" style="color:#6b21a8;"></h3>
+    <div class="prompt-box" id="w-prompt"></div>
+    <div id="free-prompt-wrap" style="display:none;margin:8px 0;"><input type="text" id="free-prompt-inp" placeholder="Nhập yêu cầu đề bài của bạn (VD: Write a paragraph about your favorite festival...)" style="width:100%;padding:10px 12px;border:1.5px solid #c084fc;border-radius:10px;font-size:14px;font-weight:600;outline:none;"></div>
+    <div style="font-size:13px;color:#475569;margin-bottom:6px;"><strong>🔑 Từ khóa gợi ý nên dùng:</strong> <span id="w-keywords"></span></div>
+    <textarea class="essay-box" id="essay-inp" oninput="updateWordCount()" placeholder="Viết đoạn văn tiếng Anh của bạn vào đây..."></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span id="wc-badge" style="font-size:13.5px;font-weight:800;color:#475569;">📝 Số từ hiện tại: 0 từ</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-grade" id="btn-grade-essay" onclick="gradeEssayAI()">✅ Chấm Điểm AI Thang 10</button>
+        <button class="btn-sample" onclick="toggleSampleEssay()">📖 Xem / Nghe Bài Mẫu</button>
+      </div>
+    </div>
+    <div class="res-card" id="w-res">
+      <div style="font-size:26px;font-weight:900;color:#15803d;" id="w-score">🎯 Điểm Writing AI: 0.0 / 10</div>
+      <div class="rubric-grid" id="w-rubric"></div>
+      <div style="font-weight:800;font-size:14px;margin-top:8px;color:#0f172a;">🔍 Nhận xét &amp; Gợi ý sửa lỗi chi tiết:</div>
+      <ul id="w-feedback" style="padding-left:18px;font-size:13.5px;line-height:1.6;margin-top:4px;color:#1e293b;"></ul>
+    </div>
+    <div id="w-sample-box" style="display:none;margin-top:14px;padding:14px;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="color:#1d4ed8;">🌟 Bài Mẫu Chuẩn Điểm 10:</strong>
+        <button class="btn-sample" style="padding:5px 12px;font-size:12.5px;" onclick="speakSampleEssay()">🔊 Nghe bài mẫu</button>
+      </div>
+      <p id="w-sample-txt" style="font-size:15px;line-height:1.6;color:#0f172a;"></p>
+    </div>
+  </div>
+</main>
+<script src="thcs_score_bridge.js"></script>
+<script>
+var curWG = '7', curWT = 0;
+function setWG(g, btn) {
+  curWG = g;
+  if (curWT !== 'free') curWT = 0;
+  document.querySelectorAll('#w-grade-bar .pill').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderWriting();
+}
+function setWT(idx) { curWT = idx; renderWriting(); }
+function getCurWritingItem() {
+  if (curWT === 'free') {
+    var fp = document.getElementById('free-prompt-inp');
+    var customTopic = (fp && fp.value.trim()) ? fp.value.trim() : 'Write a paragraph (60–120 words) on any English topic of your choice.';
+    return {
+      title: '✍️ Chủ Đề Tự Do — Tự Nhập Đề Bài & Nhờ AI Chấm Điểm',
+      prompt: customTopic,
+      min_words: 40,
+      max_words: 180,
+      keywords: [],
+      sample: 'In my opinion, practicing English writing every day is a wonderful habit for students. Firstly, it helps us organize our ideas clearly and remember new vocabulary longer. Moreover, writing paragraphs about daily topics improves our grammar accuracy for school exams. Therefore, every student should spend at least fifteen minutes writing in English each day.'
+    };
+  }
+  return WRITING_DB[curWG][curWT];
+}
+function updateWordCount() {
+  var t = document.getElementById('essay-inp').value.trim();
+  var cnt = t ? t.split(/\s+/).filter(Boolean).length : 0;
+  var item = getCurWritingItem();
+  document.getElementById('wc-badge').textContent = '📝 Số từ hiện tại: ' + cnt + ' từ (Khuyên dùng: ' + item.min_words + '–' + item.max_words + ' từ)';
+}
+function renderWriting() {
+  var list = WRITING_DB[curWG];
+  var tabsHtml = list.map(function(it, i) {
+    return '<button class="pill' + (curWT === i ? ' active' : '') + '" onclick="setWT(' + i + ')">📝 Đề Số ' + (i + 1) + '</button>';
+  }).join('');
+  tabsHtml += '<button class="pill' + (curWT === 'free' ? ' active' : '') + '" id="tab-free-write" onclick="setWT(\'free\')">✨ Chủ Đề Tự Do</button>';
+  document.getElementById('topic-tabs').innerHTML = tabsHtml;
+
+  var freeWrap = document.getElementById('free-prompt-wrap');
+  if (freeWrap) freeWrap.style.display = (curWT === 'free') ? 'block' : 'none';
+
+  var item = getCurWritingItem();
+  document.getElementById('w-title').textContent = item.title;
+  document.getElementById('w-prompt').textContent = item.prompt;
+  var kwBox = document.getElementById('w-keywords');
+  if (item.keywords && item.keywords.length > 0) {
+    kwBox.innerHTML = item.keywords.map(function(k) { return '<span class="kw-chip">' + k + '</span>'; }).join('');
+  } else {
+    kwBox.innerHTML = '<span class="kw-chip">Tự do sáng tạo từ vựng &amp; từ nối (Firstly, Moreover, Therefore...)</span>';
+  }
+  document.getElementById('w-sample-txt').textContent = item.sample;
+  document.getElementById('w-res').style.display = 'none';
+  document.getElementById('w-sample-box').style.display = 'none';
+  updateWordCount();
+}
+function toggleSampleEssay() {
+  var el = document.getElementById('w-sample-box');
+  el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+}
+function speakSampleEssay() {
+  var txt = document.getElementById('w-sample-txt').textContent;
+  if (!txt || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; u.rate = 0.9;
+  window._curUtter = u; window.speechSynthesis.speak(u);
+}
+async function gradeEssayAI() {
+  var raw = document.getElementById('essay-inp').value.trim();
+  if (raw.split(/\s+/).filter(Boolean).length < 10) {
+    alert('Bạn hãy viết ít nhất 10 từ để AI có thể phân tích và chấm điểm nhé!');
+    return;
+  }
+  var item = getCurWritingItem();
+  var words = raw.split(/\s+/).filter(Boolean);
+  var wc = words.length;
+  var lower = raw.toLowerCase();
+  var tips = [];
+
+  var lenScore = 2.5;
+  if (wc < item.min_words) {
+    lenScore = Math.max(1.0, (wc / item.min_words) * 2.5);
+    tips.push('Độ dài hơi ngắn (' + wc + '/' + item.min_words + ' từ). Hãy viết thêm 1–2 câu mở rộng ý để đạt điểm tối đa.');
+  } else {
+    tips.push('✅ Độ dài bài viết đạt chuẩn (' + wc + ' từ).');
+  }
+
+  var vocabScore = 2.0;
+  if (item.keywords && item.keywords.length > 0) {
+    var matchedKw = item.keywords.filter(function(k) { return lower.indexOf(k.toLowerCase()) !== -1; });
+    vocabScore = Math.min(2.5, 1.0 + (matchedKw.length / item.keywords.length) * 1.5);
+    tips.push('🔑 Đã dùng ' + matchedKw.length + '/' + item.keywords.length + ' từ khóa gợi ý (' + (matchedKw.join(', ') || 'chưa có') + ').');
+  } else {
+    var uniqueWords = new Set(lower.replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean));
+    var richRatio = uniqueWords.size / Math.max(1, wc);
+    vocabScore = Math.min(2.5, 1.2 + richRatio * 1.6);
+    tips.push('📚 Độ đa dạng từ vựng đạt ' + Math.round(richRatio * 100) + '% (' + uniqueWords.size + ' từ khác nhau).');
+  }
+
+  var connectors = ['first', 'firstly', 'second', 'secondly', 'moreover', 'in addition', 'furthermore', 'however', 'therefore', 'because', 'in short', 'in conclusion', 'in my opinion'];
+  var usedConn = connectors.filter(function(c) { return lower.indexOf(c) !== -1; });
+  var cohScore = Math.min(2.5, 1.2 + usedConn.length * 0.45);
+  if (usedConn.length === 0) tips.push('💡 Gợi ý nâng điểm: Thêm các từ nối như Firstly, Moreover, In addition, Therefore... để đoạn văn liên kết chặt chẽ hơn.');
+  else tips.push('✅ Sử dụng tốt từ nối liên kết: ' + usedConn.join(', ') + '.');
+
+  var errCount = 0;
+  try {
+    var bp = new URLSearchParams(); bp.append('text', raw); bp.append('language', 'en-US');
+    var resp = await fetch('https://languagetool.org', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: bp.toString() });
+    if (resp.ok) {
+      var data = await resp.json();
+      if (data && Array.isArray(data.matches)) {
+        data.matches.slice(0, 6).forEach(function(m) {
+          errCount++;
+          var wrong = raw.substr(m.offset, m.length);
+          var rep = (m.replacements && m.replacements[0]) ? m.replacements[0].value : '';
+          tips.push('❌ Lỗi ngữ pháp/chính tả: "' + wrong + '"' + (rep ? (' ➔ Gợi ý sửa: "' + rep + '"') : '') + ' (' + m.message + ')');
+        });
+      }
+    }
+  } catch (e) {}
+  var gramScore = Math.max(0.5, 2.5 - errCount * 0.35);
+
+  var total10 = Math.min(10, lenScore + vocabScore + cohScore + gramScore).toFixed(1);
+  document.getElementById('w-res').style.display = 'block';
+  document.getElementById('w-score').textContent = '🎯 Điểm Writing AI: ' + total10 + ' / 10';
+  document.getElementById('w-rubric').innerHTML =
+    '<div class="rubric-item">📏 <b>Độ dài &amp; Bố cục:</b> ' + lenScore.toFixed(1) + '/2.5</div>' +
+    '<div class="rubric-item">📚 <b>Đa dạng từ vựng:</b> ' + vocabScore.toFixed(1) + '/2.5</div>' +
+    '<div class="rubric-item">🔗 <b>Tính mạch lạc:</b> ' + cohScore.toFixed(1) + '/2.5</div>' +
+    '<div class="rubric-item">⚖️ <b>Ngữ pháp &amp; Chính tả:</b> ' + gramScore.toFixed(1) + '/2.5</div>';
+  document.getElementById('w-feedback').innerHTML = tips.map(function(t) { return '<li>' + t + '</li>'; }).join('');
+
+  if (parseFloat(total10) >= 6.5 && typeof window.awardThcsPoints === 'function') {
+    window.awardThcsPoints(15, 'Luyện Viết AI đạt ' + total10 + '/10');
+  }
+}
+renderWriting();
+</script>
+<script src="nav_thcs.js?v=42"></script>
+</body>
+</html>

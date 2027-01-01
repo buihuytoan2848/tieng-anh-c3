@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9NQ8NZX61"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9NQ8NZX61');</script>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230284c7'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luyện Nói Tiếng Anh AI — 150+ Từ, 60+ Câu, 50 Đoạn Văn &amp; Sửa Văn Phong (THCS)</title>
+<script src="data_speaking.js"></script>
+<script src="elsa_duolingo_addon.js?v=30"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 45px; }
+  .top-nav { background: #0f172a; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; position: sticky; top: 0; z-index: 100; }
+  .top-nav a { text-decoration: none; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.08); }
+  @media (max-width: 768px) { .top-nav { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; } .top-nav a { flex: 0 0 auto; white-space: nowrap; } }
+  .hero { background: linear-gradient(135deg, #0c4a6e, #0369a1, #0284c7); color: #fff; text-align: center; padding: 20px 16px; }
+  .hero h1 { font-size: 21px; margin-bottom: 5px; }
+  .bar { max-width: 980px; margin: 12px auto; padding: 0 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .pill { border: none; padding: 8px 15px; border-radius: 99px; font-size: 13.5px; font-weight: 700; cursor: pointer; background: #fff; color: #334155; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .pill.active { background: #0284c7; color: #fff; }
+  .container { max-width: 980px; margin: 0 auto; padding: 0 12px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.07); border: 1px solid #e2e8f0; margin-bottom: 14px; }
+  .target-box { background: #f8fafc; border-left: 5px solid #0284c7; border-radius: 12px; padding: 16px; margin: 12px 0; font-size: 19px; font-weight: 800; line-height: 1.6; color: #0f172a; }
+  .custom-area { width: 100%; min-height: 110px; border: 2px solid #7dd3fc; border-radius: 12px; padding: 12px; font-size: 16px; font-weight: 600; line-height: 1.5; outline: none; margin: 10px 0; }
+  .live-box { display: none; background: #fefce8; border: 1.5px dashed #eab308; border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; color: #854d0e; font-weight: 700; }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0; }
+  .btn-listen { background: #2563eb; color: #fff; border: none; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-mic { background: #dc2626; color: #fff; border: none; padding: 12px 22px; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 4px 12px rgba(220,38,38,0.3); }
+  .btn-mic.recording { background: #16a34a; animation: pulse 1s infinite; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  .btn-next { background: #475569; color: #fff; border: none; padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .result-panel { display: none; margin-top: 14px; padding: 16px; border-radius: 14px; background: #f0f9ff; border: 1.5px solid #bae6fd; }
+  .polish-panel { display: none; margin-top: 14px; padding: 15px; border-radius: 14px; background: #fdf4ff; border: 1.5px solid #e879f9; }
+  .w-tok { display: inline-block; padding: 4px 9px; margin: 3px; border-radius: 8px; font-weight: 800; font-size: 15.5px; cursor: pointer; }
+  .w-ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .w-near { background: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+  .w-err { background: #fee2e2; color: #b91c1c; border: 1.5px solid #fca5a5; text-decoration: underline wavy #dc2626; }
+  .list-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; margin: 4px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .list-chip.cur { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
+</style>
+<link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
+<link rel="stylesheet" href="lta365_glass3d_v84.css?v=84">
+</head>
+<body>
+<div id="app-nav"></div>
+<header class="hero">
+  <h1>🎤 Luyện Nói AI Toàn Diện (150+ Từ • 60+ Câu • 50 Đoạn Văn/Lớp)</h1>
+  <p>Chấm điểm phát âm thang 10 • Gạch lỗi từng từ • Tự nhập đoạn văn &amp; Gợi ý sửa văn phong hay hơn</p>
+</header>
+<div id="sp-streak-bar" style="max-width:980px;margin:10px auto 0 auto;padding:8px 14px;background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;text-align:center;font-size:13.5px;color:#9a3412;">🔥 Chuỗi luyện nói: <b>0 ngày</b> &nbsp;|&nbsp; 🎯 Mục tiêu hôm nay: <b>0/5 mẫu</b> (0%)</div>
+<div style="max-width:980px;margin:12px auto;padding:0 12px;">
+  <div style="background:#fff;border-radius:14px;padding:12px;border:1px solid #e2e8f0;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+    <div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:7px;">📌 Bước 1: Chọn Khối Lớp Học</div>
+    <div id="sp-grade-bar" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+      <button class="pill" onclick="setGrade('6', this)">6️⃣ Lớp 6</button>
+      <button class="pill active" onclick="setGrade('7', this)">7️⃣ Lớp 7</button>
+      <button class="pill" onclick="setGrade('8', this)">8️⃣ Lớp 8</button>
+      <button class="pill" onclick="setGrade('9', this)">9️⃣ Lớp 9</button>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+      <div style="font-size:12px;font-weight:800;color:#0369a1;text-transform:uppercase;margin-bottom:7px;">🎯 Bước 2: Chọn Chế Độ Luyện Nói AI</div>
+      <div id="sp-mode-bar" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+        <button class="pill active" id="m-words" onclick="setMode('words', this)">1. Từ Đơn</button>
+        <button class="pill" id="m-sentences" onclick="setMode('sentences', this)">2. Câu Đơn</button>
+        <button class="pill" id="m-paragraphs" onclick="setMode('paragraphs', this)">3. Đoạn Văn</button>
+        <button class="pill" id="m-custom" onclick="setMode('custom', this)">4. Tự Nhập &amp; Sửa</button>
+        <button class="pill" id="m-roleplay" onclick="setMode('roleplay', this)">5. Hội Thoại AI</button>
+      </div>
+    </div>
+  </div>
+</div>
+<main class="container">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;font-weight:800;">
+      <span id="sp-progress" style="color:#475569;">Mẫu 1 / 150</span>
+      <span id="sp-best" style="color:#b45309;background:#fef3c7;padding:3px 10px;border-radius:99px;">🏆 Kỷ lục: Chưa có</span>
+      <span id="sp-ipa" style="color:#0369a1;"></span>
+    </div>
+    <div id="roleplay-box" style="display:none;background:#ecfeff;border:1.5px solid #67e8f9;border-radius:12px;padding:14px;margin:10px 0;"><div style="font-size:13px;font-weight:800;color:#0e7490;">🤖 AI Hỏi Bạn:</div><div id="rp-ai-q" style="font-size:17px;font-weight:800;color:#0f172a;margin:4px 0;"></div><div id="rp-ai-vi" style="font-size:13.5px;color:#475569;margin-bottom:8px;"></div><button type="button" class="btn-listen" style="padding:6px 12px;font-size:12.5px;" onclick="speakOne(document.getElementById('rp-ai-q').textContent, 0.9)">🔊 Nghe AI hỏi lại</button></div>
+    <div class="target-box" id="sp-target"></div>
+    <div id="custom-box-wrap" style="display:none;">
+      <textarea class="custom-area" id="custom-para-inp" placeholder="Nhập hoặc dán đoạn văn tiếng Anh của bạn vào đây (VD: I am agree that learning English is very important and brings alot of informations...)"></textarea>
+      <button type="button" id="btn-polish-ai" onclick="polishCustomText()" style="background:#9333ea;color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;">✨ AI Góp Ý &amp; Sửa Đoạn Văn Hay Hơn</button>
+    </div>
+    <div id="sp-vi" style="font-size:14.5px;color:#475569;margin-top:8px;"></div>
+    <div class="live-box" id="live-box">🎙️ AI đang nghe: <span id="live-txt">...</span></div>
+    <div class="ctrl-row">
+      <button class="btn-listen" onclick="playSample(0.92)">🔊 Nghe mẫu</button>
+      <button class="btn-listen" style="background:#0891b2;" onclick="playSample(0.72)">🐢 Nghe chậm</button>
+      <button class="btn-mic" id="btn-mic" onclick="toggleMic()">🎙️ Bấm Để Nói</button>
+      <button class="btn-next" id="btn-next-item" onclick="nextItem()">Bài tiếp ➡</button>
+    </div>
+    <div id="mic-status" style="text-align:center;font-size:13.5px;font-weight:700;color:#dc2626;"></div>
+    <div class="result-panel" id="res-panel">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div style="font-size:25px;font-weight:900;color:#0369a1;" id="score-val">🎯 Điểm lần này: 0.0 / 10</div>
+        <button type="button" id="btn-play-my-voice" onclick="playMyRecordedVoice()" style="display:none;background:#0d9488;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;">🎧 Nghe Lại Giọng Bạn</button>
+        <button class="btn-mic" style="padding:8px 16px;font-size:13.5px;" onclick="toggleMic()">🔄 Đọc Lại Để Nâng Điểm</button>
+      </div>
+      <div id="score-delta" style="font-size:13.5px;font-weight:800;margin-bottom:6px;"></div>
+      <div style="font-size:13.5px;color:#334155;margin-bottom:8px;"><strong>🗣️ Bạn đã đọc:</strong> <span id="heard-txt" style="font-style:italic;"></span></div>
+      <div style="font-size:13.5px;font-weight:800;">🔍 Chi tiết từng từ (Chạm vào từ đỏ/vàng để nghe sửa ngay):</div>
+      <div id="word-diff" style="margin-top:6px;"></div>
+      <div id="elsa-phonetic-tip" style="display:none;margin-top:10px;padding:10px 12px;background:#fff1f2;border-left:4px solid #e11d48;border-radius:8px;font-size:13.5px;color:#881337;"></div>
+    </div>
+    <div class="polish-panel" id="ai-polish-panel">
+      <div style="font-weight:800;color:#86198f;font-size:15px;margin-bottom:6px;">✨ Phiên Bản Nâng Cấp Hay Hơn &amp; Tự Nhiên Hơn:</div>
+      <div id="polished-txt" style="background:#fff;padding:12px;border-radius:10px;border:1px solid #f0abfc;font-weight:700;font-size:15.5px;color:#0f172a;margin-bottom:8px;"></div>
+      <button type="button" class="btn-listen" style="padding:6px 12px;font-size:12.5px;margin-bottom:8px;" onclick="speakOne(document.getElementById('polished-txt').textContent, 0.9)">🔊 Nghe bản nâng cấp</button>
+      <ul id="polish-tips" style="padding-left:18px;font-size:13.5px;color:#581c87;line-height:1.55;"></ul>
+    </div>
+  </div>
+  <div class="card" id="quick-card">
+    <div id="quick-title" style="font-size:14px;font-weight:800;margin-bottom:8px;color:#1e293b;">📋 Danh sách mẫu luyện nói:</div>
+    <div id="quick-list"></div>
+  </div>
+</main>
+<script src="thcs_score_bridge.js"></script>
+<script src="speaking_coach.js?v=30"></script>
+<script src="nav_thcs.js?v=42"></script>
+</body>
+</html>

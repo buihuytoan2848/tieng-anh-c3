@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+<script id="android-auto-browser">
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isInApp = /Zalo|FBAN|FBAV|Messenger|Instagram|Line|wv\)/i.test(ua);
+  if(isAndroid && isInApp){
+    var cleanUrl = window.location.href.replace(/^https?:\/\//i, "");
+    var fallback = encodeURIComponent(window.location.href);
+    var intentUrl = "intent://" + cleanUrl + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + fallback + ";end";
+    window.location.replace(intentUrl);
+  }
+})();
+    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mẫu Câu Cần Nhớ, Ghép Hỏi Đáp &amp; Sắp Xếp Câu (Lớp 6 – Lớp 9)</title>
+<meta name="description" content="Tổng hợp mẫu câu giao tiếp Tiếng Anh Lớp 6 đến Lớp 9 kèm trò chơi luyện phản xạ nối câu hỏi đáp và sắp xếp từ thành câu.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9NQ8NZX61"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9NQ8NZX61');</script>
+<style id="boxed-nav-css">
+  .top-nav { background: #0f172a !important; padding: 12px 10px !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: center !important; gap: 7px !important; border-bottom: 3px solid #1e293b; }
+  .top-nav a { display: inline-flex !important; align-items: center; justify-content: center; background: #1e293b !important; border: 1.5px solid #334155 !important; border-radius: 8px !important; padding: 6px 11px !important; margin: 0 !important; font-size: 13px !important; font-weight: 700 !important; text-decoration: none !important; line-height: 1.3 !important; box-shadow: 0 2px 4px rgba(0,0,0,0.25); transition: 0.15s; }
+  .top-nav a:hover { border-color: #93c5fd !important; background: #26354d !important; transform: translateY(-1px); }
+  .top-nav a.on, .top-nav a.cur-page { border-color: #facc15 !important; background: #1d4ed8 !important; color: #ffffff !important; box-shadow: 0 0 0 2px rgba(250,204,21,0.35); }
+    
+/* THCS_COMPACT_MOBILE_NAV */
+@media (max-width: 768px) {
+  .top-nav { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 8px 10px !important; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto !important; white-space: nowrap !important; }
+}
+
+</style>
+    <style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: #fdf4ff; color: #0f172a; line-height: 1.5; }
+  header { background: linear-gradient(135deg, #9333ea, #4f46e5); color: #fff; padding: 16px 14px; text-align: center; }
+  header h1 { margin: 0 0 4px; font-size: 20px; }
+  header p { margin: 0; font-size: 13px; opacity: 0.95; }
+  .wrap { max-width: 960px; margin: 14px auto; padding: 0 12px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; background: #fff; padding: 10px; border-radius: 14px; border: 1px solid #e9d5ff; }
+  .btn { background: #f1f5f9; border: 2px solid #cbd5e1; color: #1e293b; padding: 7px 14px; border-radius: 10px; font-weight: bold; font-size: 13.5px; cursor: pointer; transition: 0.15s; }
+  .btn.active { background: #7e22ce; border-color: #7e22ce; color: #fff; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 14px; border: 1px solid #f3e8ff; box-shadow: 0 3px 10px rgba(0,0,0,0.05); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { border: 1px solid #e9d5ff; padding: 10px 12px; text-align: left; vertical-align: middle; }
+  th { background: #f3e8ff; color: #581c87; }
+  tr:nth-child(even) { background: #faf5ff; }
+  .spk { background: #16a34a; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 12.5px; cursor: pointer; margin-top: 4px; }
+  .spk.ans { background: #0284c7; }
+  .q-box { background: linear-gradient(135deg, #eef2ff, #fae8ff); border: 3px solid #a855f7; border-radius: 16px; padding: 20px; margin: 14px auto; max-width: 640px; text-align: center; }
+  .q-badge { display: inline-block; background: #7e22ce; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+  .q-main { font-size: 22px; font-weight: bold; color: #1e1b4b; margin: 8px 0; }
+  .q-sub { font-size: 14.5px; color: #4b5563; }
+  .opt-list { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin: 14px auto; }
+  .opt-btn { background: #fff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 13px 16px; font-size: 16px; font-weight: bold; color: #1e293b; cursor: pointer; text-align: left; transition: 0.15s; }
+  .opt-btn:hover { border-color: #9333ea; background: #faf5ff; }
+  .opt-btn.ok { background: #dcfce7 !important; border-color: #16a34a !important; color: #15803d !important; }
+  .opt-btn.bad { background: #fee2e2 !important; border-color: #dc2626 !important; color: #b91c1c !important; }
+  .ord-box { min-height: 56px; border: 3px dashed #0284c7; border-radius: 14px; background: #f0f9ff; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; margin: 12px auto; max-width: 640px; }
+  .ord-bank { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 14px auto; max-width: 640px; }
+  .w-chip { background: #2563eb; color: #fff; border: none; padding: 9px 15px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 #1e3a8a; transition: 0.12s; }
+  .w-chip.placed { background: #059669; box-shadow: 0 3px 0 #065f46; }
+  .w-chip.used { background: #cbd5e1; color: #94a3b8; box-shadow: none; cursor: default; }
+  .end-punc { font-size: 26px; font-weight: bold; color: #dc2626; margin-left: 4px; }
+  .ad { background: transparent; min-height: 0; margin: 6px 0; }
+  footer { text-align: center; padding: 16px; color: #64748b; font-size: 13px; border-top: 1px solid #cbd5e1; margin-top: 22px; background: #fff; }
+    </style>
+    <link rel="canonical" href="https://tienganhthcs.vn/mau-cau-thcs.html">
+<script src="data_thcs.js"></script>
+<link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
+</head>
+    <body>
+<div id="app-nav"></div>
+<div class="top-nav">
+  <a href="index.html#exam" id="nav-exam" style="color:#ffffff;">📘 Bộ Đề Thi</a>
+  <a href="index.html#fc" id="nav-fc" style="color:#d8b4fe;">🃏 Flashcards</a>
+  <a href="index.html#sq" id="nav-sq" style="color:#f9a8d4;">🎯 Nghe &amp; Bắt Hình</a>
+  <a href="index.html#mm" id="nav-mm" style="color:#5eead4;">🧩 Nối Hình &amp; Từ</a>
+  <a href="index.html#puz" id="nav-puz" style="color:#fcd34d;">🎮 Ghép Chữ</a>
+  <a href="#game" id="nav-pat-game" style="color:#f472b6;">🎯 Ghép Hỏi &amp; Đáp</a>
+  <a href="#ord" id="nav-pat-ord" style="color:#38bdf8;">🧩 Sắp Xếp Câu</a>
+  <a href="tu-vung-thcs.html" id="nav-basic" style="color:#facc15;">📚 Kho Từ Vựng</a>
+  <a href="tu-vung-nang-cao.html" id="nav-adv" style="color:#4ade80;">🚀 Từ Vựng Nâng Cao</a>
+<a href="grammar-in-use.html" id="nav-grammar" style="color:#c084fc;">📘 Grammar in Use</a>
+<a href="trong-am-thcs.html" id="nav-stress" style="color:#fb923c;">🎯 Trọng Âm</a>
+<a href="luyen-nghe-thcs.html" id="nav-listen" style="color:#34d399;">🎧 Luyện Nghe</a>
+<a href="luyen-noi-thcs.html" id="nav-speak" style="color:#38bdf8;">🎤 Luyện Nói AI</a>
+<a href="luyen-viet-thcs.html" id="nav-write" style="color:#e879f9;">✍️ Luyện Viết AI</a>
+<a href="on-thi-vao-10.html" id="nav-vao10" style="color:#f0abfc;">🎓 Ôn Thi Vào 10</a>
+  <a href="#list" id="nav-pat-list" style="color:#e9d5ff;">💬 Mẫu Câu Cần Nhớ</a>
+  <a href="index.html#bdg" id="nav-bdg" style="color:#fde047;">🏆 Bảng Vàng</a>
+  <a href="gioi-thieu.html" id="nav-about" style="color:#cbd5e1;">Giới thiệu</a>
+  <a href="chinh-sach-bao-mat.html" id="nav-priv" style="color:#cbd5e1;">Bảo mật</a>
+  <a href="lien-he.html" id="nav-contact" style="color:#cbd5e1;">Liên hệ</a>
+    </div>
+
+    <header>
+  <h1 id="page-h1">💬 Mẫu Câu Cần Ghi Nhớ (Lớp 6 – Lớp 9)</h1>
+  <p id="page-sub">Bấm chọn Khối Lớp bên dưới để học mẫu câu &amp; luyện phản xạ trực tiếp</p>
+    </header>
+<style id="cloud-profile-css">
+  .prof-bar { background: #fefce8; border-bottom: 2px solid #facc15; padding: 8px 12px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 13.5px; }
+  .prof-chip { background: #fff; border: 2px solid #cbd5e1; color: #1e293b; padding: 5px 12px; border-radius: 20px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .prof-chip.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  .prof-add { background: #16a34a; border: none; color: #fff; padding: 6px 13px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 99999; align-items: center; justify-content: center; padding: 14px; }
+  .modal-card { background: #fff; border-radius: 18px; max-width: 440px; width: 100%; padding: 20px; border: 3px solid #eab308; box-shadow: 0 12px 30px rgba(0,0,0,0.25); text-align: center; }
+  .m-inp { width: 100%; padding: 10px 12px; border: 2px solid #94a3b8; border-radius: 10px; font-size: 15px; font-weight: bold; margin: 6px 0; }
+    </style>
+<div id="top-event-banner" style="background:linear-gradient(90deg,#fef08a,#fde047,#fef08a);color:#713f12;padding:9px 14px;text-align:center;font-size:13.5px;border-bottom:2px solid #eab308;line-height:1.45;">
+      🎁 <b>THÔNG BÁO ĐUA TOP THÁNG:</b> Bạn hãy nhập <b>Tên/Nickname duy nhất</b> để cộng dồn điểm mỗi ngày! Hệ thống chốt điểm lúc <b>21:00 ngày 27 hàng tháng</b> — <b>Top 3 bạn cao điểm nhất</b> sẽ nhận quà tặng từ BQT!
+  <button onclick="document.getElementById('rule-modal').style.display='flex'" style="background:#b45309;color:#fff;border:none;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:6px;">📜 Xem Thể Lệ</button>
+    </div>
+<div class="prof-bar" id="prof-bar"></div>
+<div class="modal-bg" id="rule-modal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-card" style="text-align:left;max-width:480px;">
+    <h3 style="margin:0 0 8px;color:#b45309;text-align:center;">📜 THỂ LỆ ĐUA TOP &amp; TRAO QUÀ HÀNG THÁNG</h3>
+    <ul style="padding-left:18px;margin:8px 0;font-size:13.5px;color:#1e293b;line-height:1.6;">
+          <li><b>Đối tượng:</b> Tất cả học sinh THCS (Lớp 6 – Lớp 9) học tập miễn phí trên website.</li>
+          <li><b>Cách tính điểm:</b> Mỗi câu đúng trong Bộ Đề Thi được <b>+5 điểm</b>; mỗi ván thắng trong các trò chơi được <b>+10 điểm</b>. Điểm tự động cộng dồn mỗi ngày.</li>
+          <li><b>Dùng chung thiết bị:</b> Một điện thoại/máy tính có thể tạo nhiều tài khoản cho 2–3 anh em bằng nút <b>➕ Thêm bạn học</b> (tên không được trùng nhau, không cần mật khẩu).</li>
+          <li><b>Thời gian chốt giải:</b> Đúng <b>21:00 ngày 27 hàng tháng</b>. Sau giờ này điểm tự động reset về 0 để tính sang kỳ tháng mới.</li>
+          <li><b>Giải thưởng:</b> <b>Top 3 học sinh cao điểm nhất tháng</b> được vinh danh trên <b>🏆 Bảng Vàng</b> và nhận quà tặng từ BQT! <b>Phụ huynh của 3 bé đạt giải chủ động gửi email về: <span style="color:#dc2626;">tienganhthcs365@gmail.com</span></b> (ghi rõ Tên/Nickname của bạn) để nhận quà (hoàn toàn không yêu cầu SĐT/Zalo).</li>
+        </ul>
+    <div style="text-align:center;margin-top:12px;">
+      <button class="prof-add" style="padding:8px 20px;font-size:14px;" onclick="document.getElementById('rule-modal').style.display='none'">✅ Đã Hiểu Thể Lệ</button>
+        </div>
+      </div>
+    </div>
+<div class="modal-bg" id="reg-modal">
+  <div class="modal-card">
+    <h3 style="margin:0 0 6px;color:#1e3a8a;">🏆 Đăng Ký Tên Đua Top Tháng</h3>
+    <p style="margin:0 0 10px;font-size:13px;color:#475569;">Điền tên/nickname duy nhất của học sinh để cộng dồn điểm mỗi ngày. Top 3 cao nhất lúc <b>21:00 ngày 27 hàng tháng</b> sẽ nhận quà từ BQT!</p>
+    <input id="reg-name" class="m-inp" placeholder="Tên / Nickname của bạn (VD: Minh Khôi 4A)">
+    <select id="reg-grade" class="m-inp">
+      <option value="6">6️⃣ Khối Lớp 6</option>
+<option value="7">7️⃣ Khối Lớp 7</option>
+<option value="8">8️⃣ Khối Lớp 8</option>
+<option value="9">9️⃣ Khối Lớp 9</option>
+    </select>
+    <div id="reg-err" style="color:#dc2626;font-size:13px;font-weight:bold;min-height:20px;margin:4px 0;"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
+      <button id="reg-submit-btn" class="prof-add" style="padding:10px 20px;font-size:15px;" onclick="submitRegister()">✅ Lưu &amp; Bắt Đầu Học</button>
+      <button id="reg-close-btn" class="prof-chip" style="padding:10px 16px;" onclick="closeRegModal()">Để sau</button>
+        </div>
+      </div>
+    </div>
+    <script>
+const CLOUD_API = "https://google.com";
+function getCurCycleKey(){
+  const now = new Date();
+  const vn = new Date(now.getTime() + 7 * 3600 * 1000);
+  let y = vn.getUTCFullYear(), m = vn.getUTCMonth() + 1, d = vn.getUTCDate(), h = vn.getUTCHours();
+      if(d > 27 || (d === 27 && h >= 21)){
+    m += 1;
+        if(m > 12){ m = 1; y += 1; }
+  }
+  return y + '-' + (m < 10 ? '0' + m : m);
+}
+function getDeviceId(){
+  let d = localStorage.getItem('tath365_devid');
+  if(!d){ d = 'DEV-' + Math.random().toString(36).slice(2,10) + '-' + Date.now().toString(36); localStorage.setItem('tath365_devid', d); }
+  return d;
+}
+function getProfiles(){
+  try{ return JSON.parse(localStorage.getItem('tath365_profiles') || '[]'); }catch(e){ return []; }
+}
+function saveProfiles(list){ localStorage.setItem('tath365_profiles', JSON.stringify(list)); }
+function checkCycleReset(){
+  const ck = getCurCycleKey();
+  if(localStorage.getItem('tath365_cycle_key') !== ck){
+    saveProfiles(getProfiles().map(u => ({...u, score: 0})));
+    totalScore = 0;
+    localStorage.setItem('tath365_score', '0');
+    localStorage.setItem('tath365_cycle_key', ck);
+  }
+}
+checkCycleReset();
+function getActiveUser(){
+  const list = getProfiles();
+  const curName = localStorage.getItem('tath365_cur_user') || '';
+  return list.find(x => x.name === curName) || list[0] || null;
+}
+function setActiveUser(name){
+  localStorage.setItem('tath365_cur_user', name);
+  const u = getActiveUser();
+  if(u){
+    totalScore = u.score || 0;
+    localStorage.setItem('tath365_score', totalScore);
+    document.querySelectorAll('.tot-sc, #tot-sc, #tot-sc-ord').forEach(e => e.textContent = totalScore);
+    const kn = document.getElementById('kid-name');
+    if(kn) kn.value = u.name;
+  }
+  renderProfileBar();
+  if(typeof renderBadges === 'function') renderBadges();
+}
+function renderProfileBar(){
+  const bar = document.getElementById('prof-bar');
+  if(!bar) return;
+  const list = getProfiles();
+  const cur = getActiveUser();
+  if(!list.length){
+    bar.innerHTML = '<span>🎁 <b>Đua Top Tháng (Chốt 21:00 ngày 27):</b> Bạn chưa đăng ký tên!</span><button class="prof-add" onclick="openRegModal(true)">✍️ Nhập Tên Học Sinh Để Tích Điểm</button>';
+    return;
+  }
+  const chips = list.map(u => '<button class="prof-chip ' + (cur && cur.name === u.name ? 'active' : '') + '" data-uname="' + u.name.replace(/"/g,'&quot;') + '" onclick="setActiveUser(this.dataset.uname)">👤 ' + u.name + ' (' + (u.score||0) + 'đ)</button>').join('');
+  bar.innerHTML = '<span style="font-weight:bold;color:#854d0e;">Đang học:</span>' + chips + '<button class="prof-add" onclick="openRegModal(true)">➕ Thêm bạn học</button><a href="index.html#bdg" style="background:#f59e0b;color:#fff;padding:5px 11px;border-radius:20px;text-decoration:none;font-weight:bold;">🏆 Xem Top 3</a>';
+}
+function openRegModal(allowClose){
+  document.getElementById('reg-err').textContent = '';
+  document.getElementById('reg-name').value = '';
+  document.getElementById('reg-close-btn').style.display = allowClose ? 'inline-flex' : 'none';
+  document.getElementById('reg-modal').style.display = 'flex';
+}
+function closeRegModal(){ document.getElementById('reg-modal').style.display = 'none'; }
+function callCloudJSONP(params){
+  return new Promise((resolve, reject) => {
+    const cbName = '_tathCb_' + Date.now() + '_' + Math.floor(Math.random()*10000);
+    const s = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout')); }, 12000);
+    function cleanup(){
+      clearTimeout(timer);
+      delete window[cbName];
+      if(s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[cbName] = function(data){ cleanup(); resolve(data); };
+    s.onerror = function(){ cleanup(); reject(new Error('Network error')); };
+    const qs = Object.keys(params).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(params[k])).join('&');
+    s.src = CLOUD_API + '?' + qs + '&callback=' + cbName;
+    document.body.appendChild(s);
+  });
+}
+async function submitRegister(){
+  const name = document.getElementById('reg-name').value.trim();
+  const grade = document.getElementById('reg-grade').value;
+  const errEl = document.getElementById('reg-err');
+  const btn = document.getElementById('reg-submit-btn');
+  if(!name){ errEl.textContent = 'Bạn hãy nhập Tên hoặc Nickname nhé!'; return; }
+  btn.disabled = true; btn.textContent = '⏳ Đang kiểm tra tên...';
+  try{
+    const data = await callCloudJSONP({ action: 'register', name: name, grade: grade, devId: getDeviceId() });
+    if(!data.ok){
+      errEl.textContent = '❌ ' + (data.msg || 'Tên đã tồn tại, bạn chọn tên khác nhé!');
+      btn.disabled = false; btn.textContent = '✅ Lưu & Bắt Đầu Học';
+      return;
+    }
+    const list = getProfiles();
+    const exist = list.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if(exist){ exist.score = data.score || 0; exist.grade = grade; }
+    else{ list.push({ name: name, grade: grade, score: data.score || 0 }); }
+    saveProfiles(list);
+    setActiveUser(name);
+    closeRegModal();
+  }catch(e){
+    const list = getProfiles();
+    const exist = list.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if(exist){ exist.grade = grade; }
+    else{ list.push({ name: name, grade: grade, score: 0 }); }
+    saveProfiles(list);
+    setActiveUser(name);
+    closeRegModal();
+  }
+  btn.disabled = false; btn.textContent = '✅ Lưu & Bắt Đầu Học';
+}
+async function syncCloudScore(pts){
+  if(pts <= 0) return;
+  const u = getActiveUser();
+  if(!u) return;
+  u.score = (u.score || 0) + pts;
+  const list = getProfiles();
+  const idx = list.findIndex(x => x.name === u.name);
+  if(idx !== -1) list[idx].score = u.score;
+  saveProfiles(list);
+  renderProfileBar();
+  try{
+    const data = await callCloudJSONP({ action: 'add', name: u.name, grade: u.grade || '3', devId: getDeviceId(), pts: pts });
+    if(data.ok && typeof data.score === 'number'){
+      u.score = data.score;
+      if(idx !== -1) list[idx].score = data.score;
+      saveProfiles(list);
+      totalScore = data.score;
+      localStorage.setItem('tath365_score', totalScore);
+      document.querySelectorAll('.tot-sc, #tot-sc, #tot-sc-ord').forEach(e => e.textContent = totalScore);
+      renderProfileBar();
+    }
+  }catch(e){}
+}
+function getDeadlineCountdown(){
+  const now = new Date();
+  const vnNow = new Date(now.getTime() + 7 * 3600 * 1000);
+  let y = vnNow.getUTCFullYear(), m = vnNow.getUTCMonth();
+  let targetUtc = Date.UTC(y, m, 27, 14, 0, 0);
+  if(now.getTime() >= targetUtc){
+    targetUtc = Date.UTC(y, m + 1, 27, 14, 0, 0);
+  }
+  const diff = Math.max(0, targetUtc - now.getTime());
+  const days = Math.floor(diff / 86400000);
+  const hrs = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  return days + ' ngày ' + hrs + ' giờ ' + mins + ' phút ' + secs + ' giây';
+}
+window.addEventListener('DOMContentLoaded', function(){
+  const u = getActiveUser();
+  if(u){
+    totalScore = u.score || 0;
+    localStorage.setItem('tath365_score', totalScore);
+    document.querySelectorAll('.tot-sc, #tot-sc, #tot-sc-ord').forEach(e => e.textContent = totalScore);
+  }else{
+    setTimeout(() => openRegModal(true), 600);
+  }
+  renderProfileBar();
+});
+    </script>
+
+<div class="wrap">
+  <div class="bar" id="g-bar">
+    <button class="btn active" onclick="setG(6,this)">6️⃣ Lớp 6</button>
+    <button class="btn" onclick="setG(7,this)">7️⃣ Lớp 7</button>
+    <button class="btn" onclick="setG(8,this)">8️⃣ Lớp 8</button>
+    <button class="btn" onclick="setG(9,this)">9️⃣ Lớp 9</button>
+  </div>
+
+  <div class="ad" id="adsense-pat-top"></div>
+
+  <!-- 1. BANG MAU CAU CAN NHO -->
+  <div id="sec-list" class="card">
+    <h2 id="list-title" style="margin-top:0;color:#6b21a8;">📖 Mẫu Câu Cần Ghi Nhớ Tiếng Anh Lớp 6</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36%;">Mẫu câu hỏi / Đề nghị</th>
+            <th style="width:34%;">Công thức trả lời</th>
+            <th style="width:30%;">Ví dụ thực tế &amp; Phát âm</th>
+          </tr>
+        </thead>
+        <tbody id="pat-tbody"></tbody>
+      </table>
+        </div>
+      </div>
+
+  <!-- 2. TRO CHOI GHEP CAU HOI & DAP -->
+  <div id="sec-game" class="card" style="display:none;text-align:center;">
+    <div style="display:flex;justify-content:space-between;background:#f3e8ff;padding:8px 14px;border-radius:10px;font-weight:bold;color:#6b21a8;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+      <span id="gm-info">✏️ Lớp 3</span>
+      <span id="gm-prog">Câu mới: 1 / 10 (Không lặp)</span>
+      <span>⭐ Tổng điểm bé: <strong id="tot-sc">0</strong></span>
+        </div>
+    <div class="q-box">
+      <div class="q-badge" id="gm-dir">Hiện Câu Hỏi ➔ Chọn Câu Trả Lời Đúng</div>
+      <div class="q-main" id="gm-prompt">How do you go to school every day?</div>
+      <div class="q-sub" id="gm-vi">(Tên của bạn là gì?)</div>
+      <button class="spk" style="margin-top:8px;" data-say="" id="gm-spk" onclick="speakSampleSentence(this, 0.92)">🔊 Nghe đọc mẫu</button>
+        </div>
+    <div id="gm-fb" style="font-weight:bold;min-height:26px;font-size:16.5px;"></div>
+    <div class="opt-list" id="gm-opts"></div>
+    <button class="spk" style="background:#7e22ce;padding:10px 22px;font-size:15px;" onclick="nextGameQ()">➡️ Câu tiếp theo</button>
+      </div>
+
+  <!-- 3. TRO CHOI SAP XEP TU THANH CAU -->
+  <div id="sec-ord" class="card" style="display:none;text-align:center;">
+    <div style="display:flex;justify-content:space-between;background:#e0f2fe;padding:8px 14px;border-radius:10px;font-weight:bold;color:#0369a1;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+      <span id="ord-info">✏️ Lớp 3</span>
+      <span id="ord-prog">Câu mới: 1 / 10 (Không lặp)</span>
+      <span>⭐ Tổng điểm bé: <strong id="tot-sc-ord">0</strong></span>
+        </div>
+    <div id="ord-emo" style="font-size:64px;margin:6px 0;">🏐</div>
+    <div id="ord-vi" style="font-size:17px;font-weight:bold;color:#1e3a8a;margin-bottom:6px;">(Tớ chơi bóng chuyền vào giờ ra chơi.)</div>
+    <p style="font-size:13.5px;color:#64748b;margin:4px 0;">Chạm từng thẻ từ bên dưới để xếp thành câu hoàn chỉnh (Chạm từ đã xếp để trả lại):</p>
+    <div class="ord-box" id="ord-slots"></div>
+    <div id="ord-fb" style="font-weight:bold;min-height:26px;font-size:16.5px;"></div>
+    <div class="ord-bank" id="ord-tiles"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+      <button class="spk" style="background:#dc2626;" onclick="rstOrd()">↺ Xóa xếp lại</button>
+      <button class="spk" style="background:#d97706;" onclick="spk(ordTarget.en,0.9)">🔊 Nghe gợi ý</button>
+      <button class="spk" style="background:#0284c7;" onclick="nextOrdQ()">➡️ Câu tiếp theo</button>
+        </div>
+      </div>
+
+  <div class="ad" id="adsense-pat-bottom"></div>
+    </div>
+
+    <footer><strong>LuyenTiengAnh365.com — Hotline / Zalo: <a href="tel:0961792848">0961.79.28.48</a></strong></footer>
+
+    <script>
+const PAT_DB = {
+  "6": [
+    [
+      "How do you go to school every day?",
+      "Bạn đi học bằng phương tiện gì mỗi ngày?",
+      "I + go to school + by phương tiện / on foot.",
+      "I usually go to school by bicycle.",
+      "Tớ thường đi học bằng xe đạp."
+    ],
+    [
+      "What is your favorite subject at school?",
+      "Môn học yêu thích của bạn ở trường là gì?",
+      "My favorite subject is + tên môn học.",
+      "My favorite subject is English because it is interesting.",
+      "Môn yêu thích của tớ là Tiếng Anh vì nó rất thú vị."
+    ],
+    [
+      "Where is your school located?",
+      "Trường của bạn nằm ở đâu?",
+      "It is located + in / on + địa điểm.",
+      "It is located in a peaceful village near the river.",
+      "Trường tớ nằm ở một ngôi làng yên bình gần dòng sông."
+    ],
+    [
+      "What does your new friend look like?",
+      "Người bạn mới của bạn trông như thế nào?",
+      "He/She has + đặc điểm ngoại hình + and is + tính từ.",
+      "She has long black hair and a bright smile.",
+      "Bạn ấy có mái tóc đen dài và nụ cười rạng rỡ."
+    ],
+    [
+      "What is your best friend like?",
+      "Tính cách bạn thân của bạn như thế nào?",
+      "He/She is + tính từ chỉ tính cách (kind, creative...).",
+      "He is very hard-working and always helps classmates.",
+      "Bạn ấy rất chăm chỉ và luôn giúp đỡ các bạn cùng lớp."
+    ],
+    [
+      "What are you doing this weekend?",
+      "Cuối tuần này bạn định làm gì?",
+      "I am + V-ing + thời gian/địa điểm.",
+      "I am visiting my grandparents in the countryside this Sunday.",
+      "Chủ nhật này tớ sẽ về thăm ông bà ở dưới quê."
+    ],
+    [
+      "Where is the nearest post office?",
+      "Bưu điện gần nhất ở đâu vậy?",
+      "Go straight, then turn left/right. It's + giới từ chỉ vị trí.",
+      "Go straight ahead and turn left. It's opposite the supermarket.",
+      "Đi thẳng rồi rẽ trái. Nó nằm đối diện siêu thị."
+    ],
+    [
+      "How is your neighbourhood?",
+      "Khu phố của bạn sống như thế nào?",
+      "It is + tính từ (peaceful, convenient, modern...).",
+      "It is very convenient because there are many shops nearby.",
+      "Khu tớ ở rất tiện lợi vì có nhiều cửa hàng gần đó."
+    ],
+    [
+      "What must we bring when going hiking?",
+      "Chúng ta phải mang gì khi đi leo núi đường dài?",
+      "We must bring + vật dụng (a compass, a backpack...).",
+      "We must bring a compass, a torch, and some plasters.",
+      "Chúng ta phải mang theo la bàn, đèn pin và băng cá nhân."
+    ],
+    [
+      "How high is Mount Fansipan?",
+      "Đỉnh Phan-xi-păng cao bao nhiêu?",
+      "It is + số đo + meters high.",
+      "It is 3,143 meters high and is the roof of Indochina.",
+      "Nó cao 3.143 mét và là nóc nhà của Đông Dương."
+    ],
+    [
+      "What should we do before Tet holiday?",
+      "Chúng ta nên làm gì trước dịp Tết?",
+      "We should + clean the house / decorate with flowers.",
+      "We should clean and decorate our house with peach blossoms.",
+      "Chúng ta nên dọn dẹp và trang trí nhà bằng hoa đào."
+    ],
+    [
+      "What shouldn't we do on the first day of Tet?",
+      "Chúng ta không nên làm gì vào ngày mùng 1 Tết?",
+      "We shouldn't + break things / sweep the floor.",
+      "We shouldn't break glasses or argue on New Year's Day.",
+      "Chúng ta không nên làm vỡ cốc chén hay cãi vã vào ngày đầu năm."
+    ],
+    [
+      "How often do you watch television?",
+      "Bạn có thường xuyên xem ti vi không?",
+      "I watch TV + trạng từ tần suất (once/twice a week...).",
+      "I watch educational science programmes twice a week.",
+      "Tớ xem các chương trình khoa học giáo dục hai lần một tuần."
+    ],
+    [
+      "What is your favorite TV programme?",
+      "Chương trình truyền hình yêu thích của bạn là gì?",
+      "My favorite programme is + tên chương trình + because...",
+      "My favorite programme is Animal World because it is fascinating.",
+      "Chương trình tớ thích nhất là Thế giới Động vật vì nó rất lôi cuốn."
+    ],
+    [
+      "What sports can you play well?",
+      "Bạn có thể chơi giỏi những môn thể thao nào?",
+      "I can play + tên môn thể thao + quite well.",
+      "I can play badminton and table tennis quite well.",
+      "Tớ có thể chơi cầu lông và bóng bàn khá giỏi."
+    ],
+    [
+      "Don't forget to warm up before swimming!",
+      "Đừng quên khởi động trước khi bơi nhé!",
+      "Don't + V-inf (Câu mệnh lệnh phủ định).",
+      "Don't swim right after eating a big meal.",
+      "Đừng bơi ngay sau khi vừa ăn no."
+    ],
+    [
+      "What is London famous for?",
+      "Thủ đô Luân Đôn nổi tiếng về điều gì?",
+      "It is famous for + Big Ben / double-decker buses.",
+      "It is famous for Big Ben and historic museums.",
+      "Luân Đôn nổi tiếng với tháp Big Ben và các bảo tàng lịch sử."
+    ],
+    [
+      "What will your future house look like?",
+      "Ngôi nhà tương lai của bạn sẽ trông như thế nào?",
+      "It will be + tính từ + and have + thiết bị thông minh.",
+      "It will be surrounded by trees and use solar energy.",
+      "Nó sẽ được bao quanh bởi cây xanh và dùng năng lượng mặt trời."
+    ],
+    [
+      "If we recycle more paper, what will happen?",
+      "Nếu chúng ta tái chế nhiều giấy hơn, điều gì sẽ xảy ra?",
+      "If + S + V(s/es), S + will + V-inf.",
+      "If we recycle more paper, we will save thousands of trees.",
+      "Nếu chúng ta tái chế nhiều giấy hơn, chúng ta sẽ cứu được hàng ngàn cây xanh."
+    ],
+    [
+      "What will home robots be able to do in the future?",
+      "Người máy gia đình sẽ có thể làm gì trong tương lai?",
+      "They will be able to + V-inf (clean, guard, cook...).",
+      "They will be able to do heavy lifting and guard our houses.",
+      "Chúng sẽ có thể nâng vật nặng và canh giữ ngôi nhà của chúng ta."
+    ]
+  ],
+  "7": [
+    [
+      "What is your favorite hobby in your free time?",
+      "Sở thích yêu thích của bạn lúc rảnh rỗi là gì?",
+      "My hobby is + V-ing / I enjoy + V-ing.",
+      "I enjoy gardening and making dollhouse models.",
+      "Tớ thích làm vườn và làm mô hình nhà búp bê."
+    ],
+    [
+      "When did you start collecting stamps?",
+      "Bạn bắt đầu sưu tầm tem từ khi nào?",
+      "I started + V-ing + khoảng thời gian + ago.",
+      "I started collecting stamps three years ago.",
+      "Tớ bắt đầu sưu tầm tem từ ba năm trước."
+    ],
+    [
+      "How can we avoid getting sunburn?",
+      "Làm thế nào để chúng ta tránh bị cháy nắng?",
+      "We should + wear a hat / put on suncream.",
+      "We should wear a wide-brimmed hat and put on suncream.",
+      "Chúng ta nên đội mũ rộng vành và bôi kem chống nắng."
+    ],
+    [
+      "What is the secret to a healthy life?",
+      "Bí quyết để có một cuộc sống khỏe mạnh là gì?",
+      "Eat + thực phẩm lành mạnh + and exercise regularly.",
+      "Eat more vegetables and exercise for thirty minutes daily.",
+      "Ăn nhiều rau xanh hơn và tập thể dục 30 phút mỗi ngày."
+    ],
+    [
+      "What did your class do for community service?",
+      "Lớp bạn đã làm gì cho hoạt động phục vụ cộng đồng?",
+      "We + V-ed (tutored children / donated books...).",
+      "We tutored primary students and donated warm clothes.",
+      "Chúng tớ đã dạy kèm các em tiểu học và quyên góp quần áo ấm."
+    ],
+    [
+      "Why do you join volunteer activities?",
+      "Tại sao bạn tham gia các hoạt động tình nguyện?",
+      "Because I want to + help others / make a difference.",
+      "Because I want to help elderly people in the nursing home.",
+      "Bởi vì tớ muốn giúp đỡ các cụ già ở viện dưỡng lão."
+    ],
+    [
+      "How is water puppetry different from modern theater?",
+      "Múa rối nước khác với sân khấu hiện đại như thế nào?",
+      "A is + different from + B.",
+      "Water puppetry is different from modern theater because it is performed on water.",
+      "Múa rối nước khác sân khấu hiện đại ở chỗ nó được biểu diễn trên mặt nước."
+    ],
+    [
+      "Who is your favorite Vietnamese composer?",
+      "Nhà soạn nhạc Việt Nam yêu thích của bạn là ai?",
+      "My favorite composer is + tên + who wrote...",
+      "My favorite composer is Van Cao, who wrote our national anthem.",
+      "Nhà soạn nhạc tớ yêu thích là Văn Cao, người viết Quốc ca Việt Nam."
+    ],
+    [
+      "How much flour do we need to make pancakes?",
+      "Chúng ta cần bao nhiêu bột mì để làm bánh kếp?",
+      "We need + định lượng (200 grams / two tablespoons...).",
+      "We need 200 grams of flour and two fresh eggs.",
+      "Chúng ta cần 200 gam bột mì và hai quả trứng tươi."
+    ],
+    [
+      "How many bottles of mineral water are there?",
+      "Có bao nhiêu chai nước khoáng ở đó?",
+      "There are + số lượng + bottles of mineral water.",
+      "There are six bottles of mineral water in the fridge.",
+      "Có sáu chai nước khoáng ở trong tủ lạnh."
+    ],
+    [
+      "Where is the Temple of Literature located?",
+      "Văn Miếu Quốc Tử Giám nằm ở đâu?",
+      "It is located + in the center of Hanoi.",
+      "It is located in the center of Hanoi and was founded in 1070.",
+      "Nó nằm ở trung tâm Hà Nội và được xây dựng năm 1070."
+    ],
+    [
+      "What facilities does your school have?",
+      "Trường của bạn có những cơ sở vật chất nào?",
+      "Our school has + modern laboratories / a large library...",
+      "Our school has modern science laboratories and a computer room.",
+      "Trường chúng tớ có các phòng thí nghiệm hiện đại và phòng tin học."
+    ],
+    [
+      "How far is it from your house to school?",
+      "Từ nhà bạn đến trường bao xa?",
+      "It is about + khoảng cách + from A to B.",
+      "It is about three kilometers from my house to school.",
+      "Từ nhà tớ đến trường khoảng ba ki-lô-mét."
+    ],
+    [
+      "What must pedestrians do when crossing the road?",
+      "Người đi bộ phải làm gì khi sang đường?",
+      "Pedestrians must + cross at the zebra crossing.",
+      "Pedestrians must look both ways and use the zebra crossing.",
+      "Người đi bộ phải quan sát hai bên và đi đúng vạch kẻ đường."
+    ],
+    [
+      "Although the film was long, how was it?",
+      "Mặc dù bộ phim dài, nhưng nó như thế nào?",
+      "Although + mệnh đề 1, mệnh đề 2.",
+      "Although the documentary was long, its plot was very gripping.",
+      "Mặc dù bộ phim tài liệu dài, cốt truyện của nó rất lôi cuốn."
+    ],
+    [
+      "However, why didn't you like that comedy?",
+      "Tuy nhiên, tại sao bạn lại không thích bộ phim hài đó?",
+      "Mệnh đề 1. However, + mệnh đề 2.",
+      "The actors were famous. However, the story was quite dull.",
+      "Diễn viên thì nổi tiếng. Tuy nhiên, câu chuyện lại khá nhạt nhẽo."
+    ],
+    [
+      "How do people celebrate the Mid-Autumn Festival?",
+      "Mọi người tổ chức Tết Trung Thu như thế nào?",
+      "People + light lanterns / eat mooncakes / watch lion dances.",
+      "Children carry colorful lanterns and enjoy delicious mooncakes.",
+      "Trẻ em rước đèn lồng rực rỡ và thưởng thức bánh trung thu ngon lành."
+    ],
+    [
+      "Why should we switch to renewable energy?",
+      "Tại sao chúng ta nên chuyển sang năng lượng tái tạo?",
+      "Because renewable energy is + clean and inexhaustible.",
+      "Because solar and wind energy do not pollute the environment.",
+      "Bởi vì năng lượng mặt trời và gió không gây ô nhiễm môi trường."
+    ],
+    [
+      "What will future transport look like?",
+      "Phương tiện giao thông tương lai sẽ trông như thế nào?",
+      "People will travel by + driverless cars / hyperloops.",
+      "People will travel in eco-friendly driverless cars.",
+      "Mọi người sẽ di chuyển bằng những chiếc xe không người lái thân thiện môi trường."
+    ],
+    [
+      "What is a famous symbol of Australia?",
+      "Biểu tượng nổi tiếng của nước Úc là gì?",
+      "The kangaroo / The Sydney Opera House is a symbol of Australia.",
+      "The kangaroo is one of the most famous symbols of Australia.",
+      "Chuột túi là một trong những biểu tượng nổi tiếng nhất của nước Úc."
+    ]
+  ],
+  "8": [
+    [
+      "What do you fancy doing in your leisure time?",
+      "Bạn thích làm gì vào thời gian rảnh rỗi?",
+      "I fancy + V-ing / I am crazy about + V-ing.",
+      "I fancy folding origami and doing DIY crafts at home.",
+      "Tớ thích gấp giấy origami và tự làm đồ thủ công tại nhà."
+    ],
+    [
+      "Why do you detest surfing the net too much?",
+      "Tại sao bạn ghét việc lướt mạng quá nhiều?",
+      "I detest + V-ing + because it wastes time / harms eyes.",
+      "I detest spending hours online because it makes me tired.",
+      "Tớ ghét dành hàng giờ lên mạng vì nó khiến tớ mệt mỏi."
+    ],
+    [
+      "How do farmers work during harvest time?",
+      "Người nông dân làm việc thế nào vào mùa gặt?",
+      "They work + trạng từ so sánh hơn (harder / earlier...).",
+      "Farmers work harder and wake up earlier during harvest time.",
+      "Nông dân làm việc chăm chỉ hơn và dậy sớm hơn vào mùa gặt."
+    ],
+    [
+      "Why is life in the countryside more peaceful?",
+      "Tại sao cuộc sống ở nông thôn thanh bình hơn?",
+      "Because there is + less traffic / fresher air / warm hospitality.",
+      "Because the air is fresher and local people show great hospitality.",
+      "Bởi vì không khí trong lành hơn và người dân địa phương rất mến khách."
+    ],
+    [
+      "What causes peer pressure among teenagers?",
+      "Điều gì gây ra áp lực đồng trang lứa ở thanh thiếu niên?",
+      "Peer pressure comes from + grades / appearance / social media.",
+      "Many teenagers feel stressed because of exam expectations and peer pressure.",
+      "Nhiều bạn trẻ căng thẳng vì kỳ vọng thi cử và áp lực đồng trang lứa."
+    ],
+    [
+      "How can students concentrate better on studying?",
+      "Làm sao học sinh có thể tập trung học tập tốt hơn?",
+      "Turn off notifications, + so / therefore + you won't be distracted.",
+      "Turn off phone notifications; therefore, you can concentrate on homework.",
+      "Hãy tắt thông báo điện thoại; do đó bạn có thể tập trung làm bài tập."
+    ],
+    [
+      "Where do ethnic minorities in the northern highlands live?",
+      "Các dân tộc thiểu số ở vùng núi phía Bắc sống ở đâu?",
+      "They live in + traditional stilt houses / mountain villages.",
+      "They live in wooden stilt houses overlooking terraced fields.",
+      "Họ sống trong những ngôi nhà sàn bằng gỗ nhìn ra ruộng bậc thang."
+    ],
+    [
+      "What is the communal house used for?",
+      "Nhà rông / nhà đình được dùng để làm gì?",
+      "It is used for + village meetings and traditional festivals.",
+      "The communal house is the center for village meetings and ceremonies.",
+      "Nhà rông là trung tâm diễn ra các cuộc họp làng và lễ hội."
+    ],
+    [
+      "What is a traditional Vietnamese custom during Tet?",
+      "Một phong tục truyền thống của Việt Nam dịp Tết là gì?",
+      "It is our custom to + worship ancestors / gather for reunion.",
+      "It is our custom to worship ancestors and have a family reunion.",
+      "Phong tục của chúng ta là thờ cúng tổ tiên và sum họp gia đình."
+    ],
+    [
+      "Why should children learn good table manners?",
+      "Tại sao trẻ em nên học phép lịch sự trên bàn ăn?",
+      "Because good table manners show + respect for elders.",
+      "Learning good table manners shows respect for older family members.",
+      "Học phép lịch sự trên bàn ăn thể hiện sự kính trọng với người lớn tuổi."
+    ],
+    [
+      "How is nomadic life different from city life?",
+      "Cuộc sống du mục khác với cuộc sống thành thị thế nào?",
+      "Nomadic people move + from place to place + with their herds.",
+      "Nomadic families live in gers and move to find green pastures.",
+      "Các gia đình du mục sống trong lều tròn và di chuyển để tìm đồng cỏ xanh."
+    ],
+    [
+      "If online learning lacks interaction, what will happen?",
+      "Nếu học trực tuyến thiếu tương tác, điều gì sẽ xảy ra?",
+      "If + S + V(hiện tại), S + will + V-inf.",
+      "If students don't interact actively, they will lose interest.",
+      "Nếu học sinh không tương tác tích cực, các bạn ấy sẽ mất hứng thú."
+    ],
+    [
+      "What were you doing when the earthquake happened?",
+      "Bạn đang làm gì khi trận động đất xảy ra?",
+      "I was + V-ing + when + S + V2/ed.",
+      "I was reading a book in my room when the ground started trembling.",
+      "Tớ đang đọc sách trong phòng thì mặt đất bắt đầu rung chuyển."
+    ],
+    [
+      "How can we protect endangered species?",
+      "Chúng ta có thể bảo vệ các loài có nguy cơ tuyệt chủng bằng cách nào?",
+      "We must + stop illegal hunting / protect natural habitats.",
+      "We must preserve national parks and stop dumping toxic waste.",
+      "Chúng ta phải bảo tồn các vườn quốc gia và ngừng xả rác thải độc hại."
+    ],
+    [
+      "Why do shoppers enjoy open-air markets?",
+      "Tại sao người mua sắm thích các khu chợ ngoài trời?",
+      "Because they can + bargain for prices / buy home-grown food.",
+      "Because they can bargain directly and buy fresh home-grown produce.",
+      "Bởi vì họ có thể mặc cả trực tiếp và mua nông sản tươi tự trồng."
+    ],
+    [
+      "What should a family put in an emergency kit?",
+      "Một gia đình nên để gì trong bộ dụng cụ khẩn cấp?",
+      "We should prepare + a flashlight, clean water, and medicine.",
+      "We should pack bottled water, canned food, and a first-aid kit.",
+      "Chúng ta nên chuẩn bị nước đóng chai, đồ hộp và hộp sơ cứu."
+    ],
+    [
+      "How will people communicate in the year 2050?",
+      "Con người sẽ giao tiếp thế nào vào năm 2050?",
+      "People will use + holograms / instant translation machines.",
+      "People will communicate via 3D holograms without language barriers.",
+      "Con người sẽ giao tiếp qua hình ảnh 3D mà không còn rào cản ngôn ngữ."
+    ],
+    [
+      "Whose smartphone is this on the desk?",
+      "Chiếc điện thoại thông minh trên bàn này là của ai?",
+      "It is + đại từ sở hữu (mine / yours / hers / theirs).",
+      "That biometric smartphone is mine; I left it here earlier.",
+      "Chiếc điện thoại sinh trắc học đó là của tớ; tớ để quên ở đây lúc nãy."
+    ],
+    [
+      "What did the teacher say about biometrics?",
+      "Thầy giáo đã nói gì về công nghệ sinh trắc học?",
+      "The teacher said that + S + V(lùi thì).",
+      "The teacher said that biometrics made digital devices much safer.",
+      "Thầy giáo nói rằng sinh trắc học giúp các thiết bị số an toàn hơn nhiều."
+    ],
+    [
+      "Why are scientists searching for habitable planets?",
+      "Tại sao các nhà khoa học tìm kiếm các hành tinh có thể sống được?",
+      "Because they want to find + life and water outside Earth.",
+      "Scientists are using powerful telescopes to find water on Mars.",
+      "Các nhà khoa học đang dùng kính thiên văn mạnh để tìm nước trên sao Hỏa."
+    ]
+  ],
+  "9": [
+    [
+      "Could you tell me where to buy authentic handicrafts?",
+      "Bạn có thể chỉ cho tôi nơi mua đồ thủ công chính gốc không?",
+      "You can visit + tên làng nghề + where skilled artisans work.",
+      "You can visit Bat Trang village, where skilled artisans make pottery.",
+      "Bạn có thể thăm làng Bát Tràng, nơi các nghệ nhân tài hoa làm gốm."
+    ],
+    [
+      "How are traditional crafts passed down to younger generations?",
+      "Nghề thủ công truyền thống được truyền lại cho thế hệ trẻ thế nào?",
+      "Artisans + pass down / hand down + their skills to their children.",
+      "Local artisans pass down their secret techniques from generation to generation.",
+      "Các nghệ nhân địa phương truyền lại bí quyết từ thế hệ này sang thế hệ khác."
+    ],
+    [
+      "The more crowded the city gets, the worse traffic becomes.",
+      "Thành phố càng đông đúc, giao thông càng trở nên tệ hơn.",
+      "The + so sánh hơn + S + V, the + so sánh hơn + S + V.",
+      "The more people use the metro, the cleaner the city air will be.",
+      "Càng nhiều người đi tàu điện ngầm, không khí thành phố sẽ càng sạch hơn."
+    ],
+    [
+      "How do you deal with traffic congestion at rush hour?",
+      "Bạn đối phó với tắc nghẽn giao thông giờ cao điểm thế nào?",
+      "I usually + take the skytrain / leave home earlier.",
+      "I usually take the elevated metro to avoid getting stuck in traffic.",
+      "Tớ thường đi tàu điện trên cao để tránh bị kẹt xe."
+    ],
+    [
+      "If you want to meet every deadline, what should you do?",
+      "Nếu bạn muốn hoàn thành mọi hạn chót, bạn nên làm gì?",
+      "If + S + V(hiện tại), S + should/must/can + V-inf.",
+      "If you plan a clear weekly schedule, you can avoid feeling overwhelmed.",
+      "Nếu bạn lập lịch trình tuần rõ ràng, bạn có thể tránh cảm giác quá tải."
+    ],
+    [
+      "What advice did the school counselor give you?",
+      "Cố vấn tâm lý học đường đã cho bạn lời khuyên gì?",
+      "She advised me + to maintain a well-balanced lifestyle.",
+      "She advised me to get enough sleep and talk openly about stress.",
+      "Cô ấy khuyên tớ ngủ đủ giấc và chia sẻ cởi mở về áp lực."
+    ],
+    [
+      "I wish I could visit Angkor Wat this summer.",
+      "Ước gì tớ có thể thăm quần thể Angkor Wat mùa hè này.",
+      "S + wish(es) + S + V2/ed (could + V-inf).",
+      "I wish our generation knew more about ancient historical relics.",
+      "Ước gì thế hệ chúng ta biết nhiều hơn về các di tích lịch sử cổ đại."
+    ],
+    [
+      "What were Vietnamese people doing during wartime?",
+      "Người Việt Nam đã làm gì trong thời kỳ chiến tranh?",
+      "They were + digging tunnels / defending the homeland.",
+      "Villagers were working together to safeguard their cultural heritage.",
+      "Người dân cùng nhau đoàn kết để bảo vệ di sản văn hóa của mình."
+    ],
+    [
+      "Have you ever tried snorkeling near a coral reef?",
+      "Bạn đã bao giờ thử lặn ngắm san hô chưa?",
+      "Yes, I have. It was + the most exhilarating experience.",
+      "Yes, I have. It was the most exhilarating experience of my life.",
+      "Rồi ạ. Đó là trải nghiệm đầy phấn khích nhất trong đời tớ."
+    ],
+    [
+      "Why was that camping trip so memorable?",
+      "Tại sao chuyến cắm trại đó lại đáng nhớ đến vậy?",
+      "Because we + explored nature / built team spirit around the bonfire.",
+      "Because we explored the rainforest and learned survival skills.",
+      "Bởi vì chúng tớ đã khám phá rừng nhiệt đới và học kỹ năng sinh tồn."
+    ],
+    [
+      "How has Vietnamese family lifestyle changed over time?",
+      "Lối sống gia đình Việt Nam đã thay đổi thế nào theo thời gian?",
+      "In the past, people lived in extended families, + whereas + now...",
+      "Nuclear families are more common now, and children have more privacy.",
+      "Gia đình hạt nhân phổ biến hơn bây giờ, và con cái có nhiều sự riêng tư hơn."
+    ],
+    [
+      "What do you think about democratic family relationships?",
+      "Bạn nghĩ gì về mối quan hệ gia đình dân chủ?",
+      "Children are encouraged to + express opinions and pursue their dreams.",
+      "Parents respect their children's career choices and independence.",
+      "Cha mẹ tôn trọng lựa chọn nghề nghiệp và sự tự lập của con cái."
+    ],
+    [
+      "Could you recommend a sustainable ecotour in Vietnam?",
+      "Bạn có thể gợi ý một tour sinh thái bền vững ở Việt Nam không?",
+      "Cuc Phuong National Park, + which + has rich biodiversity, is ideal.",
+      "Ha Long Bay, which is famous for limestone islands, is a top destination.",
+      "Vịnh Hạ Long, nơi nổi tiếng với các đảo đá vôi, là điểm đến hàng đầu."
+    ],
+    [
+      "How do you prepare an itinerary for a self-guided trip?",
+      "Bạn chuẩn bị lịch trình cho chuyến đi tự túc thế nào?",
+      "First, book accommodation, + then + list the places to explore.",
+      "We check the weather forecast and book homestays in advance.",
+      "Chúng tớ xem dự báo thời tiết và đặt phòng homestay trước."
+    ],
+    [
+      "Why is English considered a global lingua franca?",
+      "Tại sao tiếng Anh được coi là ngôn ngữ chung toàn cầu?",
+      "Because it is + the official language in many countries.",
+      "People who are bilingual in English have wider job opportunities.",
+      "Những người thông thạo song ngữ tiếng Anh có cơ hội việc làm rộng mở hơn."
+    ],
+    [
+      "How can students pick up new vocabulary effectively?",
+      "Học sinh có thể tiếp thu từ vựng mới hiệu quả bằng cách nào?",
+      "The teacher suggested + looking up words in context and practicing daily.",
+      "Reading English stories helps you pick up natural expressions easily.",
+      "Đọc truyện tiếng Anh giúp bạn tiếp thu các cách diễn đạt tự nhiên dễ dàng."
+    ],
+    [
+      "What happens if humans destroy the food chain?",
+      "Điều gì xảy ra nếu con người phá hủy chuỗi thức ăn?",
+      "If the food chain is broken, + ecosystems will lose balance.",
+      "Climate change threatens wildlife habitats across every continent.",
+      "Biến đổi khí hậu đe dọa môi trường sống của động vật hoang dã khắp các châu lục."
+    ],
+    [
+      "Why are lightweight portable devices popular with students?",
+      "Tại sao các thiết bị nhỏ gọn dễ mang theo được học sinh ưa chuộng?",
+      "Because they have + touchscreens and help access e-books anywhere.",
+      "Tablets, which are lightweight and durable, make digital learning convenient.",
+      "Máy tính bảng, thứ nhỏ gọn và bền bỉ, giúp việc học số rất tiện lợi."
+    ],
+    [
+      "What did the career advisor suggest doing after Grade 9?",
+      "Chuyên gia hướng nghiệp gợi ý làm gì sau lớp 9?",
+      "He suggested + choosing between academic high school and vocational training.",
+      "He suggested that students assess their strengths before choosing a career.",
+      "Thầy gợi ý học sinh đánh giá điểm mạnh của mình trước khi chọn nghề."
+    ],
+    [
+      "What qualifications do you need to become an architect?",
+      "Bạn cần những bằng cấp gì để trở thành kiến trúc sư?",
+      "You need + a university degree in architecture and strong creativity.",
+      "Although the job is demanding, it is very rewarding and creative.",
+      "Mặc dù công việc đòi hỏi cao, nhưng nó rất xứng đáng và sáng tạo."
+    ]
+  ]
+};
+
+const ORD_EXTRA = {
+  "6": [
+    {
+      "emo": "🏫",
+      "en": "Students wear a uniform to school every Monday.",
+      "vi": "Học sinh mặc đồng phục đến trường mỗi thứ Hai."
+    },
+    {
+      "emo": "☀️",
+      "en": "Future houses will use clean solar energy.",
+      "vi": "Những ngôi nhà tương lai sẽ sử dụng năng lượng mặt trời sạch."
+    },
+    {
+      "emo": "♻️",
+      "en": "We should bring reusable bags when shopping.",
+      "vi": "Chúng ta nên mang theo túi tái sử dụng khi đi mua sắm."
+    }
+  ],
+  "7": [
+    {
+      "emo": "🚦",
+      "en": "Pedestrians must cross at the zebra crossing.",
+      "vi": "Người đi bộ phải sang đường tại vạch kẻ dành cho người đi bộ."
+    },
+    {
+      "emo": "💧",
+      "en": "Hydropower plants generate electricity from water.",
+      "vi": "Các nhà máy thủy điện tạo ra điện từ sức nước."
+    },
+    {
+      "emo": "🎭",
+      "en": "Water puppetry is a traditional Vietnamese art.",
+      "vi": "Múa rối nước là một loại hình nghệ thuật truyền thống của Việt Nam."
+    }
+  ],
+  "8": [
+    {
+      "emo": "🏞️",
+      "en": "The village is surrounded by picturesque rice fields.",
+      "vi": "Ngôi làng được bao quanh bởi những cánh đồng lúa đẹp như tranh vẽ."
+    },
+    {
+      "emo": "🐼",
+      "en": "We must protect endangered species from hunting.",
+      "vi": "Chúng ta phải bảo vệ các loài có nguy cơ tuyệt chủng khỏi nạn săn bắt."
+    },
+    {
+      "emo": "💡",
+      "en": "Scientists made a major breakthrough in technology.",
+      "vi": "Các nhà khoa học đã tạo ra bước đột phá lớn về công nghệ."
+    }
+  ],
+  "9": [
+    {
+      "emo": "🏯",
+      "en": "Hoi An Ancient Town is a World Heritage Site.",
+      "vi": "Phố cổ Hội An là một Di sản Văn hóa Thế giới."
+    },
+    {
+      "emo": "📖",
+      "en": "Growing up bilingual brings many career benefits.",
+      "vi": "Lớn lên với khả năng song ngữ mang lại nhiều lợi ích nghề nghiệp."
+    },
+    {
+      "emo": "🌍",
+      "en": "Climate change affects ecosystems around the world.",
+      "vi": "Biến đổi khí hậu ảnh hưởng đến các hệ sinh thái trên toàn thế giới."
+    }
+  ]
+};
+
+let curG = 6, curMode = 'list';
+let totalScore = parseInt(localStorage.getItem('tath365_score') || '0', 10);
+document.getElementById('tot-sc').textContent = totalScore;
+document.getElementById('tot-sc-ord').textContent = totalScore;
+
+const PRAISES = ["Way to go!","You did it!","Super star!","Amazing job!","Wonderful!","Fantastic!","Well done!"];
+const randPraise = () => PRAISES[Math.floor(Math.random()*PRAISES.length)];
+const shuf = a => [...a].sort(() => Math.random() - 0.5);
+
+function spk(t,r=0.95){
+  if(!('speechSynthesis'in window)||!t)return;
+  const txt=t.replace(/^(Number (?:one|two|three|four)\.)\s*(.+)$/i,'$1\n\n$2');
+  const isAndroid=/Android/i.test(navigator.userAgent);
+  if(isAndroid){
+    const uA=new SpeechSynthesisUtterance(txt);
+    uA.lang='en-US';
+    uA.rate=r;
+    window.speechSynthesis.speak(uA);
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='en-US';
+  u.rate=r;
+  window.speechSynthesis.speak(u);
+}
+
+function celebrate() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    [[523.25,0,0.2],[659.25,0.15,0.2],[783.99,0.3,0.25],[1046.5,0.48,1.3]].forEach(([f,st,dur]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.2, c.currentTime + st);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + st + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(c.currentTime + st); o.stop(c.currentTime + st + dur + 0.05);
+    });
+  } catch(e) {}
+  const cols = ["#ef4444","#f59e0b","#10b981","#3b82f6","#a855f7","#ec4899"];
+  for (let i = 0; i < 32; i++) {
+    const d = document.createElement("div");
+    d.style.cssText = "position:fixed;width:11px;height:11px;border-radius:50%;pointer-events:none;z-index:9999;left:50%;top:45%;background:" + cols[i%cols.length];
+    document.body.appendChild(d);
+    const a = Math.random()*6.28, r = 90 + Math.random()*220;
+    d.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:'translate('+(Math.cos(a)*r)+'px,'+(Math.sin(a)*r+40)+'px) scale(0.2)',opacity:0}],{duration:1200,easing:"ease-out"}).onfinish = () => d.remove();
+  }
+}
+
+function setG(g, el) {
+  curG = g;
+  document.querySelectorAll('#g-bar .btn').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (curMode === 'list') renderList();
+  else if (curMode === 'game') initGame();
+  else initOrd();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+}
+
+function renderList() {
+  document.getElementById('list-title').textContent = '📖 Mẫu Câu Cần Ghi Nhớ Tiếng Anh Lớp ' + curG;
+  const rows = PAT_DB[curG];
+  document.getElementById('pat-tbody').innerHTML = rows.map((r, i) =>
+        '<tr><td><strong style="color:#1d4ed8;font-size:16px;">' + (i+1) + '. ' + r[0] + '</strong><br>' +
+    '<span style="font-size:13.5px;color:#64748b;">(' + r[1] + ')</span><br>' +
+    '<button class="spk" data-say="' + escHtml(r[0]) + '" onclick="speakSampleSentence(this, 0.92)">🔊 Nghe câu hỏi</button></td>' +
+        '<td><strong style="color:#047857;">' + r[2] + '</strong></td>' +
+        '<td><strong style="color:#0f172a;">"' + r[3] + '"</strong><br>' +
+    '<span style="font-size:13.5px;color:#64748b;">(' + r[4] + ')</span><br>' +
+    '<button class="spk ans" data-say="' + escHtml(r[3]) + '" onclick="speakSampleSentence(this, 0.92)">🗣️ Nghe trả lời</button></td></tr>'
+  ).join('');
+}
+
+let gmDeck = [], gmLast = "", gmCur = null, gmAns = "", gmAskMode = true, gmDone = false;
+
+function initGame() {
+  gmDeck = [];
+  document.getElementById('gm-info').textContent = '📘 Tiếng Anh Lớp ' + curG;
+  document.getElementById('tot-sc').textContent = totalScore;
+  nextGameQ();
+}
+
+function nextGameQ() {
+  gmDone = false;
+  const full = PAT_DB[curG];
+  if (gmDeck.length === 0) {
+    let f = shuf(full);
+    if (f.length > 1 && f[0][0] === gmLast) f.push(f.shift());
+    gmDeck = f;
+  }
+  const doneCnt = full.length - gmDeck.length + 1;
+  document.getElementById('gm-prog').textContent = 'Câu mới: ' + doneCnt + ' / ' + full.length + ' (Không lặp)';
+  gmCur = gmDeck.shift();
+  gmLast = gmCur[0];
+
+  gmAskMode = Math.random() < 0.5;
+  const others = shuf(full.filter(x => x[0] !== gmCur[0])).slice(0, 2);
+
+  let promptTxt, promptVi, options;
+  if (gmAskMode) {
+    document.getElementById('gm-dir').textContent = "❓ Hiện Câu Hỏi ➔ Bé Chọn Câu Trả Lời Đúng";
+    document.getElementById('gm-dir').style.background = "#7e22ce";
+    promptTxt = gmCur[0]; promptVi = '(' + gmCur[1] + ')'; gmAns = gmCur[3];
+    options = shuf([{txt:gmCur[3],vi:gmCur[4]},{txt:others[0][3],vi:others[0][4]},{txt:others[1][3],vi:others[1][4]}]);
+  } else {
+    document.getElementById('gm-dir').textContent = "💬 Hiện Câu Trả Lời ➔ Bé Tìm Câu Hỏi Đúng";
+    document.getElementById('gm-dir').style.background = "#0284c7";
+    promptTxt = gmCur[3]; promptVi = '(' + gmCur[4] + ')'; gmAns = gmCur[0];
+    options = shuf([{txt:gmCur[0],vi:gmCur[1]},{txt:others[0][0],vi:others[0][1]},{txt:others[1][0],vi:others[1][1]}]);
+  }
+
+  document.getElementById('gm-prompt').textContent = promptTxt;
+  document.getElementById('gm-vi').textContent = promptVi;
+  document.getElementById('gm-spk').dataset.say = promptTxt;
+  document.getElementById('gm-fb').textContent = "";
+
+  document.getElementById('gm-opts').innerHTML = options.map(o =>
+    '<button class="opt-btn" data-val="' + escHtml(o.txt) + '" onclick="checkGame(this)">' +
+        '<div>' + o.txt + '</div><div style="font-size:13px;font-weight:normal;color:#64748b;">' + o.vi + '</div></button>'
+  ).join('');
+  spk(promptTxt, 0.92);
+}
+
+function checkGame(el) {
+  if (gmDone) return;
+  if (el.dataset.val === gmAns) {
+    gmDone = true; totalScore += 10; localStorage.setItem('tath365_score', totalScore); syncCloudScore(10);
+    document.getElementById('tot-sc').textContent = totalScore;
+    document.getElementById('tot-sc-ord').textContent = totalScore;
+    el.classList.add('ok');
+    document.getElementById('gm-fb').style.color = "#16a34a";
+    document.getElementById('gm-fb').textContent = '🎉 Tuyệt vời! Cặp chuẩn: "' + gmCur[0] + '" ➔ "' + gmCur[3] + '"';
+    celebrate(); spk(randPraise() + "  " + gmAns, 0.92);
+  } else {
+    el.classList.add('bad');
+    document.getElementById('gm-fb').style.color = "#dc2626";
+    document.getElementById('gm-fb').textContent = "❌ Chưa khớp rồi, bé đọc kỹ nghĩa tiếng Việt và chọn lại nhé!";
+    spk("Try again!", 0.95);
+  }
+}
+
+let ordDeck = [], ordLast = "", ordTarget = null, ordWords = [], ordPicked = [], ordPunct = ".", ordDone = false;
+
+function getOrdPool() {
+  const fromPat = PAT_DB[curG].map(r => ({emo:"💬", en: r[0], vi: r[1]}));
+  return [...(ORD_EXTRA[curG] || []), ...fromPat];
+}
+
+function initOrd() {
+  ordDeck = [];
+  document.getElementById('ord-info').textContent = '📘 Tiếng Anh Lớp ' + curG;
+  document.getElementById('tot-sc-ord').textContent = totalScore;
+  nextOrdQ();
+}
+
+function nextOrdQ() {
+  ordDone = false;
+  const full = getOrdPool();
+  if (ordDeck.length === 0) {
+    let f = shuf(full);
+    if (f.length > 1 && f[0].en === ordLast) f.push(f.shift());
+    ordDeck = f;
+  }
+  const doneCnt = full.length - ordDeck.length + 1;
+  document.getElementById('ord-prog').textContent = 'Câu mới: ' + doneCnt + ' / ' + full.length + ' (Không lặp)';
+  ordTarget = ordDeck.shift();
+  ordLast = ordTarget.en;
+
+  const raw = ordTarget.en.trim();
+  ordPunct = raw.endsWith('!') ? '!' : (raw.endsWith('?') ? '?' : '.');
+  const clean = raw.replace(/[.?!]+$/, '').trim();
+  const origWords = clean.split(/\s+/).filter(w => w && !/^[.?!,;:"']+$/.test(w));
+  ordWords = shuf(origWords);
+  if (ordWords.join(' ') === origWords.join(' ') && ordWords.length > 1) ordWords.reverse();
+  ordPicked = [];
+
+  document.getElementById('ord-emo').textContent = ordTarget.emo;
+  document.getElementById('ord-vi').textContent = '(' + ordTarget.vi + ')';
+  document.getElementById('ord-fb').textContent = "";
+  renderOrd();
+}
+
+function renderOrd() {
+  const sBox = document.getElementById('ord-slots');
+  const tBox = document.getElementById('ord-tiles');
+  sBox.innerHTML = ordPicked.map((wIdx, pos) => '<button class="w-chip placed" onclick="unpickOrd(' + pos + ')">' + ordWords[wIdx] + '</button>').join('') + '<span class="end-punc">' + ordPunct + '</span>';
+  tBox.innerHTML = ordWords.map((w, idx) => '<button class="w-chip ' + (ordPicked.includes(idx)?'used':'') + '" onclick="pickOrd(' + idx + ')">' + w + '</button>').join('');
+}
+
+function pickOrd(idx) {
+  if (ordDone || ordPicked.includes(idx)) return;
+  ordPicked.push(idx);
+  renderOrd();
+  if (ordPicked.length === ordWords.length) {
+    const built = ordPicked.map(i => ordWords[i]).join(' ') + ordPunct;
+    if (built === ordTarget.en.trim()) {
+      ordDone = true; totalScore += 10; localStorage.setItem('tath365_score', totalScore); syncCloudScore(10);
+      document.getElementById('tot-sc').textContent = totalScore;
+      document.getElementById('tot-sc-ord').textContent = totalScore;
+      document.getElementById('ord-fb').style.color = "#16a34a";
+      document.getElementById('ord-fb').textContent = '🎉 Tuyệt vời! Câu hoàn chỉnh: "' + ordTarget.en + '"';
+      celebrate(); spk(randPraise() + "  " + ordTarget.en, 0.92);
+    } else {
+      document.getElementById('ord-fb').style.color = "#dc2626";
+      document.getElementById('ord-fb').textContent = "❌ Thứ tự từ chưa đúng rồi, bé chạm vào từ để xếp lại nhé!";
+      spk("Try again!", 0.95);
+    }
+  }
+}
+
+function unpickOrd(pos) { if (ordDone) return; ordPicked.splice(pos, 1); document.getElementById('ord-fb').textContent = ""; renderOrd(); }
+function rstOrd() { if (ordDone) return; ordPicked = []; document.getElementById('ord-fb').textContent = ""; renderOrd(); }
+
+function applyPatHash() {
+  const raw = (window.location.hash || '#list').replace('#', '').split('&')[0].split('?')[0];
+  const m = ['list', 'game', 'ord'].includes(raw) ? raw : 'list';
+  curMode = m;
+  if (typeof gtag === "function") { gtag("event", "page_view", {page_path: "/mau-cau-" + m, page_title: "Mau Cau: " + m}); }
+  document.querySelectorAll('.top-nav a').forEach(a => a.classList.remove('cur-page'));
+  const nv = document.getElementById('nav-pat-' + m);
+  if (nv) nv.classList.add('cur-page');
+  document.getElementById('sec-list').style.display = m === 'list' ? 'block' : 'none';
+  document.getElementById('sec-game').style.display = m === 'game' ? 'block' : 'none';
+  document.getElementById('sec-ord').style.display = m === 'ord' ? 'block' : 'none';
+  if (m === 'list') {
+    document.getElementById('page-h1').textContent = "💬 Mẫu Câu Cần Ghi Nhớ (Lớp 6 – Lớp 9)";
+    renderList();
+  } else if (m === 'game') {
+    document.getElementById('page-h1').textContent = "🎯 Trò Chơi Ghép Câu Hỏi & Đáp (Lớp 6 – Lớp 9)";
+    initGame();
+  } else {
+    document.getElementById('page-h1').textContent = "🧩 Trò Chơi Sắp Xếp Từ Thành Câu (Lớp 6 – Lớp 9)";
+    initOrd();
+  }
+}
+window.addEventListener('hashchange', applyPatHash);
+applyPatHash();
+    </script>
+    <audio id="global-tts-player" preload="none" playsinline></audio>
+<script id="qa-voice-fix">
+function playAmazonMp3(clean){
+  const player = document.getElementById('global-tts-player');
+  if(!player) return;
+  const yHost = ['d','i','c','t','.','y','o','u','d','a','o','.','c','o','m'].join('');
+  try{ player.pause(); }catch(e){}
+  player.src = 'https://' + yHost + '/dictvoice?audio=' + encodeURIComponent(clean) + '&type=2';
+  player.play().catch(function(){});
+}
+
+window.spk = function(t, r){
+  if(!t) return;
+  const clean = String(t).replace(/^(Number (?:one|two|three|four)\.)\s*/i, '$1 ').replace(/\[.*?\]/g, '').trim();
+  if(!clean) return;
+  const isAmazonSilk = /Silk\//i.test(navigator.userAgent);
+  if(isAmazonSilk || !('speechSynthesis' in window)){
+    playAmazonMp3(clean);
+    return;
+  }
+  try{
+    if(window.speechSynthesis.speaking || window.speechSynthesis.pending){
+      window.speechSynthesis.cancel();
+    }
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'en-US';
+    u.rate = r || 0.92;
+    u.volume = 1.0;
+    const vs = window.speechSynthesis.getVoices();
+    const goodV = vs.find(v => /Google US English|Microsoft Aria|Microsoft Guy|Microsoft Zira|Microsoft David|Samantha|Daniel/i.test(v.name))
+               || vs.find(v => v.lang && v.lang.startsWith('en'));
+    if(goodV) u.voice = goodV;
+    u.onerror = function(){ playAmazonMp3(clean); };
+    window.speechSynthesis.speak(u);
+    if(window.speechSynthesis.paused) window.speechSynthesis.resume();
+  }catch(e){
+    playAmazonMp3(clean);
+  }
+};
+
+window.speakSampleSentence = function(btn, rate){
+  let textToSpeak = (btn && btn.dataset && btn.dataset.say) ? btn.dataset.say.trim() : '';
+  if(!textToSpeak && btn && btn.parentElement){
+    // Tim dong chu tieng Anh lon in dam nam ngay trong khung cau hoi phia tren nut Nghe
+    const lines = btn.parentElement.innerText.split('\n').map(x => x.trim()).filter(Boolean);
+    for(let i = 0; i < lines.length; i++){
+      const line = lines[i];
+      if(line.includes('Hiện Câu') || line.includes('Nghe đọc mẫu') || line.startsWith('(')) continue;
+      if(/[a-zA-Z]{2,}/.test(line)){
+        textToSpeak = line;
+        break;
+      }
+    }
+  }
+  if(textToSpeak) window.spk(textToSpeak, rate || 0.92);
+};
+</script>
+<script src="nav_thcs.js?v=42"></script>
+</body>
+    </html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="vi"><head>
+<script id="android-auto-browser">
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isInApp = /Zalo|FBAN|FBAV|Messenger|Instagram|Line|wv\)/i.test(ua);
+  if(isAndroid && isInApp){
+    var cleanUrl = window.location.href.replace(/^https?:\/\//i, "");
+    var fallback = encodeURIComponent(window.location.href);
+    var intentUrl = "intent://" + cleanUrl + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + fallback + ";end";
+    window.location.replace(intentUrl);
+  }
+})();
+    </script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Giới thiệu - Luyện Nghe Tiếng Anh THCS (Lớp 6–9)</title><script async src="https://www.googletagmanager.com/gtag/js?id=G-G9NQ8NZX61"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9NQ8NZX61');</script><style>body{margin:0;font-family:Segoe UI,sans-serif;background:#f0f9ff;color:#0f172a;line-height:1.7}.top-nav{background:#0f172a;padding:10px;text-align:center;font-size:14px}.top-nav a{color:#93c5fd;margin:0 10px;text-decoration:none;font-weight:600}.top-nav a.hl{color:#facc15}.box{max-width:840px;margin:24px auto;background:#fff;padding:28px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.06)}h1{color:#1d4ed8;margin-top:0}h2{color:#0369a1;border-bottom:1px solid #e0f2fe;padding-bottom:6px}
+/* THCS_COMPACT_MOBILE_NAV */
+@media (max-width: 768px) {
+  .top-nav { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 8px 10px !important; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto !important; white-space: nowrap !important; }
+}
+
+</style><style id="boxed-nav-css">
+  .top-nav { background: #0f172a !important; padding: 12px 10px !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: center !important; gap: 7px !important; border-bottom: 3px solid #1e293b; }
+  .top-nav a { display: inline-flex !important; align-items: center; justify-content: center; background: #1e293b !important; border: 1.5px solid #334155 !important; border-radius: 8px !important; padding: 6px 11px !important; margin: 0 !important; font-size: 13px !important; font-weight: 700 !important; text-decoration: none !important; line-height: 1.3 !important; box-shadow: 0 2px 4px rgba(0,0,0,0.25); transition: 0.15s; }
+  .top-nav a:hover { border-color: #93c5fd !important; background: #26354d !important; transform: translateY(-1px); }
+  .top-nav a.on, .top-nav a.cur-page { border-color: #facc15 !important; background: #1d4ed8 !important; color: #ffffff !important; box-shadow: 0 0 0 2px rgba(250,204,21,0.35); }
+    </style>
+<link rel="canonical" href="https://luyentienganh365.com/gioi-thieu.html">
+<link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
+</head><body>
+<div id="app-nav"></div><div class="top-nav">
+  <a href="index.html#exam" id="nav-exam" style="color:#ffffff;">📘 Bộ Đề Thi</a>
+  <a href="index.html#fc" id="nav-fc" style="color:#d8b4fe;">🃏 Flashcards</a>
+  <a href="index.html#sq" id="nav-sq" style="color:#f9a8d4;">🎯 Nghe &amp; Bắt Hình</a>
+  <a href="index.html#mm" id="nav-mm" style="color:#5eead4;">🧩 Nối Hình &amp; Từ</a>
+  <a href="index.html#puz" id="nav-puz" style="color:#fcd34d;">🎮 Ghép Chữ</a>
+  <a href="mau-cau-thcs.html#game" id="nav-pat-game" style="color:#f472b6;">🎯 Ghép Hỏi &amp; Đáp</a>
+  <a href="mau-cau-thcs.html#ord" id="nav-pat-ord" style="color:#38bdf8;">🧩 Sắp Xếp Câu</a>
+  <a href="tu-vung-thcs.html" id="nav-basic" style="color:#facc15;">📚 Kho Từ Vựng</a>
+  <a href="tu-vung-nang-cao.html" id="nav-adv" style="color:#4ade80;">🚀 Từ Vựng Nâng Cao</a>
+<a href="grammar-in-use.html" id="nav-grammar" style="color:#c084fc;">📘 Grammar in Use</a>
+<a href="trong-am-thcs.html" id="nav-stress" style="color:#fb923c;">🎯 Trọng Âm</a>
+<a href="luyen-nghe-thcs.html" id="nav-listen" style="color:#34d399;">🎧 Luyện Nghe</a>
+<a href="luyen-noi-thcs.html" id="nav-speak" style="color:#38bdf8;">🎤 Luyện Nói AI</a>
+<a href="luyen-viet-thcs.html" id="nav-write" style="color:#e879f9;">✍️ Luyện Viết AI</a>
+<a href="on-thi-vao-10.html" id="nav-vao10" style="color:#f0abfc;">🎓 Ôn Thi Vào 10</a>
+  <a href="bai-hat-tieng-anh.html" id="nav-songs" style="color:#fb7185;">🎵 Bài Hát Karaoke</a>
+  <a href="mau-cau-thcs.html#list" id="nav-pat-list" style="color:#e9d5ff;">💬 Mẫu Câu Cần Nhớ</a>
+  <a href="index.html#bdg" id="nav-bdg" style="color:#fde047;">🏆 Bảng Vàng</a>
+  <a href="gioi-thieu.html" id="nav-about" class="cur-page" style="color:#cbd5e1;">Giới thiệu</a>
+  <a href="chinh-sach-bao-mat.html" id="nav-priv" style="color:#cbd5e1;">Bảo mật</a>
+  <a href="lien-he.html" id="nav-contact" style="color:#cbd5e1;">Liên hệ</a>
+</div><div class="box"><h1>Giới thiệu hệ thống LuyenTiengAnh365.com — Nền Tảng Học &amp; Luyện Thi Tiếng Anh Toàn Diện</h1><p>Website được xây dựng nhằm cung cấp môi trường luyện nghe, học thẻ từ vựng Flashcards và chơi trò chơi giáo dục tương tác miễn phí cho học sinh từ Lớp 1 đến Lớp 5 tại Việt Nam.</p><h2>Chương trình bám sát</h2><p>Toàn bộ hệ thống bài nghe và trò chơi được biên soạn dựa trên từ vựng cốt lõi của 3 bộ sách giáo khoa phổ biến: Global Success (Kết nối tri thức), Friends Plus (Chân trời sáng tạo) và i-Learn Smart World.</p></div><script src="nav_thcs.js?v=42"></script>
+</body></html>

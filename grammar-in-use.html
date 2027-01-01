@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G9NQ8NZX61"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-G9NQ8NZX61');</script>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Grammar in Use THCS (12 Thì &amp; 24 Chuyên Đề Ngữ Pháp Lớp 6–9)</title>
+<meta name="description" content="Học và luyện tập 12 thì tiếng Anh cùng 24 chuyên đề ngữ pháp cốt lõi THCS Lớp 6, 7, 8, 9 theo phong cách English Grammar in Use có phát âm và chấm điểm tự động.">
+<script src="data_grammar.js"></script>
+<script src="grammar_drill_10.js?v=34"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+  .top-nav { background: #0f172a; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .top-nav a { text-decoration: none; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.08); transition: 0.2s; }
+  .top-nav a:hover { background: rgba(255,255,255,0.2); }
+  .hero { background: linear-gradient(135deg, #1e1b4b, #312e81, #4338ca); color: #fff; text-align: center; padding: 22px 16px; }
+  .hero h1 { font-size: 22px; margin-bottom: 6px; }
+  .hero p { font-size: 14px; opacity: 0.9; }
+  .controls { max-width: 1100px; margin: 16px auto; padding: 0 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .filter-btn { border: none; padding: 8px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; cursor: pointer; background: #fff; color: #334155; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .filter-btn.active { background: #4338ca; color: #fff; }
+  .search-inp { padding: 8px 14px; border-radius: 99px; border: 1px solid #cbd5e1; font-size: 13px; min-width: 220px; outline: none; }
+  .layout { max-width: 1100px; margin: 0 auto; padding: 0 12px; display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  .unit-list { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); max-height: 75vh; overflow-y: auto; }
+  .unit-item { width: 100%; text-align: left; border: none; background: transparent; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; color: #1e293b; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .unit-item:hover { background: #eef2ff; }
+  .unit-item.active { background: #4338ca; color: #fff; }
+  .badge-lvl { font-size: 10px; padding: 2px 6px; border-radius: 6px; background: #e2e8f0; color: #334155; white-space: nowrap; }
+  .unit-item.active .badge-lvl { background: rgba(255,255,255,0.25); color: #fff; }
+  .book-spread { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+  .unit-header { border-bottom: 2px solid #e0e7ff; padding-bottom: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .unit-header h2 { font-size: 19px; color: #1e1b4b; }
+  .sec-box { background: #f8fafc; border-left: 4px solid #4338ca; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+  .sec-title { font-size: 13px; font-weight: 800; color: #4338ca; text-transform: uppercase; margin-bottom: 6px; }
+  .formula-pre { font-family: Consolas, monospace; font-size: 13.5px; line-height: 1.6; color: #0f172a; white-space: pre-wrap; font-weight: 600; }
+  .ex-row { background: #eef2ff; border-radius: 8px; padding: 8px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .speak-btn { background: #2563eb; color: #fff; border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .q-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff; }
+  .q-title { font-weight: 700; font-size: 14.5px; margin-bottom: 10px; color: #0f172a; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .opt-grid { grid-template-columns: 1fr; } }
+  .g-opt { text-align: left; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; background: #f8fafc; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .g-opt.selected { border-color: #2563eb; background: #dbeafe; color: #1e3a8a; }
+  .g-opt.correct { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+  .g-opt.wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+  .exp-box { margin-top: 8px; font-size: 13px; color: #15803d; background: #f0fdf4; padding: 8px 10px; border-radius: 8px; display: none; }
+  .submit-bar { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-check { background: #16a34a; color: #fff; border: none; padding: 11px 20px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .score-res { font-size: 15px; font-weight: 800; color: #1e3a8a; }
+
+/* THCS_COMPACT_MOBILE_NAV */
+@media (max-width: 768px) {
+  .top-nav { flex-wrap: nowrap !important; overflow-x: auto !important; justify-content: flex-start !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 8px 10px !important; }
+  .top-nav::-webkit-scrollbar { display: none; }
+  .top-nav a { flex: 0 0 auto !important; white-space: nowrap !important; }
+}
+
+</style>
+<link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
+<link rel="stylesheet" href="lta365_glass3d_v84.css?v=85">
+</head>
+<body>
+
+<div id="app-nav"></div>
+
+<header class="hero">
+  <h1>📘 English Grammar in Use — Phiên Bản THCS (Lớp 6 – Lớp 9)</h1>
+  <p>Hệ thống 12 Thì Tiếng Anh &amp; 12 Chuyên Đề Ngữ Pháp Trọng Tâm (Lý thuyết trực quan + Phát âm + Bài tập chấm điểm)</p>
+</header>
+
+<div class="controls" id="grammar-filters">
+  <button class="filter-btn active" onclick="setFilter('all', this)">📚 Tất cả 24 Unit</button>
+  <button class="filter-btn" onclick="setFilter('tenses', this)">⏳ 12 Thì Tiếng Anh</button>
+  <button class="filter-btn" onclick="setFilter('6-7', this)">6️⃣7️⃣ Ngữ Pháp Lớp 6–7</button>
+  <button class="filter-btn" onclick="setFilter('8-9', this)">8️⃣9️⃣ Ngữ Pháp Lớp 8–9</button>
+  <input type="text" class="search-inp" id="g-search" placeholder="🔍 Tìm chuyên đề (VD: bị động, wish...)" oninput="renderUnitList()">
+</div>
+
+<main class="layout">
+  <aside class="unit-list" id="unit-list"></aside>
+  <section class="book-spread" id="unit-detail"></section>
+</main>
+
+<script>
+var curFilter = 'all';
+var curUnitId = 1;
+var userChoices = {};
+
+function speakUnitEx(idx, btnEl) {
+  var u = GRAMMAR_UNITS.find(function(x) { return x.id === curUnitId; });
+  if (u && u.examples && u.examples[idx]) {
+    speakEn(u.examples[idx].en, btnEl);
+  }
+}
+
+function speakEn(text, btnEl) {
+  if (!text) return;
+  if (btnEl) {
+    var oldTxt = btnEl.innerHTML;
+    btnEl.innerHTML = '🔊 Đang đọc...';
+    setTimeout(function() { if (btnEl) btnEl.innerHTML = oldTxt; }, 1600);
+  }
+  if (!('speechSynthesis' in window)) return;
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var u = new SpeechSynthesisUtterance(String(text));
+  u.lang = 'en-US';
+  u.rate = 0.92;
+  window._curUtter = u;
+  if (isAndroid) {
+    window.speechSynthesis.speak(u);
+    return;
+  }
+  window.speechSynthesis.cancel();
+  setTimeout(function() {
+    window.speechSynthesis.speak(u);
+  }, 40);
+}
+
+function setFilter(f, btn) {
+  curFilter = f;
+  var btns = document.querySelectorAll('.filter-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  if (btn) btn.classList.add('active');
+  renderUnitList();
+}
+
+function renderUnitList() {
+  var listEl = document.getElementById('unit-list');
+  var kw = (document.getElementById('g-search').value || '').trim().toLowerCase();
+  var filtered = GRAMMAR_UNITS.filter(function(u) {
+    var matchF = (curFilter === 'all') || (u.group === curFilter) || (u.level === curFilter);
+    var matchK = !kw || u.title.toLowerCase().indexOf(kw) !== -1 || u.usage.toLowerCase().indexOf(kw) !== -1;
+    return matchF && matchK;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div style="padding:14px;color:#64748b;font-size:13px;">Không tìm thấy chuyên đề phù hợp.</div>';
+    return;
+  }
+
+  if (!filtered.some(function(u) { return u.id === curUnitId; })) {
+    curUnitId = filtered[0].id;
+  }
+
+  var html = '';
+  filtered.forEach(function(u) {
+    var act = (u.id === curUnitId) ? ' active' : '';
+    html += '<button class="unit-item' + act + '" onclick="selectUnit(' + u.id + ')">' +
+            '<span>' + u.title + '</span>' +
+            '<span class="badge-lvl">Lớp ' + u.level + '</span>' +
+            '</button>';
+  });
+  listEl.innerHTML = html;
+  renderUnitDetail();
+}
+
+function selectUnit(id) {
+  curUnitId = id;
+  userChoices = {};
+  renderUnitList();
+}
+
+function renderUnitDetail() {
+  var u = GRAMMAR_UNITS.find(function(x) { return x.id === curUnitId; }) || GRAMMAR_UNITS[0];
+  var detailEl = document.getElementById('unit-detail');
+
+  var exHtml = '';
+  u.examples.forEach(function(ex, idx) {
+    exHtml += '<div class="ex-row">' +
+              '<div><div style="font-weight:700;color:#1e3a8a;font-size:14px;">' + ex.en + '</div>' +
+              '<div style="font-size:13px;color:#475569;margin-top:2px;">' + ex.vi + '</div></div>' +
+              '<button class="speak-btn" onclick="speakUnitEx(' + idx + ', this)">🔊 Nghe</button>' +
+              '</div>';
+  });
+
+  var qHtml = '';
+  u.exercises.forEach(function(q, qIdx) {
+    var optsHtml = '';
+    q.opts.forEach(function(opt, oIdx) {
+      var selCls = (userChoices[qIdx] === oIdx) ? ' selected' : '';
+      optsHtml += '<button class="g-opt' + selCls + '" id="gopt-' + qIdx + '-' + oIdx + '" onclick="pickOpt(' + qIdx + ',' + oIdx + ')">' + opt + '</button>';
+    });
+    qHtml += '<div class="q-card">' +
+             '<div class="q-title">Câu ' + (qIdx + 1) + ': ' + q.q + '</div>' +
+             '<div class="opt-grid">' + optsHtml + '</div>' +
+             '<div class="exp-box" id="gexp-' + qIdx + '">💡 ' + q.exp + '</div>' +
+             '</div>';
+  });
+
+  detailEl.innerHTML =
+    '<div class="unit-header">' +
+      '<h2>' + u.title + '</h2>' +
+      '<span class="badge-lvl" style="font-size:12px;padding:4px 10px;">Trình độ: Lớp ' + u.level + '</span>' +
+    '</div>' +
+    '<div class="sec-box"><div class="sec-title">1. Công thức chuẩn (Formula)</div><pre class="formula-pre">' + u.formula + '</pre></div>' +
+    '<div class="sec-box"><div class="sec-title">2. Cách dùng &amp; Dấu hiệu nhận biết</div>' +
+      '<p style="font-size:14px;line-height:1.5;margin-bottom:6px;">' + u.usage + '</p>' +
+      '<p style="font-size:13px;color:#b45309;"><strong>🔑 Dấu hiệu:</strong> ' + u.signals + '</p>' +
+    '</div>' +
+    '<div class="sec-box"><div class="sec-title">3. Ví dụ thực tế &amp; Luyện nghe phát âm</div>' + exHtml + '</div>' +
+    '<div style="margin-top:18px;"><div class="sec-title" style="font-size:14px;margin-bottom:10px;">4. Bài tập thực hành (10 Câu Chuẩn)</div>' + qHtml + '</div>' +
+    '<div class="submit-bar">' +
+      '<button class="btn-check" id="btn-check-grammar" onclick="checkGrammarExercises()">✅ Chấm Điểm &amp; Xem Giải Thích</button>' +
+      '<span class="score-res" id="grammar-score-res"></span>' +
+    '</div>';
+}
+
+function pickOpt(qIdx, oIdx) {
+  userChoices[qIdx] = oIdx;
+  var u = GRAMMAR_UNITS.find(function(x) { return x.id === curUnitId; });
+  u.exercises[qIdx].opts.forEach(function(_, idx) {
+    var el = document.getElementById('gopt-' + qIdx + '-' + idx);
+    if (el) {
+      el.classList.remove('selected', 'correct', 'wrong');
+      if (idx === oIdx) el.classList.add('selected');
+    }
+  });
+}
+
+function checkGrammarExercises() {
+  var u = GRAMMAR_UNITS.find(function(x) { return x.id === curUnitId; });
+  var correctCount = 0;
+  u.exercises.forEach(function(q, qIdx) {
+    var chosen = userChoices[qIdx];
+    q.opts.forEach(function(_, oIdx) {
+      var el = document.getElementById('gopt-' + qIdx + '-' + oIdx);
+      if (!el) return;
+      el.classList.remove('selected');
+      if (oIdx === q.ans) el.classList.add('correct');
+      else if (chosen === oIdx && chosen !== q.ans) el.classList.add('wrong');
+    });
+    if (chosen === q.ans) correctCount++;
+    var expEl = document.getElementById('gexp-' + qIdx);
+    if (expEl) expEl.style.display = 'block';
+  });
+  var resEl = document.getElementById('grammar-score-res');
+  if (resEl) {
+    resEl.textContent = 'Kết quả: Đúng ' + correctCount + '/' + u.exercises.length + ' câu!';
+  }
+}
+
+renderUnitList();
+</script>
+<script src="thcs_score_bridge.js"></script>
+<script src="nav_thcs.js?v=42"></script>
+</body>
+</html>

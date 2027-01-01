@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mẹo Giải Nhanh 5 Giây &amp; Bẫy Lỗi Sai Kinh Điển Thi Vào 10</title>
+<link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; padding-bottom: 45px; }
+  .hero { background: linear-gradient(135deg, #b45309, #d97706, #f59e0b); color: #fff; text-align: center; padding: 15px 12px; }
+  .hero h1 { font-size: 19px; margin-bottom: 3px; }
+  .hero p { font-size: 12.5px; opacity: 0.95; }
+  .wrap { max-width: 1020px; margin: 12px auto; padding: 0 12px; }
+  .tip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 720px) { .tip-grid { grid-template-columns: 1fr; } }
+  .t-card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #fde68a; box-shadow: 0 2px 8px rgba(0,0,0,0.04); display: flex; flex-direction: column; justify-content: space-between; }
+  .tag { display: inline-block; background: #fef3c7; color: #92400e; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; margin-bottom: 6px; }
+  .rule { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 8px 10px; border-radius: 8px; font-size: 13.5px; line-height: 1.5; margin: 6px 0; }
+  .trap { color: #dc2626; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .quiz-box { border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 6px; }
+  .q-opt { display: inline-block; margin: 3px 4px 3px 0; padding: 6px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .q-opt.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .q-opt.bad { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+</style>
+</head>
+<body>
+<div id="app-nav"></div>
+<header class="hero">
+  <h1>⚡ Kho Mẹo Giải Nhanh 5 Giây &amp; Bẫy Lỗi Sai Kinh Điển</h1>
+  <p>Nắm chắc bí quyết né bẫy đề thi THCS &amp; Tuyển sinh vào lớp 10 + Thử thách phản xạ 10 giây</p>
+</header>
+<div class="wrap">
+  <div class="tip-grid" id="tips-wrap"></div>
+</div>
+<script src="thcs_score_bridge.js"></script>
+<script>
+var TIPS_DB = [
+  { cat: "Ngữ Âm 3 Giây", title: "1. Phát âm đuôi -ED siêu tốc", rule: "Nhóm 1 (/ɪd/): tận cùng là <b>t, d</b> (wanted, needed).<br/>Nhóm 2 (/t/): <b>p, k, f, s, sh, ch, gh</b> (thần chú: <i>Khi Sang Sông Phải Chờ Thu Phí</i>).<br/>Nhóm 3 (/d/): tất cả các âm còn lại.", trap: "⚠️ Bẫy: 'naked, aged, learned (tính từ)' đọc là /ɪd/ dù không tận cùng t, d!", q: "Chọn từ có đuôi -ed phát âm khác: A. watched  B. stopped  C. played  D. washed", opts: ["A. watched", "B. stopped", "C. played", "D. washed"], ans: 2 },
+  { cat: "Ngữ Âm 3 Giây", title: "2. Phát âm đuôi -S / -ES", rule: "Nhóm 1 (/ɪz/): tận cùng <b>s, ss, ch, sh, x, z, ge, ce</b> (<i>Sóng Gió Chẳng Sợ Xấu Xa</i>).<br/>Nhóm 2 (/s/): <b>p, k, t, f, th</b> (<i>Thời Phong Kiến Phương Tây</i>).<br/>Nhóm 3 (/z/): các âm hữu thanh còn lại.", trap: "⚠️ Bẫy: 'laughs' tận cùng -gh đọc là /f/ nên thêm -s đọc là /s/!", q: "Chọn từ có đuôi -s phát âm khác: A. books  B. students  C. pens  D. maps", opts: ["A. books", "B. students", "C. pens", "D. maps"], ans: 2 },
+  { cat: "Cấu Trúc Kinh Điển", title: "3. USED TO + V vs. BE USED TO + V-ing", rule: "<b>S + used to + V(nguyên thể)</b>: Đã từng làm gì trong quá khứ (nay không còn).<br/><b>S + be/get used to + V-ing / N</b>: Quen với việc gì ở hiện tại.", trap: "⚠️ Bẫy: Thấy 'used to' liền chọn V-ing mà quên nhìn phía trước có 'am/is/are/get' hay không!", q: "My father is used to ______ up early every morning.", opts: ["A. get", "B. gets", "C. getting", "D. got"], ans: 2 },
+  { cat: "Liên Từ Hay Nhầm", title: "4. BECAUSE / ALTHOUGH vs. BECAUSE OF / DESPITE", rule: "<b>Because / Although</b> + <b>Mệnh đề (S + V)</b>.<br/><b>Because of / Despite / In spite of</b> + <b>Cụm danh từ / V-ing</b>.", trap: "⚠️ Bẫy: 'the heavy rain' là cụm danh từ (không có động từ chia thì) -> phải dùng Because of / Despite!", q: "______ the heavy traffic, we arrived at the airport on time.", opts: ["A. Although", "B. Despite", "C. Because", "D. However"], ans: 1 },
+  { cat: "Đại Từ Quan Hệ", title: "5. Bẫy dấu phẩy với THAT & WHICH", rule: "Tuyệt đối <b>KHÔNG dùng THAT</b> sau dấu phẩy (mệnh đề quan hệ không xác định) và sau giới từ (in, on, at...).<br/>Nếu thay cho cả mệnh đề phía trước sau dấu phẩy -> luôn dùng <b>WHICH</b>.", trap: "⚠️ Bẫy: Thấy vật là chọn 'that' ngay mà không để ý dấu phẩy đứng trước!", q: "He passed the entrance exam, ______ made his parents very proud.", opts: ["A. that", "B. who", "C. which", "D. whom"], ans: 2 },
+  { cat: "Câu Điều Kiện", title: "6. Mẹo giải nhanh UNLESS (= IF ... NOT)", rule: "<b>Unless + S + V(khẳng định)</b> = If + S + don't/doesn't/didn't + V.<br/>Sau Unless tuyệt đối không dùng dạng phủ định 'don't / won't'.", trap: "⚠️ Bẫy: Dịch 'trừ khi không' rồi chọn nhầm 'Unless you don't study'!", q: "Unless you ______ water, plants will die quickly.", opts: ["A. don't save", "B. save", "C. will save", "D. saved"], ans: 1 },
+  { cat: "Viết Lại Câu", title: "7. SO ... THAT vs. SUCH ... THAT", rule: "<b>S + be + SO + Adj + that + S + V</b>.<br/><b>S + be + SUCH + (a/an) + Adj + N + that + S + V</b>.", trap: "⚠️ Bẫy: Danh từ số ít đếm được bắt buộc phải có 'a / an' sau SUCH!", q: "It was ______ an interesting film that we watched it twice.", opts: ["A. so", "B. such", "C. too", "D. very"], ans: 1 },
+  { cat: "Động Từ Theo Sau", title: "8. Nhóm động từ bắt buộc + V-ing", rule: "Thần chú: <i>Mình (mind) Thích (enjoy) Tránh (avoid) Đề nghị (suggest) Hoàn thành (finish) Luyện tập (practice) Mong đợi (look forward to)</i> + <b>V-ing</b>.", trap: "⚠️ Bẫy: 'look forward to' có chữ 'to' nhưng là giới từ nên phải cộng V-ing!", q: "I am looking forward to ______ you in Hai Phong this summer.", opts: ["A. see", "B. seeing", "C. saw", "D. seen"], ans: 1 },
+  { cat: "Câu Tường Thuật", title: "9. Lùi thì & Đảo trật tự câu hỏi tường thuật", rule: "Trong câu hỏi gián tiếp: <b>KHÔNG đảo trợ động từ lên trước chủ ngữ</b> (giữ nguyên S + V đã lùi thì) và đổi trạng từ thời gian (tomorrow -> the next day).", trap: "⚠️ Bẫy: Chọn nhầm 'asked me where did I live' thay vì 'where I lived'!", q: "She asked me where I ______ the previous weekend.", opts: ["A. did go", "B. went", "C. had gone", "D. go"], ans: 2 },
+  { cat: "Biển Báo 2026", title: "10. Mẹo dịch nhanh Biển báo công cộng", rule: "<b>KEEP OFF</b> = Tránh xa / Không dẫm lên.<br/><b>OUT OF ORDER</b> = Hỏng / Ngừng hoạt động.<br/><b>MIND YOUR HEAD / STEP</b> = Cẩn thận đụng đầu / bước chân.", trap: "⚠️ Bẫy: Dịch 'Out of order' thành 'Hết hàng' (Out of stock mới là hết hàng)!", q: "The sign 'LIFT OUT OF ORDER' means:", opts: ["A. The elevator is broken", "B. Use the lift quickly", "C. The lift is free", "D. Order food here"], ans: 0 }
+];
+
+document.getElementById('tips-wrap').innerHTML = TIPS_DB.map(function(t, idx) {
+  return '<div class="t-card"><div><span class="tag">' + t.cat + '</span><h3 style="font-size:15.5px;color:#78350f;">' + t.title + '</h3>' +
+    '<div class="rule">' + t.rule + '</div><div class="trap">' + t.trap + '</div></div>' +
+    '<div class="quiz-box"><div style="font-size:13.5px;font-weight:700;margin-bottom:5px;">⚡ Thử thách 10s: ' + t.q + '</div>' +
+    '<div>' + t.opts.map(function(o, oi) {
+      return '<button class="q-opt" id="tp-' + idx + '-' + oi + '" onclick="checkTip(' + idx + ',' + oi + ')">' + o + '</button>';
+    }).join('') + '</div><div id="tp-msg-' + idx + '" style="font-size:12.5px;font-weight:800;margin-top:4px;"></div></div></div>';
+}).join('');
+
+function checkTip(idx, oi) {
+  var item = TIPS_DB[idx];
+  item.opts.forEach(function(_, k) {
+    var b = document.getElementById('tp-' + idx + '-' + k);
+    b.classList.remove('ok', 'bad');
+    if (k === item.ans) b.classList.add('ok');
+    else if (k === oi) b.classList.add('bad');
+  });
+  var m = document.getElementById('tp-msg-' + idx);
+  if (oi === item.ans) {
+    m.style.color = '#15803d'; m.textContent = '✅ Chính xác! +5 điểm né bẫy thành công!';
+    if (typeof window.awardThcsPoints === 'function') window.awardThcsPoints(5, 'Mẹo thi 10 #' + (idx + 1));
+  } else {
+    m.style.color = '#dc2626'; m.textContent = '❌ Chưa đúng, xem lại ô màu xanh lá nhé!';
+  }
+}
+</script>
+<script src="nav_thcs.js?v=42"></script>
+</body>
+</html>
