@@ -119,7 +119,15 @@
 
   function findKnownIpa(w) {
     var nk = stripNonAlnum(w);
-    var pools = [window.G6_UNITS_12, window.G7_UNITS_12, window.G8_UNITS_12, window.G9_UNITS_12, window.G10_TRACK_15];
+    var pools = [
+      window.G6_UNITS_12, window.G7_UNITS_12, window.G8_UNITS_12, window.G9_UNITS_12,
+      window.G10_TRACK_15, window.THPT10_UNITS_10, window.THPT11_UNITS_10,
+      window.THPT12_UNITS_10, window.DAIHOC_EXAMS_10,
+      window.IELTS_MASTER && window.IELTS_MASTER.topics,
+      window.SAT_MASTER && window.SAT_MASTER.topics,
+      window.VSTEP_MASTER && window.VSTEP_MASTER.topics,
+      window.TOEIC_MASTER && window.TOEIC_MASTER.parts
+    ];
     for (var p = 0; p < pools.length; p++) {
       var arr = pools[p];
       if (!Array.isArray(arr)) continue;
@@ -161,9 +169,28 @@
   }
 
   // ==================== 1. TEACHER CORNER 2-TAB UPGRADE ====================
+  function tvGradeLabel(g) {
+    var m = {
+      '6': 'Lớp 6', '7': 'Lớp 7', '8': 'Lớp 8', '9': 'Lớp 9',
+      '10': 'Ôn Thi Vào 10', 'thpt10': 'Lớp 10 (THPT)',
+      'thpt11': 'Lớp 11 (THPT)', 'thpt12': 'Lớp 12 (THPT)',
+      'daihoc': 'Thực Chiến Thi Đại Học',
+      'ielts': 'Luyện Thi IELTS', 'sat': 'Digital SAT (RW)',
+      'vstep': 'VSTEP (B1 – B2)', 'toeic': 'Luyện Thi TOEIC'
+    };
+    return m[String(g || '6')] || ('Lớp ' + g);
+  }
   function tvGetGradeUnits(g) {
     g = String(g || '6');
     if (g === '10' && Array.isArray(window.G10_TRACK_15)) return window.G10_TRACK_15;
+    if (g === 'thpt10' && Array.isArray(window.THPT10_UNITS_10)) return window.THPT10_UNITS_10;
+    if (g === 'thpt11' && Array.isArray(window.THPT11_UNITS_10)) return window.THPT11_UNITS_10;
+    if (g === 'thpt12' && Array.isArray(window.THPT12_UNITS_10)) return window.THPT12_UNITS_10;
+    if (g === 'daihoc' && Array.isArray(window.DAIHOC_EXAMS_10)) return window.DAIHOC_EXAMS_10;
+    if (g === 'ielts' && window.IELTS_MASTER && Array.isArray(window.IELTS_MASTER.topics)) return window.IELTS_MASTER.topics;
+    if (g === 'sat' && window.SAT_MASTER && Array.isArray(window.SAT_MASTER.topics)) return window.SAT_MASTER.topics;
+    if (g === 'vstep' && window.VSTEP_MASTER && Array.isArray(window.VSTEP_MASTER.topics)) return window.VSTEP_MASTER.topics;
+    if (g === 'toeic' && window.TOEIC_MASTER && Array.isArray(window.TOEIC_MASTER.parts)) return window.TOEIC_MASTER.parts;
     if (typeof window._gGetUnits === 'function') return window._gGetUnits(g);
     return window.G6_UNITS_12 || [];
   }
@@ -213,10 +240,11 @@
     var u = units[uIdx];
     if (!u || !Array.isArray(u.vocab)) { box.innerHTML = '<i>Chưa có từ vựng</i>'; return; }
     box.innerHTML = u.vocab.map(function(v, vi) {
-      var pos = guessPos(v[0], v[2]);
+      var pos = (v[3] ? String(v[3]).replace(/\.$/, '').toLowerCase() : '') || guessPos(v[0], v[2]);
+      var colNote = v[4] ? (' • ' + v[4]) : '';
       return '<label style="display:flex;align-items:center;gap:5px;padding:4px 7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">' +
-        '<input type="checkbox" class="tv-src-wchk" data-w="' + esc(v[0]) + '" data-pos="' + pos + '" data-ipa="' + esc(v[1]) + '" data-vi="' + esc(v[2]) + '" checked/> ' +
-        esc(v[0]) + ' <small style="color:#64748b;">(' + esc(v[2]) + ')</small></label>';
+        '<input type="checkbox" class="tv-src-wchk" data-w="' + esc(v[0]) + '" data-pos="' + esc(pos) + '" data-ipa="' + esc(v[1]) + '" data-vi="' + esc(v[2] + colNote) + '" checked/> ' +
+        '<span>' + esc(v[0]) + ' <small style="color:#64748b;">(' + esc(v[2]) + ')</small></span></label>';
     }).join('');
   };
 
@@ -264,7 +292,7 @@
     };
     var html = '<div style="font-size:13px;">' +
       '<p style="text-align:center;font-size:16px;font-weight:bold;margin:2px 0;">PHIẾU GIAO TỪ MỚI &amp; CỤM TỪ MỚI — ' + esc(cfg.t.toUpperCase()) + '</p>' +
-      '<p style="text-align:center;font-size:12px;margin:2px 0;"><i>Khối: ' + (cfg.g === '10' ? 'Ôn Thi Vào 10' : 'Lớp ' + cfg.g) + ' • Số lượng: ' + cfg.words.length + ' từ • Nhiệm vụ: ' + cfg.parts.map(function(p){ return 'Phần ' + ['I','II','III','IV','V'][p-1]; }).join(', ') + '</i></p>' +
+      '<p style="text-align:center;font-size:12px;margin:2px 0;"><i>Khối: ' + esc(tvGradeLabel(cfg.g)) + ' • Số lượng: ' + cfg.words.length + ' từ • Nhiệm vụ: ' + cfg.parts.map(function(p){ return 'Phần ' + ['I','II','III','IV','V'][p-1]; }).join(', ') + '</i></p>' +
       '<p style="border-bottom:1px dashed #64748b;padding-bottom:6px;"><b>Họ và tên:</b> .............................................. &nbsp;&nbsp; <b>Lớp:</b> ......... &nbsp;&nbsp; <b>Điểm:</b> ......... / 10</p>' +
       '<table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;"><tr><th>STT</th><th>Từ / Cụm từ</th><th>Từ loại</th><th>Phiên âm IPA</th><th>Nghĩa tiếng Việt</th></tr>' +
       cfg.words.map(function(it, i) {
@@ -379,7 +407,9 @@
           '<div style="font-weight:800;color:#5b21b6;margin-bottom:5px;">2A. Chọn nhanh từ kho SGK (tích chọn/bỏ từng từ):</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">' +
             '<select id="tv-g-sel" onchange="window.tvLoadGradeForVocab(this.value)" style="padding:6px 8px;border:1.5px solid #c4b5fd;border-radius:7px;font-weight:800;">' +
-              '<option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option><option value="10">🎓 Ôn Thi Vào 10</option>' +
+              '<option value="6">📘 Lớp 6</option><option value="7">📗 Lớp 7</option><option value="8">📙 Lớp 8</option><option value="9">📕 Lớp 9</option><option value="10">🎓 Ôn Thi Vào 10</option>' +
+              '<option value="thpt10">🏛️ Lớp 10 (THPT)</option><option value="thpt11">🚀 Lớp 11 (THPT)</option><option value="thpt12">👑 Lớp 12 (THPT)</option><option value="daihoc">🎯 Thực Chiến Thi Đại Học</option>' +
+              '<option value="ielts">🌍 Luyện Thi IELTS</option><option value="sat">🇺🇸 Digital SAT (RW)</option><option value="vstep">🎓 VSTEP (B1 – B2)</option><option value="toeic">💼 Luyện Thi TOEIC</option>' +
             '</select>' +
             '<select id="tv-u-sel" onchange="window.tvLoadUnitWords()" style="flex:1;min-width:160px;padding:6px 8px;border:1.5px solid #c4b5fd;border-radius:7px;font-weight:700;"></select>' +
             '<button type="button" onclick="window.tvPushSelectedWords()" style="background:#8b5cf6;color:#fff;border:none;border-bottom:3px solid #6d28d9;padding:6px 10px;border-radius:8px;font-weight:800;cursor:pointer;">➕ Nạp vào danh sách</button>' +

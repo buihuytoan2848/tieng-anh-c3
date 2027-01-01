@@ -229,6 +229,10 @@
             '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'10\');">🎓 Ôn Thi Vào 10 (15 Chặng)</button>' +
             '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'thpt10\');">🏛️ THPT Lớp 10–12 (GDPT 2018)</button>' +
             '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'daihoc\');">🎯 Thực Chiến Thi Đại Học (40 Câu)</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'ielts\');">🌍 Luyện Thi IELTS (Band 4–9)</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'sat\');">🇺🇸 Digital SAT (RW 200–800)</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'vstep\');">🎓 VSTEP (B1 – B2 – C1)</button>' +
+            '<button type="button" class="lta-nm-item" onclick="window.ltaCloseNav();if(typeof window.edtechSelectGradeCard===\'function\')window.edtechSelectGradeCard(\'toeic\');">💼 Luyện Thi TOEIC (10–990)</button>' +
             '<a class="lta-nm-item" href="doc-hieu-2026.html">📖 Đọc Hiểu &amp; Biển Báo 2026</a>' +
             '<a class="lta-nm-item" href="meo-thi-10.html">⚡ Mẹo Giải Nhanh Vào 10</a>' +
           '</div>' +
@@ -388,7 +392,7 @@
     if (window.LTA365_IS_THPT_TEST && !document.getElementById('lta365-thpt-test-badge')) {
       var tb = document.createElement('div');
       tb.id = 'lta365-thpt-test-badge';
-      tb.textContent = '[MÔI TRƯỜNG TEST THPT & ĐẠI HỌC]';
+      tb.textContent = '[MÔI TRƯỜNG TEST THPT • ĐẠI HỌC • CHỨNG CHỈ QUỐC TẾ]';
       document.body.appendChild(tb);
     }
   }

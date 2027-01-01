@@ -390,7 +390,8 @@ html body .edtech-grade-row {
 html body .edtech-grade-row.row-thcs {
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
 }
-html body .edtech-grade-row.row-thpt {
+html body .edtech-grade-row.row-thpt,
+html body .edtech-grade-row.row-intl {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
 html body .edtech-row-cap {
@@ -407,8 +408,12 @@ html body .edtech-row-cap {
 html body .edtech-row-cap.is-thpt {
   color: #7c3aed;
 }
+html body .edtech-row-cap.is-intl {
+  color: #0f766e;
+}
 body.edtech-dark .edtech-row-cap { color: #38bdf8 !important; }
 body.edtech-dark .edtech-row-cap.is-thpt { color: #c4b5fd !important; }
+body.edtech-dark .edtech-row-cap.is-intl { color: #5eead4 !important; }
 
 html body .edtech-gcard {
   position: relative;
@@ -491,14 +496,135 @@ body.edtech-dark .edtech-gcard[data-g="thpt11"]:not(.is-active) { background: li
 body.edtech-dark .edtech-gcard[data-g="thpt12"]:not(.is-active) { background: linear-gradient(180deg, #1e293b, #451a03) !important; color: #fde68a !important; border-color: #f59e0b !important; }
 body.edtech-dark .edtech-gcard[data-g="daihoc"]:not(.is-active) { background: linear-gradient(135deg, #3b0724, #451a03) !important; color: #fecdd3 !important; border-color: #f43f5e !important; }
 
+/* Row 3 International Certificates (IELTS, Digital SAT, VSTEP, TOEIC) 3D Shimmer Palettes */
+html body .edtech-gcard[data-g="ielts"] {
+  background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 100%) !important;
+  border-color: #06b6d4 !important;
+  border-bottom-color: #0e7490 !important;
+  color: #164e63 !important;
+}
+html body .edtech-gcard[data-g="ielts"].is-active {
+  background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%) !important;
+  border-color: #0891b2 !important;
+  border-bottom-color: #155e75 !important;
+  color: #ffffff !important;
+  box-shadow: 0 7px 20px rgba(6, 182, 212, 0.38) !important;
+}
+html body .edtech-gcard[data-g="sat"] {
+  background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%) !important;
+  border-color: #3b82f6 !important;
+  border-bottom-color: #1d4ed8 !important;
+  color: #1e3a8a !important;
+}
+html body .edtech-gcard[data-g="sat"].is-active {
+  background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%) !important;
+  border-color: #1d4ed8 !important;
+  border-bottom-color: #1e3a8a !important;
+  color: #ffffff !important;
+  box-shadow: 0 7px 20px rgba(37, 99, 235, 0.38) !important;
+}
+html body .edtech-gcard[data-g="vstep"] {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+  border-color: #10b981 !important;
+  border-bottom-color: #047857 !important;
+  color: #064e3b !important;
+}
+html body .edtech-gcard[data-g="vstep"].is-active {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border-color: #059669 !important;
+  border-bottom-color: #065f46 !important;
+  color: #ffffff !important;
+  box-shadow: 0 7px 20px rgba(16, 185, 129, 0.38) !important;
+}
+html body .edtech-gcard[data-g="toeic"] {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
+  border-color: #f97316 !important;
+  border-bottom-color: #c2410c !important;
+  color: #7c2d12 !important;
+}
+html body .edtech-gcard[data-g="toeic"].is-active {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+  border-color: #ea580c !important;
+  border-bottom-color: #9a3412 !important;
+  color: #ffffff !important;
+  box-shadow: 0 7px 20px rgba(234, 88, 12, 0.38) !important;
+}
+/* Dark mode Row 3 */
+body.edtech-dark .edtech-gcard[data-g="ielts"]:not(.is-active) { background: linear-gradient(135deg, #083344, #0c4a6e) !important; color: #a5f3fc !important; border-color: #06b6d4 !important; }
+body.edtech-dark .edtech-gcard[data-g="sat"]:not(.is-active) { background: linear-gradient(135deg, #172554, #1e1b4b) !important; color: #bfdbfe !important; border-color: #3b82f6 !important; }
+body.edtech-dark .edtech-gcard[data-g="vstep"]:not(.is-active) { background: linear-gradient(135deg, #022c22, #064e3b) !important; color: #a7f3d0 !important; border-color: #10b981 !important; }
+body.edtech-dark .edtech-gcard[data-g="toeic"]:not(.is-active) { background: linear-gradient(135deg, #431407, #7c2d12) !important; color: #fed7aa !important; border-color: #f97316 !important; }
+
+/* International Writing Lab & VSTEP Mind Map 3D Cards */
+.lta-wlab-box, .lta-sim-box {
+  margin-top: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 2.5px solid #38bdf8;
+  border-bottom: 5px solid #0284c7;
+  border-radius: 16px;
+  padding: 13px;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.12);
+}
+body.edtech-dark .lta-wlab-box, body.edtech-dark .lta-sim-box {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+  border-color: #38bdf8 !important;
+  color: #f1f5f9 !important;
+}
+.vstep-mindmap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.vstep-mm-center {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #10b981, #047857);
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-weight: 900;
+  text-align: center;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+.vstep-mm-branch {
+  background: #ecfdf5;
+  border: 2px solid #34d399;
+  border-bottom: 4px solid #059669;
+  border-radius: 11px;
+  padding: 8px 10px;
+  font-weight: 800;
+  font-size: 12.8px;
+  color: #065f46;
+}
+body.edtech-dark .vstep-mm-branch {
+  background: #064e3b !important;
+  color: #d1fae5 !important;
+  border-color: #10b981 !important;
+}
+.intl-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #fef08a, #fde047);
+  border: 2px solid #eab308;
+  color: #713f12;
+  font-weight: 900;
+  font-size: 13.5px;
+  margin: 4px 4px 4px 0;
+}
+
 @media (max-width: 768px) {
   html body .edtech-grade-row.row-thcs { gap: 5px !important; }
-  html body .edtech-grade-row.row-thpt { gap: 5px !important; }
+  html body .edtech-grade-row.row-thpt, html body .edtech-grade-row.row-intl { gap: 5px !important; }
 }
 @media (max-width: 560px) {
   html body .edtech-grade-row.row-thcs { gap: 4px !important; }
-  html body .edtech-grade-row.row-thpt { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; }
-  html body .edtech-grade-row.row-thpt .edtech-gcard { font-size: 11.5px !important; padding: 7px 5px !important; min-height: 54px !important; }
+  html body .edtech-grade-row.row-thpt, html body .edtech-grade-row.row-intl { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; }
+  html body .edtech-grade-row.row-thpt .edtech-gcard, html body .edtech-grade-row.row-intl .edtech-gcard { font-size: 11.5px !important; padding: 7px 5px !important; min-height: 54px !important; }
+  .vstep-mindmap { grid-template-columns: 1fr; }
 }
 
 /* ==================== 7. PRINT & REDUCED MOTION ==================== */

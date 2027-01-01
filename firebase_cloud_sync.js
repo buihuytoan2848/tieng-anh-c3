@@ -21,14 +21,15 @@
   window.FB_CONFIG_NEEDS_URL = false;
   window.FB_CONNECTED = false;
 
-  var GRADES = ['6', '7', '8', '9', '10', 'thpt10', 'thpt11', 'thpt12', 'daihoc'];
+  var GRADES = ['6', '7', '8', '9', '10', 'thpt10', 'thpt11', 'thpt12', 'daihoc', 'ielts', 'sat', 'vstep', 'toeic'];
   function fbGradeLabel(g) {
     var k = String(g || '6');
     var map = {
       '6': 'Lớp 6', '7': 'Lớp 7', '8': 'Lớp 8', '9': 'Lớp 9',
       '10': 'Ôn Thi Vào 10', 'thpt10': 'Lớp 10 (THPT)',
       'thpt11': 'Lớp 11 (THPT)', 'thpt12': 'Lớp 12 (THPT)',
-      'daihoc': 'Thi Đại Học'
+      'daihoc': 'Thi Đại Học',
+      'ielts': 'IELTS', 'sat': 'Digital SAT', 'vstep': 'VSTEP B1–B2', 'toeic': 'TOEIC'
     };
     return map[k] || ('Lớp ' + k);
   }
@@ -824,7 +825,7 @@
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
           '<div><label class="fb-lbl">Khối lớp:</label>' +
             '<select id="fb-reg-grade" class="fb-inp">' +
-              '<option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option><option value="10">🎓 Ôn Thi Vào 10</option><option value="thpt10">🏛️ Lớp 10 (THPT)</option><option value="thpt11">🚀 Lớp 11 (THPT)</option><option value="thpt12">👑 Lớp 12 (THPT)</option><option value="daihoc">🎯 Thực Chiến Thi Đại Học</option>' +
+              '<option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option><option value="10">🎓 Ôn Thi Vào 10</option><option value="thpt10">🏛️ Lớp 10 (THPT)</option><option value="thpt11">🚀 Lớp 11 (THPT)</option><option value="thpt12">👑 Lớp 12 (THPT)</option><option value="daihoc">🎯 Thực Chiến Thi Đại Học</option><option value="ielts">🌍 Luyện Thi IELTS</option><option value="sat">🇺🇸 Digital SAT (RW)</option><option value="vstep">🎓 VSTEP (B1–B2)</option><option value="toeic">💼 Luyện Thi TOEIC</option>' +
             '</select></div>' +
           '<div><label class="fb-lbl">Lớp (VD: 6A1):</label>' +
             '<input id="fb-reg-class" class="fb-inp" placeholder="VD: 6A1" /></div>' +
@@ -888,6 +889,10 @@
           '<button type="button" class="fb-lb-chip" data-g="thpt11" onclick="window.fbSetLbFilter(\'thpt11\')">🚀 Lớp 11</button>' +
           '<button type="button" class="fb-lb-chip" data-g="thpt12" onclick="window.fbSetLbFilter(\'thpt12\')">👑 Lớp 12</button>' +
           '<button type="button" class="fb-lb-chip" data-g="daihoc" onclick="window.fbSetLbFilter(\'daihoc\')">🎯 Thi ĐH</button>' +
+          '<button type="button" class="fb-lb-chip" data-g="ielts" onclick="window.fbSetLbFilter(\'ielts\')">🌍 IELTS</button>' +
+          '<button type="button" class="fb-lb-chip" data-g="sat" onclick="window.fbSetLbFilter(\'sat\')">🇺🇸 SAT</button>' +
+          '<button type="button" class="fb-lb-chip" data-g="vstep" onclick="window.fbSetLbFilter(\'vstep\')">🎓 VSTEP</button>' +
+          '<button type="button" class="fb-lb-chip" data-g="toeic" onclick="window.fbSetLbFilter(\'toeic\')">💼 TOEIC</button>' +
         '</div>' +
         '<div style="max-height:52vh;overflow-y:auto;border:1.5px solid #fde047;border-radius:12px;">' +
           '<table class="fb-lb-tbl"><thead><tr><th>Hạng</th><th style="text-align:left;">Học sinh</th><th>Lớp</th><th>Chuỗi</th><th style="text-align:right;">Điểm XP</th></tr></thead><tbody id="fb-lb-tbody"></tbody></table>' +
