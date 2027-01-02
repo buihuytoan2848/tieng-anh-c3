@@ -31,10 +31,10 @@ window._gDataSrcMap = {
   'thpt11': 'data_lop11_units_master.js?v=102',
   'thpt12': 'data_lop12_units_master.js?v=102',
   'daihoc': 'data_thi_dai_hoc.js?v=103',
-  'ielts': 'data_ielts_master.js?v=121',
-  'sat': 'data_sat_master.js?v=111',
-  'vstep': 'data_vstep_master.js?v=111',
-  'toeic': 'data_toeic_master.js?v=111'
+  'ielts': 'data_ielts_master.js?v=126',
+  'sat': 'data_sat_master.js?v=126',
+  'vstep': 'data_vstep_master.js?v=126',
+  'toeic': 'data_toeic_master.js?v=126'
 };
 window._gIsDataReady = function(g) {
   g = String(g || '6');

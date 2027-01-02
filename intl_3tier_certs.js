@@ -1019,11 +1019,11 @@
       t2Sub: 'Ngân hàng ID độc nhất (khóa câu đã làm) + Bút dạ quang tô vàng + Định vị dẫn chứng + Gạch loại trừ ⊘ Bluebook.',
       t3Title: '🏆 Tầng 3 — Phòng Thi Bluebook 2 Module (1–54), Chứng Nhận PNG & Sổ Lỗi Sai SAT',
       t3Sub: 'Thi thử Full 54 câu/64p (Module 1: 1–27, Module 2: 28–54) kèm Question Palette, Chứng nhận PNG & Sổ Lỗi Sai.',
-      mockName: 'Thi Thử Full 2 Module (54 Câu • 64p Bluebook)',
-      mockSub: 'Module 1 (1–27) + Module 2 (28–54) • Palette + ⊘ + Chứng Nhận PNG',
-      trapName: 'Bí Kíp Loại Trừ Bẫy SAT',
-      trapSub: 'Chiến thuật ⊘ Eliminator, Boundaries, Words in Context & Synthesis',
-      mbName: 'Sổ Lỗi Sai Tích Lũy SAT'
+      mockName: 'Thi Full 2 Module (54 Câu)',
+      mockSub: '64 phút Bluebook • Palette & Chứng nhận PNG',
+      trapName: 'Mẹo Loại Trừ Bẫy SAT',
+      trapSub: 'Chiến thuật ⊘, Boundaries & Synthesis',
+      mbName: 'Sổ Lỗi Sai SAT'
     },
     vstep: {
       banner: '🎓 Luyện Thi VSTEP (B1 – B2 – C1) — Phòng Thi Máy Tính 3 Tầng Chuẩn Bộ GD&ĐT',
@@ -1034,11 +1034,11 @@
       t2Sub: '0% trùng lặp (khóa câu đã làm) • Reading chia đôi màn hình + Bút dạ quang + Speaking 3 Parts WPM + Writing nâng cấp B2–C1.',
       t3Title: '🏆 Tầng 3 — Phòng Thi Full 4 Kỹ Năng, Chứng Nhận B1/B2/C1 PNG & Sổ Lỗi Sai VSTEP',
       t3Sub: '10 bộ đề Full chuẩn Bộ GD&ĐT + Question Palette + Tải Chứng Nhận B1/B2/C1 (PNG) + Sổ Lỗi Sai từng nick.',
-      mockName: 'Thi Thử Full 4 Kỹ Năng Chuẩn Bộ GD&ĐT',
-      mockSub: '10 bộ đề thực chiến • Question Palette + Chứng nhận B1/B2/C1 (PNG)',
-      trapName: 'Mẹo Ăn Điểm VSTEP (B1–C1)',
-      trapSub: 'Listening 3 Parts, Reading 40 câu, Writing Thư/Luận & Speaking Mind Map',
-      mbName: 'Sổ Lỗi Sai Tích Lũy VSTEP'
+      mockName: 'Thi Full 4 Kỹ Năng VSTEP',
+      mockSub: '10 đề Bộ GD&ĐT • Palette & Chứng nhận B1–C1',
+      trapName: 'Mẹo Ăn Điểm VSTEP',
+      trapSub: 'Listening 3 Parts, Reading 40 câu & Mind Map',
+      mbName: 'Sổ Lỗi Sai VSTEP'
     },
     toeic: {
       banner: '💼 Luyện Thi TOEIC (Format Mới 10 – 990) — Phòng Thi 3 Tầng Đa Giọng & Split-Screen',
@@ -1049,11 +1049,11 @@
       t2Sub: '0% trùng lặp • Dictation không lộ đáp án (Part 1–4) • Split-Screen Reading + Dạ quang + Gạch ⊘ (Part 5–7).',
       t3Title: '🏆 Tầng 3 — Phòng Thi Chuẩn Format Mới (L/495 & R/495), Chứng Nhận PNG & Sổ Lỗi Sai TOEIC',
       t3Sub: '10 đề Format mới + Question Palette + Tải Chứng Nhận TOEIC /990 (PNG) + Sổ Lỗi Sai từng nick.',
-      mockName: 'Thi Thử Format Mới (L/495 & R/495)',
-      mockSub: '10 bộ đề tổng hợp • Tách 2 cột L/R + Chứng Nhận TOEIC (PNG)',
-      trapName: 'Bẫy Ngữ Pháp & Từ Vựng Công Sở',
-      trapSub: 'Tránh bẫy đồng âm Part 1–2, công thức 15s Part 5 & đối chiếu Part 7',
-      mbName: 'Sổ Lỗi Sai Tích Lũy TOEIC'
+      mockName: 'Thi Format Mới (L/R 990)',
+      mockSub: '10 đề tổng hợp • Tách cột L/495 & R/495',
+      trapName: 'Bẫy Từ Vựng Công Sở',
+      trapSub: 'Tránh bẫy đồng âm P1–2, mẹo 15s P5 & P7',
+      mbName: 'Sổ Lỗi Sai TOEIC'
     }
   };
 
@@ -1131,9 +1131,9 @@
       '<div class="ic3-head"><div><div class="ic3-title">' + meta.t3Title + '</div><div class="ic3-sub">' + meta.t3Sub + '</div></div></div>' +
       '<div class="ic3-t3-grid">' +
         '<button type="button" class="ic3-tcard c-mk' + (isT3 && st.t3Tool === 'mock' ? ' is-active' : '') + '" data-t3="mock" onclick="window.ic3OpenT3(\'' + cert + '\',\'mock\')"><span class="ic3-thead"><span class="ic3-tico">🎯</span><span class="ic3-ttitle">' + meta.mockName + '</span></span><span class="ic3-lsub">' + meta.mockSub + '</span></button>' +
-        '<button type="button" class="ic3-tcard c-inf' + (isT3 && st.t3Tool === 'infinite' ? ' is-active' : '') + '" data-t3="infinite" onclick="window.ic3OpenT3(\'' + cert + '\',\'infinite\')"><span class="ic3-thead"><span class="ic3-tico">🎲</span><span class="ic3-ttitle">Sinh Đề Vô Hạn</span></span><span class="ic3-lsub">Khóa câu đã làm • Trộn đề mới không trùng lặp</span></button>' +
+        '<button type="button" class="ic3-tcard c-inf' + (isT3 && st.t3Tool === 'infinite' ? ' is-active' : '') + '" data-t3="infinite" onclick="window.ic3OpenT3(\'' + cert + '\',\'infinite\')"><span class="ic3-thead"><span class="ic3-tico">🎲</span><span class="ic3-ttitle">Sinh Đề ' + cert.toUpperCase() + ' Vô Hạn</span></span><span class="ic3-lsub">Khóa câu đã làm • Trộn đề mới không trùng lặp</span></button>' +
         '<button type="button" class="ic3-tcard c-trp' + (isT3 && st.t3Tool === 'traps' ? ' is-active' : '') + '" data-t3="traps" onclick="window.ic3OpenT3(\'' + cert + '\',\'traps\')"><span class="ic3-thead"><span class="ic3-tico">💡</span><span class="ic3-ttitle">' + meta.trapName + '</span></span><span class="ic3-lsub">' + meta.trapSub + '</span></button>' +
-        '<button type="button" class="ic3-tcard c-mb' + (isT3 && st.t3Tool === 'mistakes' ? ' is-active' : '') + '" data-t3="mistakes" onclick="window.ic3OpenT3(\'' + cert + '\',\'mistakes\')"><span class="ic3-thead"><span class="ic3-tico">📕</span><span class="ic3-ttitle">' + meta.mbName + ' <span class="ic3-mb-pill ic3-mb-badge-' + cert + '">' + mbCnt + '</span></span></span><span class="ic3-lsub">Lưu tự động theo tài khoản • Đúng 2 lần liên tiếp → ✅ Đã Khắc Phục</span></button>' +
+        '<button type="button" class="ic3-tcard c-mb' + (isT3 && st.t3Tool === 'mistakes' ? ' is-active' : '') + '" data-t3="mistakes" onclick="window.ic3OpenT3(\'' + cert + '\',\'mistakes\')"><span class="ic3-thead"><span class="ic3-tico">📕</span><span class="ic3-ttitle">' + meta.mbName + ' (<span class="ic3-mb-pill is-inline ic3-mb-badge-' + cert + '">' + mbCnt + '</span>)</span></span><span class="ic3-lsub">Tự lưu câu sai • Làm đúng 2 lần để xóa lỗi</span></button>' +
       '</div>' +
     '</section>';
   }

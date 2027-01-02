@@ -1273,7 +1273,7 @@
           '<div class="i3-readiness-track"><div class="i3-readiness-fill" style="width:' + rd.pct + '%;"></div></div>' +
           '<div class="i3-readiness-sub">Hoàn thành ≥ 10 bài với điểm TB ≥ 7.5 để sẵn sàng bứt phá Band.</div>' +
         '</div>' +
-        '<button type="button" id="ielts-levelup-btn" class="i3-cta-btn is-amber" style="padding:10px 14px;font-size:12.6px;" onclick="window.ieltsSelectBandSkill(\'levelup\')">🔄 Thi Đánh Giá Lên Band (' + esc(curBand.short) + ')</button>' +
+        '<button type="button" id="ielts-levelup-btn" class="i3-cta-btn is-amber" style="padding:10px 14px;font-size:12.6px;" onclick="window.ieltsSelectBandSkill(\'levelup\')">🎯 ' + (curBand.id !== nextBandObj.id ? ('Thi Đánh Giá Lên ' + esc(nextBandObj.short)) : 'Thi Đánh Giá Chinh Phục Band 8.5 – 9.0') + '</button>' +
       '</div>' +
       '<div class="i3-goal-strip" style="background:rgba(255,255,255,0.75);border:1px solid #a7f3d0;border-radius:10px;padding:7px 10px;font-size:12px;color:#065f46;margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">' +
         '<span><b>🎯 Mục tiêu ' + esc(curBand.short) + ':</b> ' + esc((curBand.goals || []).join(' • ')) + '</span>' +
@@ -1465,20 +1465,20 @@
       '</div>' +
       '<div class="i3-t3-grid">' +
         '<button type="button" class="i3-tool-card t-cam' + (isT3 && (st.t3Tool === 'cambridge' || st.t3Tool === 'writing80') ? ' is-active' : '') + '" data-t3="cambridge" onclick="window.ieltsOpenT3Tool(\'cambridge\')">' +
-          '<span class="i3-tool-head"><span class="i3-tool-ico">🎯</span><span class="i3-tool-title">20 Bộ Đề Chuẩn Cambridge (Cam 01 → 20)</span></span>' +
-          '<span class="i3-tool-sub">1.600 câu (40L + 40R) • Lọc 10 Chủ đề • Split-Screen • 80 Đề Writing</span>' +
+          '<span class="i3-tool-head"><span class="i3-tool-ico">🎯</span><span class="i3-tool-title">Đề Cambridge (Cam 01–20)</span></span>' +
+          '<span class="i3-tool-sub">20 bộ đề 4 kỹ năng • Lọc 10 chủ đề • 80 đề Writing</span>' +
         '</button>' +
         '<button type="button" class="i3-tool-card t-inf' + (isT3 && st.t3Tool === 'infinite' ? ' is-active' : '') + '" data-t3="infinite" onclick="window.ieltsOpenT3Tool(\'infinite\')">' +
-          '<span class="i3-tool-head"><span class="i3-tool-ico">🎲</span><span class="i3-tool-title">Sinh Đề Thi Mô Phỏng Vô Hạn</span></span>' +
-          '<span class="i3-tool-sub">Tự động trộn đề mới không trùng lặp theo từng kỹ năng L / R</span>' +
+          '<span class="i3-tool-head"><span class="i3-tool-ico">🎲</span><span class="i3-tool-title">Sinh Đề Mô Phỏng Vô Hạn</span></span>' +
+          '<span class="i3-tool-sub">Trộn đề mới không trùng lặp theo từng kỹ năng</span>' +
         '</button>' +
         '<button type="button" class="i3-tool-card t-trp' + (isT3 && st.t3Tool === 'traps' ? ' is-active' : '') + '" data-t3="traps" onclick="window.ieltsOpenT3Tool(\'traps\')">' +
-          '<span class="i3-tool-head"><span class="i3-tool-ico">💡</span><span class="i3-tool-title">25 Bí Kíp Tránh Bẫy &amp; 200 Paraphrase</span></span>' +
-          '<span class="i3-tool-sub">25 Chiến thuật Cambridge 1–20 + Kho 200 từ Band 8.0+ &amp; Mini-Test 3p</span>' +
+          '<span class="i3-tool-head"><span class="i3-tool-ico">💡</span><span class="i3-tool-title">25 Mẹo Bẫy &amp; Paraphrase</span></span>' +
+          '<span class="i3-tool-sub">200 cặp từ Band 8.0+ &amp; Mini-Test 3 phút</span>' +
         '</button>' +
         '<button type="button" class="i3-tool-card t-mb' + (isT3 && st.t3Tool === 'mistakes' ? ' is-active' : '') + '" data-t3="mistakes" onclick="window.ieltsOpenT3Tool(\'mistakes\')">' +
-          '<span class="i3-tool-head"><span class="i3-tool-ico">📕</span><span class="i3-tool-title">Sổ Lỗi Sai Tích Lũy <span class="ielts-mb-cnt-badge">' + mbCount + '</span></span></span>' +
-          '<span class="i3-tool-sub">Lưu tự động theo tài khoản • Làm đúng 2 lần liên tiếp tự động ✅ Đã Khắc Phục</span>' +
+          '<span class="i3-tool-head"><span class="i3-tool-ico">📕</span><span class="i3-tool-title">Sổ Lỗi Sai Của Nick (<span class="ielts-mb-cnt-badge is-inline">' + mbCount + '</span>)</span></span>' +
+          '<span class="i3-tool-sub">Tự lưu câu sai • Làm đúng 2 lần để xóa lỗi</span>' +
         '</button>' +
       '</div>' +
     '</section>';

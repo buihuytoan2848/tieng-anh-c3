@@ -440,12 +440,14 @@
     box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
   }
 
-  /* ==================== 5. BAND / LEVEL CARDS (IELTS, SAT, VSTEP, TOEIC) — 3D PASTEL COLORED BEVEL ==================== */
+  /* ==================== 5. BAND / LEVEL CARDS (IELTS, SAT, VSTEP, TOEIC) — ULTRA-COMPACT <= 68px ==================== */
   html body .i3-bcard,
   html body .ic3-lcard {
     position: relative !important;
     overflow: hidden !important;
-    border-radius: 14px !important;
+    padding: 6px 8px !important;
+    gap: 2px !important;
+    border-radius: 13px !important;
     box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
     transition: transform 0.14s ease, box-shadow 0.18s ease !important;
   }
@@ -454,19 +456,41 @@
     transform: translateY(-2px) !important;
     box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13) !important;
   }
+  html body .i3-bhead,
+  html body .ic3-lhead {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
   html body .i3-bico,
   html body .ic3-lico {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 9px !important;
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 6px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
-    font-size: 16px !important;
+    font-size: 13px !important;
     line-height: 1 !important;
-    background: rgba(255, 255, 255, 0.85) !important;
-    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+  }
+  html body .i3-bname,
+  html body .ic3-lname {
+    font-family: "Plus Jakarta Sans", sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 13.2px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  html body .i3-bsub,
+  html body .ic3-lsub {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    font-weight: 600 !important;
   }
 
   /* Level 1: Emerald (#059669) */
@@ -677,14 +701,14 @@
   html body .i3-stab.is-active[data-skill="freewrite"],
   html body .ic3-tab.is-active[data-col="rose"]    { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important; border-color: #fb7185 !important; border-bottom-color: #881337 !important; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.36) !important; }
 
-  /* ==================== 7. TIER 3 COMPACT HORIZONTAL 3D PASTEL CARDS (-35% HEIGHT) ==================== */
+  /* ==================== 7. TIER 3 ULTRA-COMPACT HORIZONTAL 3D PASTEL CARDS (<= 76px) ==================== */
   html body .i3-tool-card,
   html body .ic3-tcard {
     position: relative !important;
     overflow: hidden !important;
-    padding: 10px 11px !important;
-    gap: 4px !important;
-    border-radius: 14px !important;
+    padding: 7px 8px !important;
+    gap: 3px !important;
+    border-radius: 13px !important;
     box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
     transition: transform 0.14s ease, box-shadow 0.18s ease !important;
   }
@@ -697,34 +721,50 @@
   html body .ic3-thead {
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 5px !important;
     width: 100% !important;
+    min-width: 0 !important;
   }
   html body .i3-tool-ico,
   html body .ic3-tico {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 8px !important;
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 6px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
-    font-size: 17px !important;
+    font-size: 13px !important;
     line-height: 1 !important;
-    background: rgba(255, 255, 255, 0.86) !important;
-    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
   }
   html body .i3-tool-title,
   html body .ic3-ttitle {
     font-family: "Plus Jakarta Sans", sans-serif !important;
     font-weight: 800 !important;
-    font-size: 12.8px !important;
-    line-height: 1.25 !important;
+    font-size: 11.8px !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.25px !important;
+    white-space: nowrap !important;
+  }
+  html body .ielts-mb-cnt-badge.is-inline,
+  html body .ic3-mb-pill.is-inline {
+    display: inline !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    color: inherit !important;
+    font-size: inherit !important;
+    font-weight: 900 !important;
+    border-radius: 0 !important;
   }
   html body .i3-tool-sub,
   html body .ic3-tcard .ic3-lsub {
-    font-size: 11px !important;
-    line-height: 1.32 !important;
+    font-size: 11.2px !important;
+    line-height: 1.3 !important;
   }
 
   /* Card 1: Blue (#0284c7) */
@@ -826,10 +866,11 @@
 
   /* ==================== 9. MOBILE POLISH ==================== */
   @media (max-width: 640px) {
-    html body .i3-bcard, html body .ic3-lcard, html body .i3-tool-card, html body .ic3-tcard { padding: 9px 10px !important; }
-    html body .i3-bico, html body .ic3-lico, html body .i3-tool-ico, html body .ic3-tico { width: 25px !important; height: 25px !important; border-radius: 7px !important; font-size: 14px !important; }
-    html body .i3-bname, html body .ic3-lname { font-size: 13px !important; }
-    html body .i3-bsub, html body .ic3-lsub { font-size: 10.8px !important; }
+    html body .i3-bcard, html body .ic3-lcard, html body .i3-tool-card, html body .ic3-tcard { padding: 8px 9px !important; }
+    html body .i3-bico, html body .ic3-lico, html body .i3-tool-ico, html body .ic3-tico { width: 20px !important; height: 20px !important; border-radius: 6px !important; font-size: 13px !important; }
+    html body .i3-bname, html body .ic3-lname { font-size: 12.6px !important; }
+    html body .i3-tool-title, html body .ic3-ttitle { font-size: 11.8px !important; white-space: normal !important; }
+    html body .i3-bsub, html body .ic3-lsub, html body .i3-tool-sub { font-size: 10.8px !important; }
     html body #g6-tabs-bar.lta-stepper-bar .lta-step-num { width: 25px !important; height: 25px !important; border-radius: 7px !important; }
     html body #g6-tabs-bar.lta-stepper-bar .lta-step-title { font-size: 12.2px !important; white-space: normal !important; }
     html body #g6-tabs-bar.lta-stepper-bar .g6-tab-sub { font-size: 10.2px !important; white-space: normal !important; }
@@ -2749,7 +2790,7 @@ document.addEventListener('click', function(ev){
 </section>
 <script src="daily_gamify_v38.js?v=38"></script>
 <script src="intl_thpt_engine.js?v=108"></script>
-<script src="data_lop6_units_master.js?v=123"></script>
+<script src="data_lop6_units_master.js?v=126"></script>
 <script src="unit_patterns_48.js?v=96"></script>
 <script src="grade10_3tier_patterns.js?v=105"></script>
 <script src="thpt_3tier_exam.js?v=107"></script>
@@ -2758,8 +2799,8 @@ document.addEventListener('click', function(ev){
 <script src="ai_writing_style_analyzer.js?v=117"></script>
 <script src="ielts_cd_tools.js?v=116"></script>
 <script src="ielts_cambridge_pro.js?v=119"></script>
-<script src="ielts_3tier_engine.js?v=125"></script>
-<script src="intl_3tier_certs.js?v=125"></script>
+<script src="ielts_3tier_engine.js?v=126"></script>
+<script src="intl_3tier_certs.js?v=126"></script>
 <script src="teacher_vocab_assign.js?v=117"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
