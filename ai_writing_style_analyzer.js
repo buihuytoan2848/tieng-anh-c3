@@ -369,11 +369,36 @@
     out.innerHTML = '<div style="margin-top:10px;padding:12px;border-radius:12px;background:#f0f9ff;border:1.5px solid #38bdf8;font-weight:800;color:#0369a1;">⏳ Đang chạy 3 lớp phân tích (LanguageTool Grammar + Academic Lexical Upgrade + Style Rewriter)...</div>';
 
     var localGram = runLocalGrammarCheck(raw);
+    // Run 4-Layer Applied Linguistic Engine (v117) sentence-by-sentence on raw text too!
+    var v4ExtraIssues = [];
+    var v4HighlightedParts = [];
+    var v4RewrittenParts = [];
+    if (window.LtaGrammarEngineV4 && typeof window.LtaGrammarEngineV4.checkSync === 'function') {
+      var rawSents = raw.match(/[^.!?]+[.!?]*/g) || [raw];
+      rawSents.forEach(function(seg) {
+        var tr = seg.trim();
+        if (!tr) return;
+        var r4 = window.LtaGrammarEngineV4.checkSync(tr);
+        v4HighlightedParts.push(r4.highlightedHtml || esc(tr));
+        v4RewrittenParts.push(r4.rewritten || tr);
+        (r4.spanIssues || []).forEach(function(sp) {
+          v4ExtraIssues.push({ bad: sp.bad, rep: sp.rep, msg: sp.msg });
+        });
+      });
+    }
 
     function finishRender(ltMatches) {
       var allIssues = [];
       var seenBad = {};
-      var gramFixed = localGram.fixedText;
+      var gramFixed = v4ExtraIssues.length ? v4RewrittenParts.join(' ') : localGram.fixedText;
+
+      v4ExtraIssues.forEach(function(v4i) {
+        var key = (v4i.bad || '').toLowerCase();
+        if (key && !seenBad[key]) {
+          seenBad[key] = true;
+          allIssues.push(v4i);
+        }
+      });
 
       // Merge LanguageTool API matches (if returned) with deterministic local rules
       if (Array.isArray(ltMatches)) {
@@ -405,10 +430,13 @@
       var styleRes = runStyleAndRewrite(gramFixed);
       var scores = computeFourScores(wc, sc, allIssues.length, styleRes.upgrades.length, styleRes.foundCohesives.length);
 
-      // Layer 1 HTML
+      // Layer 1 HTML (with Inline Wavy-Red Highlight!)
+      var inlineHlBox = (allIssues.length && v4HighlightedParts.length)
+        ? '<div style="margin:6px 0;padding:8px 10px;background:#fff;border:1.5px solid #fca5a5;border-radius:9px;font-size:13px;line-height:1.65;"><b>Câu của em:</b> ' + v4HighlightedParts.join(' ') + '</div>'
+        : '';
       var l1Body = !allIssues.length
-        ? '<div style="color:#15803d;font-weight:800;font-size:13px;">✅ Xuất sắc! Không phát hiện lỗi ngữ pháp/chính tả cơ bản nào.</div>'
-        : '<ul style="margin:6px 0 6px 18px;padding:0;font-size:12.8px;line-height:1.58;">' +
+        ? '<div style="color:#15803d;font-weight:800;font-size:13px;">✅ Xuất sắc! Không phát hiện lỗi ngữ pháp/chính tả nào qua cả 4 lớp kiểm tra.</div>'
+        : inlineHlBox + '<ul style="margin:6px 0 6px 18px;padding:0;font-size:12.8px;line-height:1.58;">' +
             allIssues.map(function(iss) {
               return '<li style="margin:4px 0;"><span style="background:#fecdd3;color:#9f1239;padding:1px 6px;border-radius:5px;font-weight:800;text-decoration:line-through;">' + esc(iss.bad) + '</span>' +
                 (iss.rep ? (' → <span style="background:#dcfce7;color:#14532d;padding:1px 6px;border-radius:5px;font-weight:800;">' + esc(iss.rep) + '</span>') : '') +
