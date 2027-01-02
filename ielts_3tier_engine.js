@@ -269,8 +269,8 @@
   }
 
   window.ielts3State = {
-    // Active detail workspace pane below all 3 tiers: 'tier2' | 'tier1' | 'tier3'
-    activePane: 'tier2',
+    // Active detail workspace pane below all 3 tiers: default to Tier 3 Cambridge 01->20 open immediately!
+    activePane: 'tier3',
 
     // Tier 1 Placement
     plActive: false,
@@ -297,8 +297,8 @@
     t2LvlAns: {},
     t2LvlGraded: false,
 
-    // Tier 3 Arena
-    t3Tool: '', // '' | 'cambridge' | 'infinite' | 'traps' | 'mistakes'
+    // Tier 3 Arena (Default open: 'cambridge' so Cam 01..20 + 10 Topics + Split-Screen appear immediately!)
+    t3Tool: 'cambridge', // '' | 'cambridge' | 'infinite' | 'traps' | 'mistakes'
     camIdx: 0,
     camAns: {},
     camSpkBand: 6.0,
@@ -358,18 +358,38 @@
       '.i3-cta-btn.is-green { background:linear-gradient(135deg,#10b981,#059669); border-bottom-color:#065f46; box-shadow:0 5px 14px rgba(5,150,105,0.28); }',
       '.i3-cta-btn.is-amber { background:linear-gradient(135deg,#f59e0b,#d97706); border-bottom-color:#92400e; box-shadow:0 5px 14px rgba(217,119,6,0.28); }',
       '.i3-cta-btn.is-rose { background:linear-gradient(135deg,#f43f5e,#e11d48); border-bottom-color:#9f1239; box-shadow:0 5px 14px rgba(225,29,72,0.28); }',
-      /* 5 Band Cards Grid */
+      /* 5 Band Cards Grid — Pro 3D Multicolor Borders + Shimmer Sweep (v118) */
       '.i3-band-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:10px; }',
-      '.i3-bcard { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:3px; padding:10px 7px; min-height:80px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4.5px solid #94a3b8; background:rgba(255,255,255,0.92); color:#0f172a; cursor:pointer; font-family:"Plus Jakarta Sans",sans-serif; transition:transform .12s, box-shadow .18s; }',
-      '.i3-bcard:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(15,23,42,0.1); }',
-      '.i3-bcard.is-active { background:linear-gradient(135deg,#059669,#0d9488); border-color:#10b981; border-bottom-color:#065f46; color:#fff; box-shadow:0 8px 20px rgba(5,150,105,0.3); }',
-      '.i3-bcard.is-active .i3-bsub { color:#d1fae5 !important; }',
+      '.i3-bcard { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:3px; padding:10px 7px; min-height:82px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#ffffff; color:#0f172a; cursor:pointer; font-family:"Plus Jakarta Sans",sans-serif; transition:transform .14s, box-shadow .18s, filter .18s; }',
+      '.i3-bcard::after { content:""; position:absolute; top:0; left:-130%; width:55%; height:100%; background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.52) 50%,rgba(255,255,255,0) 100%); transform:skewX(-20deg); transition:left .55s ease; pointer-events:none; }',
+      '.i3-bcard:hover::after { left:165%; }',
+      '.i3-bcard:hover { transform:translateY(-2px); box-shadow:0 9px 20px rgba(15,23,42,0.14); }',
+      /* Distinct Pastel Gradient + Thick 2px Border + 4px 3D Bevel per Band (Inactive) */
+      '.i3-bcard[data-band="b45"] { background:linear-gradient(155deg,#ffffff 0%,#ecfdf5 100%); border:2px solid #10b981; border-bottom:4px solid #059669; box-shadow:0 4px 12px rgba(16,185,129,0.14); }',
+      '.i3-bcard[data-band="b56"] { background:linear-gradient(155deg,#ffffff 0%,#f0f9ff 100%); border:2px solid #0ea5e9; border-bottom:4px solid #0284c7; box-shadow:0 4px 12px rgba(14,165,233,0.14); }',
+      '.i3-bcard[data-band="b67"] { background:linear-gradient(155deg,#ffffff 0%,#eef2ff 100%); border:2px solid #6366f1; border-bottom:4px solid #4f46e5; box-shadow:0 4px 12px rgba(99,102,241,0.14); }',
+      '.i3-bcard[data-band="b78"] { background:linear-gradient(155deg,#ffffff 0%,#fffbeb 100%); border:2px solid #f59e0b; border-bottom:4px solid #d97706; box-shadow:0 4px 12px rgba(245,158,11,0.15); }',
+      '.i3-bcard[data-band="b89"] { background:linear-gradient(155deg,#ffffff 0%,#fdf2f8 100%); border:2px solid #ec4899; border-bottom:4px solid #be185d; box-shadow:0 4px 12px rgba(236,72,153,0.15); }',
+      '.i3-bcard[data-band="b45"] .i3-bname { color:#065f46; }',
+      '.i3-bcard[data-band="b56"] .i3-bname { color:#0369a1; }',
+      '.i3-bcard[data-band="b67"] .i3-bname { color:#3730a3; }',
+      '.i3-bcard[data-band="b78"] .i3-bname { color:#92400e; }',
+      '.i3-bcard[data-band="b89"] .i3-bname { color:#9d174d; }',
+      /* Vivid Luminous Gradient + Pure White Text when Active */
+      '.i3-bcard.is-active { color:#fff !important; transform:translateY(-2px); }',
+      '.i3-bcard.is-active .i3-bname { color:#fff !important; }',
+      '.i3-bcard.is-active .i3-bsub { color:rgba(255,255,255,0.92) !important; }',
+      '.i3-bcard.is-active[data-band="b45"] { background:linear-gradient(135deg,#10b981,#059669); border-color:#6ee7b7; border-bottom-color:#065f46; box-shadow:0 0 0 3px rgba(16,185,129,0.28), 0 8px 20px rgba(5,150,105,0.36); }',
+      '.i3-bcard.is-active[data-band="b56"] { background:linear-gradient(135deg,#0ea5e9,#0284c7); border-color:#7dd3fc; border-bottom-color:#075985; box-shadow:0 0 0 3px rgba(14,165,233,0.28), 0 8px 20px rgba(2,132,199,0.36); }',
+      '.i3-bcard.is-active[data-band="b67"] { background:linear-gradient(135deg,#6366f1,#4f46e5); border-color:#a5b4fc; border-bottom-color:#3730a3; box-shadow:0 0 0 3px rgba(99,102,241,0.28), 0 8px 20px rgba(79,70,229,0.36); }',
+      '.i3-bcard.is-active[data-band="b78"] { background:linear-gradient(135deg,#f59e0b,#d97706); border-color:#fde68a; border-bottom-color:#92400e; box-shadow:0 0 0 3px rgba(245,158,11,0.30), 0 8px 20px rgba(217,119,6,0.38); }',
+      '.i3-bcard.is-active[data-band="b89"] { background:linear-gradient(135deg,#ec4899,#be185d); border-color:#f9a8d4; border-bottom-color:#831843; box-shadow:0 0 0 3px rgba(236,72,153,0.30), 0 8px 20px rgba(190,24,93,0.38); }',
       '@keyframes i3GlowPulse { 0%,100% { box-shadow:0 0 0 0 rgba(245,158,11,0.55), 0 8px 20px rgba(245,158,11,0.28); } 50% { box-shadow:0 0 0 6px rgba(245,158,11,0.18), 0 10px 26px rgba(245,158,11,0.42); } }',
       '.i3-bcard.is-recommended { border:2.5px solid #f59e0b !important; border-bottom:5px solid #b45309 !important; animation:i3GlowPulse 2s ease-in-out infinite; }',
-      '.i3-rec-pill { position:absolute; top:-10px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#f59e0b,#ef4444); color:#fff; font-size:9.8px; font-weight:900; padding:2px 8px; border-radius:99px; white-space:nowrap; box-shadow:0 2px 6px rgba(239,68,68,0.35); letter-spacing:0.2px; }',
+      '.i3-rec-pill { position:absolute; top:3px; right:4px; background:linear-gradient(90deg,#f59e0b,#ef4444); color:#fff; font-size:9px; font-weight:900; padding:1.5px 6px; border-radius:99px; white-space:nowrap; box-shadow:0 2px 6px rgba(239,68,68,0.35); letter-spacing:0.2px; z-index:2; }',
       '.i3-bico { font-size:20px; line-height:1; }',
       '.i3-bname { font-weight:800; font-size:12.6px; }',
-      '.i3-bsub { font-size:10.4px; color:#64748b; font-weight:600; line-height:1.25; }',
+      '.i3-bsub { font-size:10.4px; color:#475569; font-weight:600; line-height:1.25; }',
       /* 5 Color-Coded Skill Tabs inside Tier 2 */
       '.i3-skill-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:8px 0; }',
       '.i3-drill-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 10px; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:12px; margin-bottom:10px; }',
@@ -380,15 +400,21 @@
       '#ielts-t2-shuffle-btn { margin-left:auto; display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:10px; border:none; border-bottom:3.5px solid #c2410c; background:linear-gradient(135deg,#f97316,#ea580c); color:#fff; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; }',
       'body.edtech-dark .i3-drill-bar { background:#0f172a; border-color:#334155; }',
       'body.edtech-dark .i3-drill-btn:not(.is-active) { background:#1e293b; color:#e2e8f0; border-color:#475569; }',
-      '.i3-stab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:9px 6px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:rgba(255,255,255,0.92); color:#334155; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.5px; cursor:pointer; transition:transform .12s, box-shadow .18s; }',
-      '.i3-stab:hover { transform:translateY(-1px); }',
+      /* 5 Dual-Tone 3D Bevel Skill Tabs (Color-Coded even when inactive!) */
+      '.i3-stab { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:9px 6px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#334155; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.5px; cursor:pointer; transition:transform .13s, box-shadow .18s; }',
+      '.i3-stab:hover { transform:translateY(-2px); box-shadow:0 7px 16px rgba(15,23,42,0.12); }',
       '.i3-stab > span { display:inline-flex; align-items:center; justify-content:center; }',
-      '.i3-stab.is-active[data-skill="listening"] { background:linear-gradient(135deg,#0284c7,#0369a1); border-color:#38bdf8; border-bottom-color:#075985; color:#fff; box-shadow:0 6px 16px rgba(2,132,199,0.34); }',
-      '.i3-stab.is-active[data-skill="reading"]   { background:linear-gradient(135deg,#059669,#047857); border-color:#34d399; border-bottom-color:#065f46; color:#fff; box-shadow:0 6px 16px rgba(5,150,105,0.34); }',
-      '.i3-stab.is-active[data-skill="speaking"]  { background:linear-gradient(135deg,#7c3aed,#6d28d9); border-color:#a78bfa; border-bottom-color:#4c1d95; color:#fff; box-shadow:0 6px 16px rgba(124,58,237,0.34); }',
-      '.i3-stab.is-active[data-skill="writing"]   { background:linear-gradient(135deg,#d97706,#b45309); border-color:#fbbf24; border-bottom-color:#78350f; color:#fff; box-shadow:0 6px 16px rgba(217,119,6,0.34); }',
-      '.i3-stab.is-active[data-skill="freewrite"] { background:linear-gradient(135deg,#e11d48,#be123c); border-color:#fb7185; border-bottom-color:#881337; color:#fff; box-shadow:0 6px 16px rgba(225,29,72,0.34); }',
-      '.i3-stab small { font-size:10.2px; font-weight:600; opacity:0.88; }',
+      '.i3-stab[data-skill="listening"] { background:linear-gradient(160deg,#ffffff 0%,#e0f2fe 100%); border:2px solid #0284c7; border-bottom:4px solid #0369a1; color:#0369a1; box-shadow:0 3px 10px rgba(2,132,199,0.13); }',
+      '.i3-stab[data-skill="reading"]   { background:linear-gradient(160deg,#ffffff 0%,#d1fae5 100%); border:2px solid #059669; border-bottom:4px solid #047857; color:#047857; box-shadow:0 3px 10px rgba(5,150,105,0.13); }',
+      '.i3-stab[data-skill="speaking"]  { background:linear-gradient(160deg,#ffffff 0%,#ede9fe 100%); border:2px solid #7c3aed; border-bottom:4px solid #5b21b6; color:#5b21b6; box-shadow:0 3px 10px rgba(124,58,237,0.13); }',
+      '.i3-stab[data-skill="writing"]   { background:linear-gradient(160deg,#ffffff 0%,#fef3c7 100%); border:2px solid #d97706; border-bottom:4px solid #b45309; color:#b45309; box-shadow:0 3px 10px rgba(217,119,6,0.14); }',
+      '.i3-stab[data-skill="freewrite"] { background:linear-gradient(160deg,#ffffff 0%,#ffe4e6 100%); border:2px solid #e11d48; border-bottom:4px solid #be123c; color:#be123c; box-shadow:0 3px 10px rgba(225,29,72,0.14); }',
+      '.i3-stab.is-active[data-skill="listening"] { background:linear-gradient(135deg,#0284c7,#0369a1); border-color:#38bdf8; border-bottom-color:#075985; color:#fff; box-shadow:0 0 0 3px rgba(56,189,248,0.28), 0 6px 16px rgba(2,132,199,0.36); }',
+      '.i3-stab.is-active[data-skill="reading"]   { background:linear-gradient(135deg,#059669,#047857); border-color:#34d399; border-bottom-color:#065f46; color:#fff; box-shadow:0 0 0 3px rgba(52,211,153,0.28), 0 6px 16px rgba(5,150,105,0.36); }',
+      '.i3-stab.is-active[data-skill="speaking"]  { background:linear-gradient(135deg,#7c3aed,#6d28d9); border-color:#a78bfa; border-bottom-color:#4c1d95; color:#fff; box-shadow:0 0 0 3px rgba(167,139,250,0.28), 0 6px 16px rgba(124,58,237,0.36); }',
+      '.i3-stab.is-active[data-skill="writing"]   { background:linear-gradient(135deg,#d97706,#b45309); border-color:#fbbf24; border-bottom-color:#78350f; color:#fff; box-shadow:0 0 0 3px rgba(251,191,36,0.28), 0 6px 16px rgba(217,119,6,0.36); }',
+      '.i3-stab.is-active[data-skill="freewrite"] { background:linear-gradient(135deg,#e11d48,#be123c); border-color:#fb7185; border-bottom-color:#881337; color:#fff; box-shadow:0 0 0 3px rgba(251,113,133,0.28), 0 6px 16px rgba(225,29,72,0.36); }',
+      '.i3-stab small { font-size:10.2px; font-weight:700; opacity:0.88; }',
       /* Tier 3 4-Tool Grid */
       '.i3-t3-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }',
       '.i3-tool-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px 11px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4.5px solid #94a3b8; background:#fff; color:#0f172a; text-align:left; cursor:pointer; transition:transform .12s, box-shadow .18s; }',
@@ -418,8 +444,20 @@
       'body.edtech-dark .i3-ws-title { color:#f8fafc !important; }',
       'body.edtech-dark .i3-title, body.edtech-dark .i3-tool-title { color:#f8fafc; }',
       'body.edtech-dark .i3-sub, body.edtech-dark .i3-tool-sub, body.edtech-dark .i3-bsub { color:#cbd5e1; }',
-      'body.edtech-dark .i3-bcard:not(.is-active), body.edtech-dark .i3-panel, body.edtech-dark .i3-diag-stat { background:#1e293b; border-color:#475569; color:#f1f5f9; }',
-      'body.edtech-dark .i3-stab:not(.is-active) { background:#1e293b; border-color:#475569; color:#e2e8f0; }',
+      'body.edtech-dark .i3-panel, body.edtech-dark .i3-diag-stat { background:#1e293b; border-color:#475569; color:#f1f5f9; }',
+      /* Dark Mode Luminous Multicolor 3D Borders for Band Cards & Skill Tabs */
+      'body.edtech-dark .i3-bcard:not(.is-active) { background:linear-gradient(160deg,#0f172a,#1e293b); color:#f1f5f9; }',
+      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b45"] { border-color:#10b981; border-bottom-color:#059669; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b45"] .i3-bname { color:#6ee7b7; }',
+      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b56"] { border-color:#0ea5e9; border-bottom-color:#0284c7; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b56"] .i3-bname { color:#7dd3fc; }',
+      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b67"] { border-color:#6366f1; border-bottom-color:#4f46e5; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b67"] .i3-bname { color:#a5b4fc; }',
+      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b78"] { border-color:#f59e0b; border-bottom-color:#d97706; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b78"] .i3-bname { color:#fcd34d; }',
+      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b89"] { border-color:#ec4899; border-bottom-color:#be185d; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b89"] .i3-bname { color:#f9a8d4; }',
+      'body.edtech-dark .i3-stab:not(.is-active) { background:linear-gradient(160deg,#0f172a,#1e293b); }',
+      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="listening"] { border-color:#38bdf8; border-bottom-color:#0284c7; color:#7dd3fc; }',
+      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="reading"]   { border-color:#34d399; border-bottom-color:#059669; color:#6ee7b7; }',
+      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="speaking"]  { border-color:#a78bfa; border-bottom-color:#7c3aed; color:#c4b5fd; }',
+      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="writing"]   { border-color:#fbbf24; border-bottom-color:#d97706; color:#fde68a; }',
+      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="freewrite"] { border-color:#fb7185; border-bottom-color:#e11d48; color:#fda4af; }',
       'body.edtech-dark .i3-tool-card { background:#1e293b !important; color:#f1f5f9 !important; }',
       /* Responsive */
       '@media (max-width:960px) { .i3-band-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .i3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .i3-skill-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); } }',
@@ -1126,8 +1164,9 @@
     var mastered = loadMasteredBands();
     var curBand = bands.find(function(b) { return b.id === st.activeBandId; }) || bands[0];
 
+    var isT2Active = (st.activePane === 'tier2');
     var bandCardsHtml = bands.map(function(b) {
-      var isAct = b.id === curBand.id;
+      var isAct = isT2Active && (b.id === curBand.id);
       var isRec = b.id === st.recommendedBandId;
       var isOk = !!mastered[b.id];
       return '<button type="button" class="i3-bcard' + (isAct ? ' is-active' : '') + (isRec ? ' is-recommended' : '') + '" data-band="' + esc(b.id) + '" onclick="window.ieltsSelectBand(\'' + esc(b.id) + '\')">' +
@@ -1138,7 +1177,6 @@
       '</button>';
     }).join('');
 
-    var isT2Active = (st.activePane === 'tier2');
     return '<section id="ielts-tier2-wrap" class="i3-tier">' +
       '<div class="i3-head">' +
         '<div>' +
@@ -1537,6 +1575,12 @@
     }
     if (root) {
       root.style.display = 'flex';
+      // Ensure Cambridge 01..20 data lazy-loads immediately when IELTS opens with default Cambridge active!
+      if (window.ielts3State.activePane === 'tier3' && window.ielts3State.t3Tool === 'cambridge' && typeof window.icpEnsureCam20Data === 'function') {
+        window.icpEnsureCam20Data(function() {
+          if (String(window.curGMasterGrade) === 'ielts') window._renderIelts3Tier();
+        });
+      }
       window._renderIelts3Tier();
       window.ieltsMistakeBank.syncFromCloud(function() {
         if (String(window.curGMasterGrade) === 'ielts') {
