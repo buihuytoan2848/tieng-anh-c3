@@ -34,7 +34,7 @@
     ".tc-dd-wrap:hover .tc-dd-menu,.tc-dd-wrap.open .tc-dd-menu{display:block}",
     ".tc-sub-link{display:block;padding:9px 11px;border-radius:10px;color:#3c3c3c;text-decoration:none;font-size:13px;font-weight:800}",
     ".tc-sub-link:hover{background:#ddf4ff;color:#1899d6}",
-    "#thcs-v3-footer{display:block;width:100%;clear:both;text-align:center;background:#ffffff;color:#777777;padding:20px 12px;margin-top:34px;font-size:13px;border-top:3px solid #e5e5e5}",
+    "#thcs-v3-footer{display:block;width:100%;clear:both;text-align:center;background:#ffffff;color:#777777;padding:16px 12px;margin-top:16px;font-size:13px;border-top:3px solid #e5e5e5}",
     "#thcs-v3-footer a{color:#1cb0f6;text-decoration:none;font-weight:800;margin:0 8px}",
     "@media (max-width: 768px){",
     "  .mob-nav-bar{display:flex;justify-content:space-between;align-items:center;gap:8px}",
@@ -122,12 +122,12 @@
     if (!ft) {
       ft = document.createElement("footer"); ft.id = "thcs-v3-footer";
       ft.innerHTML =
-        '<div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:10px;">LuyenTiengAnh365.com — Nền Tảng Học &amp; Luyện Thi Tiếng Anh Toàn Diện</div>' +
-        '<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:8px 0 12px;">' +
-          '<a href="tel:0961792848" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff !important;border-bottom:4px solid #15803d;padding:9px 18px;border-radius:99px;text-decoration:none;font-weight:800;font-size:13.5px;margin:0;box-shadow:0 4px 10px rgba(22,163,74,0.25);">📞 Gọi Ngay: 0961.79.28.48</a>' +
-          '<a href="https://zalo.me/0961792848" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#3b82f6,#0068ff);color:#fff !important;border-bottom:4px solid #004ecc;padding:9px 18px;border-radius:99px;text-decoration:none;font-weight:800;font-size:13.5px;margin:0;box-shadow:0 4px 10px rgba(0,104,255,0.25);">💬 Chat Zalo</a>' +
+        '<div style="font-size:14.5px;font-weight:900;color:#0f172a;margin-bottom:6px;">LuyenTiengAnh365.com — Nền Tảng Học &amp; Luyện Thi Tiếng Anh Toàn Diện</div>' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:6px 0 8px;">' +
+          '<a href="tel:0961792848" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff !important;border-bottom:4px solid #15803d;padding:7px 16px;border-radius:99px;text-decoration:none;font-weight:800;font-size:13px;margin:0;box-shadow:0 4px 10px rgba(22,163,74,0.25);">📞 Gọi Ngay: 0961.79.28.48</a>' +
+          '<a href="https://zalo.me/0961792848" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#3b82f6,#0068ff);color:#fff !important;border-bottom:4px solid #004ecc;padding:7px 16px;border-radius:99px;text-decoration:none;font-weight:800;font-size:13px;margin:0;box-shadow:0 4px 10px rgba(0,104,255,0.25);">💬 Chat Zalo</a>' +
         '</div>' +
-        '<div style="font-size:13px;font-weight:700;color:#475569;"><a href="gioi-thieu.html">Giới thiệu</a> • <a href="chinh-sach-bao-mat.html">Chính sách bảo mật</a> • <a href="lien-he.html">Liên hệ</a></div>';
+        '<div style="font-size:12.5px;font-weight:700;color:#475569;"><a href="gioi-thieu.html">Giới thiệu</a> • <a href="chinh-sach-bao-mat.html">Chính sách bảo mật</a> • <a href="lien-he.html">Liên hệ</a></div>';
     }
     if (document.body.lastElementChild !== ft) document.body.appendChild(ft);
   }

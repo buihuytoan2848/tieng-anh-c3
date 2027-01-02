@@ -210,12 +210,13 @@
     }
   };
 
-  // Hook global playG6AudioByKey so when curGMasterGrade === 'ielts', it honours selected IELTS accent!
+  // Hook global playG6AudioByKey so IELTS (3 accents) & TOEIC (4 accents: US/UK/AU/CA) honour selected accent!
   function hookAccentIntoAudio() {
     if (typeof window.playG6AudioByKey === 'function' && !window._icdHookedAud) {
       var origPlay = window.playG6AudioByKey;
       window.playG6AudioByKey = function(key, rate) {
-        if (String(window.curGMasterGrade) === 'ielts' && window._g6AudioMap && window._g6AudioMap[key]) {
+        var g = String(window.curGMasterGrade || '');
+        if ((g === 'ielts' || g === 'toeic') && window._g6AudioMap && window._g6AudioMap[key]) {
           window.icdSpeakText(window._g6AudioMap[key], rate || 0.92, window.ltaIeltsAccent);
           return;
         }
@@ -224,6 +225,28 @@
       window._icdHookedAud = true;
     }
   }
+
+  window.icdRenderToeicAccentBar = function() {
+    injectCdStyles();
+    var cur = window.ltaIeltsAccent || 'en-US';
+    var opts = [
+      ['en-US', 'US', 'Anh - Mỹ'],
+      ['en-GB', 'UK', 'Anh - Anh'],
+      ['en-AU', 'AU', 'Anh - Úc'],
+      ['en-CA', 'CA', 'Canada']
+    ];
+    return '<div class="icd-accent-bar">' +
+      '<span style="display:inline-flex;align-items:center;">' + SVG_VOICE + '4 Giọng TOEIC Format Mới:</span>' +
+      opts.map(function(o) {
+        return '<button type="button" class="icd-acc-btn' + (cur === o[0] ? ' is-active' : '') + '" data-acc="' + o[0] + '" onclick="window.icdSetAccent(\'' + o[0] + '\')"><span class="icd-acc-tag">' + o[1] + '</span>' + o[2] + '</button>';
+      }).join('') +
+    '</div>';
+  };
+
+  window.icdEnsureHighlighter = function() {
+    injectCdStyles();
+    ensureHighlightPopover();
+  };
 
   // ==================== 1. SPLIT-SCREEN READING + HIGHLIGHTER + EVIDENCE + PALETTE ====================
   function ensureHighlightPopover() {
@@ -372,23 +395,30 @@
     }
   };
 
-  window.ltaRenderCdReadingShell = function(prefix, title, passage, qs, ansMap, graded, pickFnName, gradeBtnHtml) {
+  window.ltaRenderCdReadingShell = function(prefix, title, passage, qs, ansMap, graded, pickFnName, gradeBtnHtml, opts) {
     injectCdStyles();
     ensureHighlightPopover();
+    opts = opts || {};
+    var cert = opts.cert || '';
+    var enableElim = !!opts.enableElim;
+    var startIdx = opts.startIdx || 0;
+    var elimMap = (cert && window.ic3State && window.ic3State[cert] && window.ic3State[cert].elimMap) || {};
     var flMap = window.icdState.flags[prefix] || {};
     var mobTab = window.icdState.mobTab[prefix] || 'passage';
     var passHtml = esc(passage || '').replace(/\n\n/g, '</p><p style="margin:0 0 11px;">').replace(/\n/g, '<br/>');
 
-    var qCards = (qs || []).map(function(q, qi) {
+    var qCards = (qs || []).map(function(q, localI) {
+      var qi = startIdx + localI;
       var picked = ansMap[qi];
       var isFl = !!flMap[qi];
-      var qTypeBadge = q.qType ? '<span style="display:inline-block;background:#e0f2fe;color:#0369a1;padding:1px 7px;border-radius:99px;font-size:10.8px;font-weight:800;margin-right:6px;">' + esc(q.qType) + '</span>' : '';
+      var badgeLabel = q.qType || q.domain || (q.part ? q.part.toUpperCase() : '') || '';
+      var qTypeBadge = badgeLabel ? '<span style="display:inline-block;background:#e0f2fe;color:#0369a1;padding:1px 7px;border-radius:99px;font-size:10.8px;font-weight:800;margin-right:6px;">' + esc(badgeLabel) + '</span>' : '';
       var evQuote = q.evidence_quote || '';
       var safeEv = evQuote.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
       return '<div class="g6-qcard-item" id="' + prefix + '_q_' + qi + '">' +
         '<button type="button" id="' + prefix + '_flag_' + qi + '" class="icd-flag-btn' + (isFl ? ' is-flagged' : '') + '" onclick="window.icdToggleFlag(\'' + prefix + '\',' + qi + ')">' + (isFl ? '🚩 Đã gắm cờ' : '🚩 Xem lại') + '</button>' +
         '<div class="g6-qstem-txt">' + qTypeBadge + 'Question ' + (qi + 1) + ': ' + esc(q.q) + '</div>' +
-        '<div class="g6-opt-grid">' +
+        '<div class="g6-opt-grid"' + (enableElim ? ' style="grid-template-columns:1fr;"' : '') + '>' +
           (q.opts || []).map(function(o, oi) {
             var cls = 'g6-opt-btn';
             if (graded) {
@@ -398,7 +428,14 @@
               cls += ' is-sel';
             }
             var inner = (typeof window._formatG6OptHtml === 'function') ? window._formatG6OptHtml(o, oi) : esc(o);
-            return '<button type="button" class="' + cls + '" onclick="window.' + pickFnName + '(' + qi + ',' + oi + ');window.icdMarkPaletteAnswered(\'' + prefix + '\',' + qi + ');">' + inner + '</button>';
+            var pickCall = cert
+              ? ('window.' + pickFnName + '(\'' + cert + '\',' + qi + ',' + oi + ')')
+              : ('window.' + pickFnName + '(' + qi + ',' + oi + ')');
+            var btnHtml = '<button type="button" class="' + cls + '" onclick="' + pickCall + ';window.icdMarkPaletteAnswered(\'' + prefix + '\',' + qi + ');">' + inner + '</button>';
+            if (!enableElim || !cert) return btnHtml;
+            var ek = prefix + '_' + qi + '_' + oi;
+            return '<div id="ic3_row_' + ek + '" class="ic3-opt-row' + (elimMap[ek] ? ' is-elim' : '') + '">' + btnHtml +
+              '<button type="button" class="ic3-elim-btn" title="Gạch bỏ phương án sai" onclick="window.ic3ToggleElim(\'' + cert + '\',\'' + ek + '\')">⊘</button></div>';
           }).join('') +
         '</div>' +
         (graded ? (
@@ -410,7 +447,8 @@
       '</div>';
     }).join('');
 
-    var palNums = (qs || []).map(function(q, qi) {
+    var palNums = (qs || []).map(function(q, localI) {
+      var qi = startIdx + localI;
       var isAns = ansMap[qi] !== undefined;
       var isFl = !!flMap[qi];
       return '<button type="button" id="' + prefix + '_pal_' + qi + '" class="icd-pal-num' + (isAns ? ' is-ans' : '') + (isFl ? ' is-flagged' : '') + '" onclick="window.icdScrollToQ(\'' + prefix + '\',' + qi + ')">' + (qi + 1) + (isFl ? '🚩' : '') + '</button>';
@@ -418,7 +456,7 @@
 
     return '<div class="icd-reading-wrap">' +
       '<div class="icd-mob-tabs">' +
-        '<button type="button" id="' + prefix + '_mtab_p" class="icd-mob-tab' + (mobTab === 'passage' ? ' is-active' : '') + '" onclick="window.icdSwitchMobTab(\'' + prefix + '\',\'passage\')">📖 Bài Đọc (Bút Dạ Quang)</button>' +
+        '<button type="button" id="' + prefix + '_mtab_p" class="icd-mob-tab' + (mobTab === 'passage' ? ' is-active' : '') + '" onclick="window.icdSwitchMobTab(\'' + prefix + '\',\'passage\')">📖 Đoạn Văn (Bút Dạ Quang)</button>' +
         '<button type="button" id="' + prefix + '_mtab_q" class="icd-mob-tab' + (mobTab === 'questions' ? ' is-active' : '') + '" onclick="window.icdSwitchMobTab(\'' + prefix + '\',\'questions\')">✍️ Câu Hỏi (' + (qs || []).length + ' câu)</button>' +
       '</div>' +
       '<div id="' + prefix + '_split_grid" class="icd-split-grid ' + (mobTab === 'passage' ? 'mob-show-passage' : 'mob-show-questions') + '">' +
@@ -1067,6 +1105,136 @@
     ctx.fillText('L: ' + Number(r.lBand).toFixed(1) + '  |  R: ' + Number(r.rBand).toFixed(1) + '  |  W: ' + Number(r.wBand).toFixed(1) + '  |  S: ' + Number(r.sBand).toFixed(1), 480, 385);
     ctx.fillStyle = '#94a3b8'; ctx.font = '20px sans-serif';
     ctx.fillText('Ngày cấp: ' + new Date().toLocaleDateString('vi-VN') + ' • LuyenTiengAnh365.com', 480, 475);
+    cb(c.toDataURL('image/png'));
+  }
+
+  window.icdSelectToeicDictIdx = function(i) {
+    window.icdState.toeicDictIdx = Number(i) || 0;
+    if (typeof window._renderIntl3Certs === 'function') window._renderIntl3Certs();
+  };
+
+  window.icdRenderToeicDictationPanel = function(drills, lvlLabel) {
+    injectCdStyles();
+    var list = Array.isArray(drills) ? drills : [];
+    if (!list.length) return '<div style="padding:12px;">Chưa có bài Dictation TOEIC cho chặng này.</div>';
+    var idx = (window.icdState.toeicDictIdx || 0) % list.length;
+    var dr = list[idx];
+    var curAcc = window.ltaIeltsAccent || 'en-US';
+    var accOpts = [['en-US', 'US'], ['en-GB', 'UK'], ['en-AU', 'AU'], ['en-CA', 'CA']];
+    var bar = '<div class="icd-compact-bar" id="icd-toeic-dict-bar">' +
+      '<div class="icd-compact-left">' +
+        '<span style="display:inline-flex;align-items:center;font-size:12px;font-weight:900;color:#0369a1;white-space:nowrap;">' + SVG_PEN + 'TOEIC Dictation:</span>' +
+        '<select id="icd-toeic-dict-select" class="icd-compact-sel" onchange="window.icdSelectToeicDictIdx(this.value)">' +
+          list.map(function(d, i) { return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + esc(d.title) + '</option>'; }).join('') +
+        '</select>' +
+      '</div>' +
+      '<div class="icd-compact-acc">' +
+        '<span style="display:inline-flex;align-items:center;font-size:11.6px;font-weight:800;color:#0369a1;white-space:nowrap;">' + SVG_VOICE + '4 Giọng:</span>' +
+        accOpts.map(function(o) {
+          return '<button type="button" class="icd-acc-btn' + (curAcc === o[0] ? ' is-active' : '') + '" data-acc="' + o[0] + '" onclick="window.icdSetAccent(\'' + o[0] + '\')"><span class="icd-acc-tag">' + o[1] + '</span></button>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+    var lines = (dr.lines || []).map(function(ln, i) {
+      var safeTxt = String(ln.text || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      var savedVal = window.icdState.dictInputs[dr.id + '_' + i] || '';
+      var savedRes = window.icdState.dictResults[dr.id + '_' + i] || '';
+      return '<div class="icd-dict-card">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+          '<strong class="icd-dict-hint-title" style="font-size:13px;color:#0369a1;">🎧 Câu ' + (i + 1) + '/5 — ' + esc(ln.hint) + '</strong>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:5px;">' +
+            '<button type="button" onclick="window.icdSpeakText(\'' + safeTxt + '\',0.94)" style="background:#0ea5e9;color:#fff;border:none;border-bottom:3px solid #0369a1;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11.8px;cursor:pointer;">▶️ Nghe chuẩn</button>' +
+            '<button type="button" onclick="window.icdSpeakText(\'' + safeTxt + '\',0.74)" style="background:#f59e0b;color:#fff;border:none;border-bottom:3px solid #b45309;padding:5px 10px;border-radius:8px;font-weight:800;font-size:11.8px;cursor:pointer;">🐢 Chậm 0.74x</button>' +
+            '<button type="button" onclick="if(window.speechSynthesis)window.speechSynthesis.cancel();" style="background:#e2e8f0;color:#334155;border:none;padding:5px 8px;border-radius:8px;font-weight:800;font-size:11.8px;cursor:pointer;">⏹️</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+          '<input id="icd-dict-inp-' + dr.id + '-' + i + '" type="text" value="' + esc(savedVal) + '" placeholder="Gõ chính xác câu TOEIC em vừa nghe (chỉ hiện đáp án sau khi bấm Kiểm Tra)..." style="flex:1;min-width:220px;padding:8px 10px;border:1.5px solid #7dd3fc;border-radius:9px;font-family:\'Lexend\',sans-serif;font-size:13.2px;" />' +
+          '<button type="button" class="icd-dict-check-btn" onclick="window.icdCheckDictLine(\'' + dr.id + '\',' + i + ',\'' + safeTxt + '\')" style="background:#16a34a;color:#fff;border:none;border-bottom:3px solid #15803d;padding:8px 13px;border-radius:9px;font-weight:800;font-size:12.2px;cursor:pointer;">✅ Kiểm Tra Chính Tả</button>' +
+        '</div>' +
+        '<div id="icd-dict-res-' + dr.id + '-' + i + '" style="display:' + (savedRes ? 'block' : 'none') + ';margin-top:7px;padding:8px 10px;background:#f8fafc;border-radius:9px;border:1px solid #cbd5e1;">' + savedRes + '</div>' +
+      '</div>';
+    }).join('');
+    return '<div>' + bar + '<div style="font-size:13.2px;font-weight:800;color:#0369a1;margin-bottom:8px;">✍️ [' + esc(dr.id) + '] ' + esc(dr.title) + ' (' + esc(lvlLabel) + ')</div>' + lines + '</div>';
+  };
+
+  // ==================== 4D. UNIVERSAL INTERNATIONAL CERTIFICATE PNG (SAT / VSTEP / TOEIC) ====================
+  window.icdRenderCertCertificateCard = function(cert, res) {
+    if (!res) return '';
+    injectCdStyles();
+    var stuName = 'HỌC VIÊN XUẤT SẮC';
+    try {
+      var prof = JSON.parse(localStorage.getItem('fb_cur_profile_cache') || 'null');
+      if (prof && prof.displayName) stuName = prof.displayName;
+    } catch (e) {}
+    var dateStr = new Date().toLocaleDateString('vi-VN');
+    var heading = cert === 'sat' ? '📝 DIGITAL SAT (RW) MOCK CERTIFICATE' : (cert === 'vstep' ? '🎓 VSTEP 6-LEVEL PREDICTION CERTIFICATE' : '💼 TOEIC SCORE PREDICTION CERTIFICATE');
+    var subDesc = cert === 'sat' ? 'Chứng nhận dự đoán điểm Digital SAT Reading & Writing (2 Modules chuẩn Bluebook):' : (cert === 'vstep' ? 'Chứng nhận dự đoán bậc năng lực ngoại ngữ VSTEP chuẩn Bộ GD&ĐT:' : 'Chứng nhận dự đoán điểm TOEIC Format Mới (tách 2 cột Listening & Reading):');
+    var boxes = (res.certBoxes || []).map(function(b) {
+      return '<div class="icd-cert-sc"><div style="font-size:10.5px;color:#cbd5e1;font-weight:800;">' + esc(b[0]) + '</div><div style="font-size:19px;font-weight:900;color:' + (b[2] || '#38bdf8') + ';">' + esc(b[1]) + '</div></div>';
+    }).join('');
+    return '<div id="icd-cert-wrap-' + cert + '" style="margin-top:10px;">' +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-bottom:8px;">' +
+        '<input id="icd-cert-name-inp-' + cert + '" type="text" value="' + esc(stuName) + '" oninput="var e=document.getElementById(\'icd-cert-name-disp-' + cert + '\');if(e)e.textContent=(this.value||\'HỌC VIÊN XUẤT SẮC\').toUpperCase();" placeholder="Nhập họ tên in trên chứng nhận..." style="padding:7px 11px;border:1.5px solid #f59e0b;border-radius:9px;font-weight:800;font-size:13px;min-width:220px;" />' +
+        '<button type="button" id="icd-download-cert-btn-' + cert + '" class="i3-cta-btn is-amber" onclick="window.icdDownloadCertPng(\'' + cert + '\')">🏅 Tải Chứng Nhận Điểm Số (PNG)</button>' +
+      '</div>' +
+      '<div id="icd-cert-card-' + cert + '" style="background:linear-gradient(150deg,#0f172a 0%,#1e3a8a 48%,#0f172a 100%);color:#f8fafc;border:4px solid #facc15;border-radius:18px;padding:20px 18px;max-width:660px;margin:0 auto;box-sizing:border-box;box-shadow:0 14px 34px rgba(15,23,42,0.34);">' +
+        '<div class="icd-cert-inner">' +
+          '<div style="font-size:11.2px;font-weight:900;color:#fde047;letter-spacing:2px;text-transform:uppercase;">LUYENTIENGANH365.COM • INTERNATIONAL EXAM ARENA</div>' +
+          '<div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:20px;font-weight:900;color:#ffffff;margin:6px 0 4px;">' + heading + '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;">' + subDesc + '</div>' +
+          '<div id="icd-cert-name-disp-' + cert + '" style="font-family:\'Plus Jakarta Sans\',sans-serif;font-size:23px;font-weight:900;color:#fde047;margin:8px 0 6px;">' + esc(stuName.toUpperCase()) + '</div>' +
+          '<div style="display:inline-block;background:linear-gradient(135deg,#f59e0b,#eab308);color:#0f172a;padding:6px 20px;border-radius:99px;font-weight:900;font-size:17.5px;">' + esc(res.badgeBig || res.title) + '</div>' +
+          '<div class="icd-cert-scores" style="grid-template-columns:repeat(' + Math.max(2, (res.certBoxes || []).length) + ',minmax(0,1fr));">' + boxes + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;margin-top:10px;border-top:1px solid rgba(255,255,255,0.18);padding-top:8px;">' +
+            '<span>📅 Ngày cấp: ' + esc(dateStr) + '</span>' +
+            '<span>🌐 LuyenTiengAnh365.com • Zalo: 0961.79.28.48</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="icd-cert-status-' + cert + '" style="text-align:center;font-size:12px;font-weight:800;color:#15803d;margin-top:6px;"></div>' +
+    '</div>';
+  };
+
+  window.icdDownloadCertPng = function(cert) {
+    var card = document.getElementById('icd-cert-card-' + cert);
+    var stEl = document.getElementById('icd-cert-status-' + cert);
+    if (!card) return;
+    if (stEl) stEl.textContent = '⏳ Đang xuất thẻ Chứng Nhận Điểm Số ' + cert.toUpperCase() + ' (PNG)...';
+    function done(url) {
+      var a = document.createElement('a');
+      a.download = cert.toUpperCase() + '_Certificate_LuyenTiengAnh365.png';
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window._icdLastCertPng = url;
+      if (stEl) stEl.textContent = '✅ Đã tải thành công thẻ Chứng Nhận ' + cert.toUpperCase() + ' (PNG)!';
+    }
+    ensureHtml2Canvas(function(ok) {
+      if (ok && typeof window.html2canvas === 'function') {
+        window.html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#0f172a' }).then(function(cv) {
+          done(cv.toDataURL('image/png'));
+        }).catch(function() { fallbackCertGeneric(cert, done); });
+      } else {
+        fallbackCertGeneric(cert, done);
+      }
+    });
+  };
+
+  function fallbackCertGeneric(cert, cb) {
+    var c = document.createElement('canvas'); c.width = 960; c.height = 540;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 960, 540);
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 10; ctx.strokeRect(18, 18, 924, 504);
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('LUYENTIENGANH365.COM — ' + cert.toUpperCase() + ' MOCK CERTIFICATE', 480, 95);
+    var nm = (document.getElementById('icd-cert-name-disp-' + cert) || {}).textContent || 'HỌC VIÊN XUẤT SẮC';
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(nm, 480, 210);
+    var mr = (window.ic3State && window.ic3State[cert] && window.ic3State[cert].mockResult) || { title: cert.toUpperCase() + ' CERTIFIED' };
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(mr.title || '', 480, 310);
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(mr.sub || '', 480, 385);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '20px sans-serif'; ctx.fillText('Ngày cấp: ' + new Date().toLocaleDateString('vi-VN') + ' • LuyenTiengAnh365.com', 480, 465);
     cb(c.toDataURL('image/png'));
   }
 

@@ -597,9 +597,10 @@
       var gLbl = String(r.grade) === '10' ? 'Vào 10' : ('Lớp ' + esc(r.grade || '6'));
       var cls = r.className ? (' • ' + esc(r.className)) : '';
       var rowBg = isMe ? 'background:#dcfce7;font-weight:900;' : (idx < 3 ? 'background:#fefce8;' : '');
+      var rankBadgeHtml = (typeof window.ltaRenderRankPill === 'function') ? window.ltaRenderRankPill(r.xp || 0, true) : '';
       return '<tr style="' + rowBg + '">' +
         '<td style="text-align:center;font-weight:900;font-size:' + (idx < 3 ? '17px' : '13px') + ';">' + rank + '</td>' +
-        '<td><div style="font-weight:800;color:' + (isMe ? '#15803d' : '#0f172a') + ';">' + esc(r.displayName || r.username) + (isMe ? ' ⭐' : '') + '</div>' +
+        '<td><div style="font-weight:800;color:' + (isMe ? '#15803d' : '#0f172a') + ';display:flex;flex-wrap:wrap;align-items:center;gap:2px;"><span>' + esc(r.displayName || r.username) + (isMe ? ' ⭐' : '') + '</span>' + rankBadgeHtml + '</div>' +
         '<div style="font-size:11px;color:#64748b;">@' + esc(r.username) + '</div></td>' +
         '<td style="text-align:center;font-size:12px;font-weight:700;">' + gLbl + cls + '</td>' +
         '<td style="text-align:center;font-size:12.5px;font-weight:800;color:#ea580c;">🔥 ' + Number(r.streak || 0) + '</td>' +
@@ -775,7 +776,7 @@
       var gLbl = String(prof.grade) === '10' ? 'Ôn Thi Vào 10' : ('Lớp ' + esc(prof.grade || '6'));
       body.innerHTML = cfgWarn +
         '<div style="background:#f0f9ff;border:2px solid #7dd3fc;border-radius:14px;padding:12px;margin-bottom:12px;">' +
-          '<div style="font-size:16px;font-weight:900;color:#0369a1;">👤 ' + esc(prof.displayName || curUser) + '</div>' +
+          '<div style="font-size:16px;font-weight:900;color:#0369a1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;"><span>👤 ' + esc(prof.displayName || curUser) + '</span>' + (typeof window.ltaRenderRankPill === 'function' ? window.ltaRenderRankPill(lp.xp, false) : '') + '</div>' +
           '<div style="font-size:12.5px;font-weight:700;color:#475569;margin:3px 0;">@' + esc(curUser) + ' • ' + gLbl + (prof.className ? (' • ' + esc(prof.className)) : '') + '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px;font-weight:800;">' +
             '<span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:99px;">⭐ ' + lp.xp + ' XP</span>' +

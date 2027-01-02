@@ -1,7 +1,7 @@
 {
-  "name": "LuyenTiengAnh365 - Luyện Thi Tiếng Anh & AI",
+  "name": "LuyenTiengAnh365 - Luyện Thi Tiếng Anh Lớp 6–12, Tốt Nghiệp THPT & IELTS, SAT, VSTEP, TOEIC",
   "short_name": "LuyenTiengAnh365",
-  "description": "Nền tảng học và luyện đề tiếng Anh chuẩn GDPT 2018 (Lớp 6–9 & Ôn Thi Vào 10), Luyện nói AI, Mini-game 3D và Bảng vàng đua top.",
+  "description": "Hệ sinh thái học và luyện thi tiếng Anh chuẩn GDPT 2018 & Quốc tế gồm 13 khối/chuyên mục: Lớp 6–9, Ôn Thi Vào 10, Lớp 10–12, Luyện Thi Tốt Nghiệp THPT, IELTS, Digital SAT, VSTEP (B1–B2–C1), TOEIC, Truyện Song Ngữ và Thách Đấu 1v1.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,6 +9,7 @@
   "background_color": "#f8fafc",
   "theme_color": "#0284c7",
   "lang": "vi",
+  "categories": ["education", "books", "productivity"],
   "icons": [
     {
       "src": "/icon-192.png",
