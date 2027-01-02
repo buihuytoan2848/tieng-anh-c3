@@ -260,7 +260,10 @@
       '.lta-rib-btn.is-sky { background:linear-gradient(180deg,#8b5cf6,#7c3aed); border-bottom:3px solid #5b21b6; color:#ffffff; box-shadow:0 3px 10px rgba(124,58,237,0.26); }',
       '.lta-rib-btn.is-sky:hover { background:linear-gradient(180deg,#7c3aed,#6d28d9); }',
       '.lta-dq-drawer { position:relative; z-index:65; margin-top:7px; background:#ffffff; border:2px solid #38bdf8; border-bottom:4px solid #0284c7; border-radius:14px; padding:11px 13px; box-shadow:0 12px 26px rgba(2,132,199,0.18); animation:ltaDropIn .16s ease-out; }',
-      'html body #thcs-v3-footer { padding:16px 12px !important; margin-top:16px !important; position:relative; z-index:10; }',
+      'html, html body { padding-bottom:0 !important; margin-bottom:0 !important; }',
+      'html body main, html body .wrap { padding-bottom:0 !important; margin-bottom:0 !important; }',
+      'html body #thcs-v3-footer { display:flex !important; flex-wrap:wrap !important; justify-content:center !important; align-items:center !important; gap:6px 14px !important; padding:6px 16px !important; margin:8px 0 0 0 !important; font-size:12.5px !important; line-height:1.25 !important; border-top:2px solid #38bdf8 !important; box-sizing:border-box !important; position:relative; z-index:10; }',
+      '@media (max-width:600px) { html body #thcs-v3-footer { padding:5px 8px !important; gap:4px 8px !important; font-size:11.2px !important; } html body #thcs-v3-footer .lta-ft-sep { display:none !important; } html body #thcs-v3-footer .lta-ft-pill { padding:1.5px 7px !important; font-size:11px !important; } }',
       '.lta-card { background:#fff; border:2px solid #e2e8f0; border-bottom:4px solid #cbd5e1; border-radius:15px; padding:11px 13px; }',
       'body.edtech-dark .lta-compact-ribbon { background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); border-color:#38bdf8; border-bottom-color:#0284c7; box-shadow:0 0 14px rgba(56,189,248,0.18); }',
       'body.edtech-dark .lta-rib-pill.is-quest { background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe; }',
@@ -276,11 +279,11 @@
       '.lta-t3-chip { display:inline-flex; align-items:center; gap:4px; background:#fefce8; border:1.5px solid #fde047; color:#713f12; padding:3px 8px; border-radius:99px; font-size:11.8px; font-weight:800; }',
       'body.edtech-dark .lta-t3-chip { background:rgba(234,179,8,0.18); color:#fef08a; border-color:#ca8a04; }',
       /* Slim 1-Line Footer Ecosystem Card + Automatic Focus View during Exams */
-      'html body #seo-guide-box { max-width:1120px !important; margin:6px auto 12px !important; padding:8px 14px !important; border-radius:12px !important; border:1.5px solid #bae6fd !important; border-bottom:3px solid #0284c7 !important; background:linear-gradient(90deg,#f8fafc 0%,#f0f9ff 100%) !important; box-shadow:0 3px 10px rgba(2,132,199,0.08) !important; box-sizing:border-box !important; }',
+      'html body #seo-guide-box { max-width:1120px !important; margin:6px auto 6px !important; padding:7px 14px !important; border-radius:12px !important; border:1.5px solid #bae6fd !important; border-bottom:3px solid #0284c7 !important; background:linear-gradient(90deg,#f8fafc 0%,#f0f9ff 100%) !important; box-shadow:0 3px 10px rgba(2,132,199,0.08) !important; box-sizing:border-box !important; }',
       'html body #seo-guide-box p.lta-eco-line { margin:0 !important; font-size:12.2px !important; line-height:1.45 !important; color:#334155 !important; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }',
       'body.edtech-dark #seo-guide-box { background:linear-gradient(90deg,#0f172a 0%,#1e293b 100%) !important; border-color:#38bdf8 !important; }',
       'body.edtech-dark #seo-guide-box p.lta-eco-line { color:#cbd5e1 !important; }',
-      'body.lta-focus-exam #seo-guide-box { display:none !important; }',
+      'body.lta-focus-exam #seo-guide-box, body.lta-focus-exam #thcs-v3-footer { display:none !important; }',
       /* Purple 3D PWA Button on Toolbar + Compact On-Demand Sheet (NO auto-banner on load!) */
       '#lta-btn-pwa { display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:6px 11px; border-radius:11px; border:2px solid #818cf8; border-bottom:4px solid #3730a3; background:linear-gradient(135deg,#6366f1 0%,#4f46e5 100%); color:#ffffff !important; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; font-family:"Plus Jakarta Sans","Lexend",sans-serif; text-shadow:none; transition:transform .1s; box-shadow:0 3px 10px rgba(79,70,229,0.28); }',
       '#lta-btn-pwa:active { transform:translateY(2px); border-bottom-width:2px; }',
@@ -477,8 +480,8 @@
     var tab = String(window.curG6Tab || '');
     var isFocus = false;
 
-    // 1. Standard Exam Tab (Grades 6-12, Vào 10, THPT, SAT, VSTEP, TOEIC)
-    if (tab === 'exam') isFocus = true;
+    // 1. Standard Exam (Tab 2), Vocab/Flashcard Games (Tab 3), or Speaking AI (Tab 4) across Grades 6-12 & Vào 10
+    if (tab === '2' || tab === '3' || tab === '4' || tab === 'exam' || tab === 'speak' || tab === 'vocab' || tab === 'fc' || tab === 'flashcard') isFocus = true;
 
     // 2. Ôn Thi Vào 10 active mock exam
     if (!isFocus && g === '10' && window.g10T3State && window.g10T3State.examActive) isFocus = true;
@@ -490,26 +493,30 @@
       }
     }
 
-    // 4. IELTS Reading / Listening / Level-Up / Placement / Cambridge / Infinite
+    // 4. IELTS Reading Split-Screen / Listening / Speaking AI / Writing / Level-Up / Placement / Cambridge / Infinite
     if (!isFocus && g === 'ielts' && window.ielts3State) {
       var st = window.ielts3State;
       if (st.activePane === 'tier1' && st.plActive) isFocus = true;
-      else if (st.activePane === 'tier3' && (st.t3Tool === 'cambridge' || st.t3Tool === 'infinite')) isFocus = true;
-      else if (st.activePane === 'tier2' && (st.activeSkill === 'listening' || st.activeSkill === 'reading' || st.activeSkill === 'levelup')) isFocus = true;
+      else if (st.activePane === 'tier3' && (st.t3Tool === 'cambridge' || st.t3Tool === 'infinite' || st.t3Tool === 'mistakes')) isFocus = true;
+      else if (st.activePane === 'tier2' && (st.activeSkill === 'listening' || st.activeSkill === 'reading' || st.activeSkill === 'speaking' || st.activeSkill === 'writing' || st.activeSkill === 'levelup')) isFocus = true;
     }
 
-    // 4b. SAT / VSTEP / TOEIC 3-Tier Engine Focus View
+    // 4b. SAT / VSTEP / TOEIC 3-Tier Engine Focus View (Reading Split-Screen, Speaking AI, Writing, Listening, Mocks)
     if (!isFocus && (g === 'sat' || g === 'vstep' || g === 'toeic') && window.ic3State && window.ic3State[g]) {
       var cst = window.ic3State[g];
       if (cst.activePane === 'tier1' && cst.plActive) isFocus = true;
-      else if (cst.activePane === 'tier3' && (cst.t3Tool === 'mock' || cst.t3Tool === 'infinite')) isFocus = true;
-      else if (cst.activePane === 'tier2' && (g === 'sat' || g === 'toeic' || cst.activeSkill === 'listening' || cst.activeSkill === 'reading')) isFocus = true;
+      else if (cst.activePane === 'tier3' && (cst.t3Tool === 'mock' || cst.t3Tool === 'infinite' || cst.t3Tool === 'mistakes')) isFocus = true;
+      else if (cst.activePane === 'tier2') isFocus = true;
     }
 
-    // 5. SAT / VSTEP / TOEIC or any visible stage body containing live exam banner / MCQ cards
+    // 5. Split-Screen Reading, Exam Banner, Speaking AI, or Flashcard/Vocab Practice VISIBLE on stage
     if (!isFocus) {
+      var actEl = document.querySelector('.icd-split-grid, #g6-spk-box, .g6-fc-card');
+      if (actEl && actEl.offsetParent !== null) {
+        isFocus = true;
+      }
       var sb = document.getElementById('g6-stage-body');
-      if (sb && sb.style.display !== 'none' && sb.querySelector('.g6-exam-banner, .g6-qcard-item')) {
+      if (!isFocus && sb && sb.style.display !== 'none' && sb.querySelector('.g6-exam-banner, .g6-qcard-item')) {
         isFocus = true;
       }
     }

@@ -462,7 +462,7 @@
       '<div id="' + prefix + '_split_grid" class="icd-split-grid ' + (mobTab === 'passage' ? 'mob-show-passage' : 'mob-show-questions') + '">' +
         '<div id="' + prefix + '_read_col" class="icd-read-col">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding-bottom:8px;margin-bottom:9px;border-bottom:1.5px dashed #fcd34d;">' +
-            '<strong style="font-size:13.5px;color:#92400e;">📖 ' + esc(title) + '</strong>' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><strong style="font-size:13.5px;color:#92400e;">📖 ' + esc(title) + '</strong>' + (opts && opts.titleBadgeHtml ? opts.titleBadgeHtml : '') + '</div>' +
             '<div style="display:flex;gap:5px;align-items:center;">' +
               '<span style="font-size:11px;font-weight:700;color:#b45309;display:inline-flex;align-items:center;">' + SVG_HL + 'Bôi đen chữ để tô vàng</span>' +
               '<button type="button" onclick="window.icdClearAllHighlights(\'' + prefix + '\')" style="display:inline-flex;align-items:center;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:3px 7px;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">' + SVG_ERASE + 'Xóa tô màu</button>' +

@@ -1252,6 +1252,15 @@
         '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">' + vocStrip + '</div>' +
         spBody;
     } else if (st.activeSkill === 'writing' && bank) {
+      var wUse80 = window.icpState && window.icpState.wMode === 'bank80';
+      var modeToggle =
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">' +
+          '<button type="button" id="icp-t2-wmode-80" class="g10-set-btn' + (wUse80 ? ' is-active' : '') + '" onclick="if(window.icpState)window.icpState.wMode=\'bank80\';window._renderIelts3Tier();">📚 Kho 80 Đề Writing Chuẩn Cambridge (40 T1 + 40 T2 • 2-Way AI)</button>' +
+          '<button type="button" id="icp-t2-wmode-band" class="g10-set-btn' + (!wUse80 ? ' is-active' : '') + '" onclick="if(window.icpState)window.icpState.wMode=\'band\';window._renderIelts3Tier();">✍️ 5 Đề Riêng Mốc ' + esc(curBand.short) + '</button>' +
+        '</div>';
+      if (wUse80 && typeof window.icpRenderWriting80Panel === 'function') {
+        skillBody = modeToggle + window.icpRenderWriting80Panel();
+      } else {
       var wDrills = bank.writing || [];
       var wi = (st.t2DrillIdx.writing || 0) % Math.max(1, wDrills.length);
       var wDr = wDrills[wi];
@@ -1259,7 +1268,7 @@
       var editorShell = (typeof window.ltaBuildWritingEditorShell === 'function')
         ? window.ltaBuildWritingEditorShell('ielts', wDr)
         : '';
-      skillBody =
+      skillBody = modeToggle +
         renderDrillBar(wDrills, wi, doneMap, 'Writing Lab (' + curBand.short + ')') +
         '<div class="lta-wlab-box" id="ielts-writing-lab">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
@@ -1282,6 +1291,7 @@
           '</div></div>' +
           '<details style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 11px;"><summary style="font-weight:900;color:#1d4ed8;cursor:pointer;font-size:13.4px;">📖 Xem Bài Mẫu Đạt Chuẩn ' + esc(curBand.short) + '</summary><div style="margin-top:8px;font-size:13.4px;line-height:1.7;white-space:pre-line;color:#0f172a;">' + esc(wDr.model || wDr.model_essay || '') + '</div></details>' +
         '</div>';
+      }
     } else if (st.activeSkill === 'freewrite') {
       skillBody = (typeof window.ltaRenderFreeWritingHtml === 'function')
         ? window.ltaRenderFreeWritingHtml('fwa_ielts', 'IELTS Writing Practice — ' + curBand.short)
@@ -1325,10 +1335,10 @@
         '</div>' +
       '</div>' +
       '<div class="i3-t3-grid">' +
-        '<button type="button" class="i3-tool-card t-cam' + (isT3 && st.t3Tool === 'cambridge' ? ' is-active' : '') + '" data-t3="cambridge" onclick="window.ieltsOpenT3Tool(\'cambridge\')">' +
+        '<button type="button" class="i3-tool-card t-cam' + (isT3 && (st.t3Tool === 'cambridge' || st.t3Tool === 'writing80') ? ' is-active' : '') + '" data-t3="cambridge" onclick="window.ieltsOpenT3Tool(\'cambridge\')">' +
           '<span class="i3-tool-ico">🎯</span>' +
-          '<span class="i3-tool-title">Thi Thử Full 4 Kỹ Năng (Chuẩn Cambridge)</span>' +
-          '<span class="i3-tool-sub">10 bộ đề tổng hợp • Quy đổi từng kỹ năng &amp; Overall Band 4.0–9.0 + PDF</span>' +
+          '<span class="i3-tool-title">20 Bộ Đề Chuẩn Cambridge (Cam 01 → 20)</span>' +
+          '<span class="i3-tool-sub">1.600 câu (40L + 40R) • Lọc 10 Chủ đề • Split-Screen • 80 Đề Writing</span>' +
         '</button>' +
         '<button type="button" class="i3-tool-card t-inf' + (isT3 && st.t3Tool === 'infinite' ? ' is-active' : '') + '" data-t3="infinite" onclick="window.ieltsOpenT3Tool(\'infinite\')">' +
           '<span class="i3-tool-ico">🎲</span>' +
@@ -1337,8 +1347,8 @@
         '</button>' +
         '<button type="button" class="i3-tool-card t-trp' + (isT3 && st.t3Tool === 'traps' ? ' is-active' : '') + '" data-t3="traps" onclick="window.ieltsOpenT3Tool(\'traps\')">' +
           '<span class="i3-tool-ico">💡</span>' +
-          '<span class="i3-tool-title">Bí Kíp &amp; Mẹo Tránh Bẫy Hay Sai</span>' +
-          '<span class="i3-tool-sub">T/F/NG, Matching Headings, Paraphrase &amp; Collocations ăn điểm</span>' +
+          '<span class="i3-tool-title">25 Bí Kíp Tránh Bẫy &amp; 200 Paraphrase</span>' +
+          '<span class="i3-tool-sub">25 Chiến thuật Cambridge 1–20 + Kho 200 từ Band 8.0+ &amp; Mini-Test 3p</span>' +
         '</button>' +
         '<button type="button" class="i3-tool-card t-mb' + (isT3 && st.t3Tool === 'mistakes' ? ' is-active' : '') + '" data-t3="mistakes" onclick="window.ieltsOpenT3Tool(\'mistakes\')">' +
           '<span class="i3-tool-ico">📕</span>' +
@@ -1354,59 +1364,19 @@
     var uid = getCurUid();
     var panelHtml = '';
     if (st.t3Tool === 'cambridge') {
-      var mocks = im.mocks || [];
-      var mk = mocks[st.camIdx] || mocks[0];
-      var qs = (mk.questions || []).map(function(q) {
-        var qc = Object.assign({}, q);
-        if (String(q.sec || '').indexOf('listen') !== -1 && !qc.audioScript && mk.listening && mk.listening.script) {
-          qc.audioScript = mk.listening.script;
-        }
-        return qc;
-      });
-      var bandOpts = function(cur) {
-        return [4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0].map(function(v) {
-          return '<option value="' + v + '"' + (Number(cur) === v ? ' selected' : '') + '>Band ' + v.toFixed(1) + '</option>';
-        }).join('');
-      };
-      var resHtml = '';
-      if (st.camGraded && st.camLastResult) {
-        var r = st.camLastResult;
-        resHtml =
-          '<div id="ielts-cam-result" class="i3-panel" style="border-color:#0ea5e9;background:linear-gradient(135deg,#f0f9ff,#ecfdf5);margin-bottom:10px;">' +
-            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-              '<strong style="font-size:15px;color:#0369a1;">🏆 PHIẾU ĐIỂM THI THỬ FULL 4 KỸ NĂNG CHUẨN CAMBRIDGE</strong>' +
-              '<span style="background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;padding:5px 14px;border-radius:99px;font-weight:900;font-size:15px;">🌍 Overall Band: ' + r.overall.toFixed(1) + ' / 9.0</span>' +
-            '</div>' +
-            '<div class="i3-diag-grid">' +
-              '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">🎧 LISTENING</div><div style="font-size:19px;font-weight:900;color:#0284c7;">' + r.lBand.toFixed(1) + '</div><div style="font-size:11px;">' + r.lOk + '/' + r.lTot + ' câu</div></div>' +
-              '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">📖 READING</div><div style="font-size:19px;font-weight:900;color:#059669;">' + r.rBand.toFixed(1) + '</div><div style="font-size:11px;">' + r.rOk + '/' + r.rTot + ' câu</div></div>' +
-              '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">🎤 SPEAKING</div><div style="font-size:19px;font-weight:900;color:#7c3aed;">' + r.sBand.toFixed(1) + '</div><div style="font-size:11px;">3 Parts AI</div></div>' +
-              '<div class="i3-diag-stat"><div style="font-size:11px;font-weight:800;color:#64748b;">✍️ WRITING</div><div style="font-size:19px;font-weight:900;color:#d97706;">' + r.wBand.toFixed(1) + '</div><div style="font-size:11px;">Task 1 &amp; 2</div></div>' +
-            '</div>' +
-            '<button type="button" class="i3-cta-btn" onclick="if(typeof window.openG6PdfReport===\'function\')window.openG6PdfReport(\'exam\',null,\'🌍 PHIẾU ĐIỂM IELTS CAMBRIDGE FULL 4 KỸ NĂNG\');">📕 Xuất Phiếu Điểm IELTS PDF 1 Chạm</button>' +
-            (typeof window.icdRenderCertificateCard === 'function' ? window.icdRenderCertificateCard(r) : '') +
-          '</div>';
+      if (typeof window.icpRenderCam20Panel === 'function') {
+        panelHtml = window.icpRenderCam20Panel();
+      } else {
+        panelHtml = '<div id="ielts-t3-panel">Đang tải 20 Bộ Đề Cambridge...</div>';
       }
-      panelHtml =
-        '<div id="ielts-t3-panel">' +
-          '<div class="g6-exam-banner">' +
-            '<strong class="g6-exam-banner-title">🎯 Thi Thử Full 4 Kỹ Năng Chuẩn Cambridge (Listening • Reading • Speaking • Writing)</strong>' +
-            '<span id="ielts-cam-timer" style="background:#fef3c7;border:2px solid #f59e0b;color:#92400e;padding:4px 11px;border-radius:10px;font-weight:900;">⏱️ ' + fmtMMSS(st.camSecLeft) + '</span>' +
-          '</div>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
-            mocks.map(function(m, i) {
-              return '<button type="button" class="g10-set-btn' + (i === st.camIdx ? ' is-active' : '') + '" onclick="window.ieltsSelectCamIdx(' + i + ')">Cambridge Test ' + (i < 9 ? '0' : '') + (i + 1) + '</button>';
-            }).join('') +
-          '</div>' +
-          (typeof window.icdRenderAccentBar === 'function' ? window.icdRenderAccentBar() : '') +
-          resHtml +
-          renderMcqList(qs, st.camAns, st.camGraded, 'ieltsPickCam', 'ielts_cam') +
-          '<div style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:12px;padding:10px 12px;margin:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">' +
-            '<div><b style="font-size:12.8px;color:#5b21b6;">🎤 Speaking (Part 1–3) Band tự đánh giá / AI:</b><br/><select onchange="window.ielts3State.camSpkBand=Number(this.value)" style="margin-top:5px;padding:6px 10px;border-radius:8px;border:1.5px solid #a78bfa;font-weight:800;width:100%;">' + bandOpts(st.camSpkBand) + '</select></div>' +
-            '<div><b style="font-size:12.8px;color:#b45309;">✍️ Writing (Task 1 &amp; 2) Band Rubric:</b><br/><select onchange="window.ielts3State.camWrtBand=Number(this.value)" style="margin-top:5px;padding:6px 10px;border-radius:8px;border:1.5px solid #f59e0b;font-weight:800;width:100%;">' + bandOpts(st.camWrtBand) + '</select></div>' +
-          '</div>' +
-          '<button type="button" id="ielts-cam-grade-btn" class="i3-cta-btn is-green" onclick="window.ieltsGradeCam()">✅ Nộp Bài &amp; Quy Đổi Overall Band 4.0–9.0</button>' +
-        '</div>';
+    } else if (st.t3Tool === 'writing80') {
+      panelHtml = '<div id="ielts-t3-panel">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:9px;">' +
+          '<strong style="font-size:15px;color:#b45309;">✍️ Kho 80 Đề Writing Chuẩn Cambridge (40 Task 1 + 40 Task 2 • Liên Kết 2 Chiều)</strong>' +
+          '<button type="button" class="g10-set-btn" onclick="window.ieltsOpenT3Tool(\'cambridge\')">⬅️ Quay lại 20 Đề Cambridge</button>' +
+        '</div>' +
+        (typeof window.icpRenderWriting80Panel === 'function' ? window.icpRenderWriting80Panel() : '') +
+      '</div>';
     } else if (st.t3Tool === 'infinite') {
       var iqs = st.infQs || [];
       var iok = iqs.filter(function(q, i) { return st.infAns[i] === q.ans; }).length;
@@ -1428,32 +1398,9 @@
           '</div>' +
         '</div>';
     } else if (st.t3Tool === 'traps') {
-      var guides = im.trap_guides || [];
-      panelHtml =
-        '<div id="ielts-t3-panel">' +
-          '<div style="font-family:\'Plus Jakarta Sans\',sans-serif;font-weight:800;font-size:15px;color:#b45309;margin-bottom:10px;">💡 Cẩm Nang Bí Kíp &amp; Mẹo Tránh Bẫy IELTS Kinh Điển (Band 6.5 → 9.0)</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;">' +
-            guides.map(function(g) {
-              var body = '';
-              if (Array.isArray(g.rules)) {
-                body += '<ul style="margin:6px 0 0 17px;padding:0;font-size:12.6px;line-height:1.58;">' + g.rules.map(function(r) { return '<li style="margin:4px 0;">' + esc(r) + '</li>'; }).join('') + '</ul>';
-              }
-              if (Array.isArray(g.pairs)) {
-                body += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px;font-size:11.8px;">' +
-                  g.pairs.map(function(pr) { return '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:7px;padding:4px 7px;"><b>' + esc(pr[0]) + '</b> ↔ <span style="color:#0369a1;">' + esc(pr[1]) + '</span></div>'; }).join('') +
-                '</div>';
-              }
-              if (g.example) {
-                body += '<div style="margin-top:7px;background:#fefce8;border-left:3.5px solid #eab308;padding:6px 9px;border-radius:7px;font-size:12px;color:#713f12;"><b>📌 Ví dụ thực chiến:</b> ' + esc(g.example) + '</div>';
-              }
-              return '<div style="background:#ffffff;border:2px solid #fde68a;border-bottom:4px solid #d97706;border-radius:14px;padding:11px 12px;">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:13.2px;color:#0f172a;">' + g.ico + ' ' + esc(g.title) + '</strong><span style="background:#fef3c7;color:#92400e;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap;">' + esc(g.tag) + '</span></div>' +
-                body +
-              '</div>';
-            }).join('') +
-          '</div>' +
-          (typeof window.icdRenderParaphraseBankSection === 'function' ? window.icdRenderParaphraseBankSection() : '') +
-        '</div>';
+      panelHtml = (typeof window.icpRenderTraps25Panel === 'function')
+        ? window.icpRenderTraps25Panel()
+        : '<div id="ielts-t3-panel">Đang tải 25 Chiến thuật &amp; 200 Paraphrase...</div>';
     } else if (st.t3Tool === 'mistakes') {
       var flt = st.mbFilter || 'all';
       var filtered = mbList.filter(function(it) {
