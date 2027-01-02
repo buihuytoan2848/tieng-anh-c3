@@ -262,15 +262,15 @@
     st.textContent = [
       '#ic3-root { display:flex; flex-direction:column; gap:14px; font-family:"Lexend","Plus Jakarta Sans",sans-serif; }',
       '.ic3-svg { display:inline-block; vertical-align:-2px; margin-right:4px; flex-shrink:0; }',
-      '.ic3-tier { border-radius:18px; padding:14px 15px; position:relative; box-sizing:border-box; }',
-      '#ic3-tier1-wrap { background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%); border:2px solid #38bdf8; border-bottom:5px solid #0284c7; box-shadow:0 10px 24px rgba(2,132,199,0.14); }',
-      '#ic3-tier2-wrap { background:linear-gradient(135deg,#ffffff 0%,#ecfdf5 100%); border:2px solid #34d399; border-bottom:5px solid #059669; box-shadow:0 10px 24px rgba(5,150,105,0.13); }',
-      '#ic3-tier3-wrap { background:linear-gradient(135deg,#f5f3ff 0%,#ede9fe 100%); border:2px solid #a78bfa; border-bottom:5px solid #6d28d9; box-shadow:0 10px 26px rgba(109,40,217,0.14); }',
-      '#ic3-detail-workspace { border-radius:18px; padding:14px 15px; background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%); border:2px solid #7dd3fc; border-top:4px solid #0284c7; border-bottom:5px solid #0369a1; box-shadow:0 12px 28px rgba(15,23,42,0.09); box-sizing:border-box; }',
-      '#ic3-detail-workspace[data-accent="emerald"] { border-color:#6ee7b7; border-top-color:#059669; border-bottom-color:#047857; }',
-      '#ic3-detail-workspace[data-accent="purple"]  { border-color:#c4b5fd; border-top-color:#7c3aed; border-bottom-color:#5b21b6; }',
-      '#ic3-detail-workspace[data-accent="amber"]   { border-color:#fcd34d; border-top-color:#d97706; border-bottom-color:#b45309; }',
-      '#ic3-detail-workspace[data-accent="rose"]    { border-color:#fda4af; border-top-color:#e11d48; border-bottom-color:#be123c; }',
+      '.ic3-tier { border-radius:16px; padding:13px 14px; position:relative; box-sizing:border-box; }',
+      '#ic3-tier1-wrap { background:linear-gradient(135deg,#f8fbff 0%,#eff6ff 100%); border:1.5px solid #bfdbfe; border-bottom:2.5px solid #93c5fd; box-shadow:0 4px 14px rgba(37,99,235,0.06); }',
+      '#ic3-tier2-wrap { background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%); border:1.5px solid #e2e8f0; border-bottom:2.5px solid #cbd5e1; box-shadow:0 4px 14px rgba(15,23,42,0.05); }',
+      '#ic3-tier3-wrap { background:linear-gradient(135deg,#faf8ff 0%,#f3f0ff 100%); border:1.5px solid #ddd6fe; border-bottom:2.5px solid #c4b5fd; box-shadow:0 4px 14px rgba(109,40,217,0.06); }',
+      '#ic3-detail-workspace { border-radius:16px; padding:14px 15px; background:#ffffff; border:1.5px solid #e2e8f0; border-top:3px solid #2563eb; border-bottom:2.5px solid #cbd5e1; box-shadow:0 6px 18px rgba(15,23,42,0.05); box-sizing:border-box; }',
+      '#ic3-detail-workspace[data-accent="emerald"] { border-top-color:#059669; }',
+      '#ic3-detail-workspace[data-accent="purple"]  { border-top-color:#7c3aed; }',
+      '#ic3-detail-workspace[data-accent="amber"]   { border-top-color:#d97706; }',
+      '#ic3-detail-workspace[data-accent="rose"]    { border-top-color:#e11d48; }',
       '.ic3-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }',
       '.ic3-title { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:15.5px; color:#0f172a; line-height:1.3; }',
       '.ic3-sub { font-size:12.2px; color:#475569; font-weight:600; margin-top:2px; }',
@@ -282,31 +282,36 @@
       '#ic3-pl-start-btn::after { content:""; position:absolute; top:0; left:0; width:46%; height:100%; background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,0.45),rgba(255,255,255,0)); animation:ic3Shim 2.6s ease-in-out infinite; pointer-events:none; }',
       '.ic3-lvl-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:10px; }',
       '.ic3-lvl-grid.cols-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }',
-      '.ic3-lcard { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:3px; padding:10px 8px; min-height:80px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4.5px solid #94a3b8; background:rgba(255,255,255,0.92); color:#0f172a; cursor:pointer; font-family:"Plus Jakarta Sans",sans-serif; transition:transform .12s, box-shadow .18s; }',
-      '.ic3-lcard:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(15,23,42,0.1); }',
-      '.ic3-lcard.is-active { background:linear-gradient(135deg,#059669,#0d9488); border-color:#10b981; border-bottom-color:#065f46; color:#fff; box-shadow:0 8px 20px rgba(5,150,105,0.3); }',
-      '.ic3-lcard.is-active .ic3-lsub { color:#d1fae5 !important; }',
-      '@keyframes ic3Glow { 0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0.55),0 8px 20px rgba(245,158,11,0.28);} 50%{box-shadow:0 0 0 6px rgba(245,158,11,0.18),0 10px 26px rgba(245,158,11,0.42);} }',
-      '.ic3-lcard.is-rec { border:2.5px solid #f59e0b !important; border-bottom:5px solid #b45309 !important; animation:ic3Glow 2s ease-in-out infinite; }',
-      '.ic3-rec-pill { position:absolute; top:-10px; left:50%; transform:translateX(-50%); background:linear-gradient(90deg,#f59e0b,#ef4444); color:#fff; font-size:9.8px; font-weight:900; padding:2px 8px; border-radius:99px; white-space:nowrap; }',
-      '.ic3-lsub { font-size:10.5px; color:#64748b; font-weight:600; line-height:1.25; }',
+      '.ic3-lcard { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; text-align:left; gap:5px; padding:10px 12px; border-radius:12px; border:1.5px solid #e2e8f0; border-bottom:2px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer; font-family:"Plus Jakarta Sans",sans-serif; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:transform .13s, box-shadow .18s, border-color .18s, background .18s; }',
+      '.ic3-lcard:hover:not(.is-active) { transform:translateY(-1px); background:#f8fafc; border-color:#93c5fd; border-bottom-color:#60a5fa; box-shadow:0 5px 12px rgba(37,99,235,0.08); }',
+      '.ic3-lhead { display:flex; align-items:center; gap:6px; width:100%; min-width:0; }',
+      '.ic3-lico { font-size:19px; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; line-height:1; }',
+      '.ic3-lname { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:14px; line-height:1.2; color:#0f172a; white-space:nowrap; }',
+      '.ic3-lsub { font-size:11.5px; color:#475569; font-weight:600; line-height:1.35; display:block; width:100%; }',
+      '.ic3-lcard.is-active { background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%) !important; border:1.5px solid #1d4ed8 !important; border-bottom:2px solid #1e40af !important; color:#ffffff !important; box-shadow:0 6px 16px rgba(37,99,235,0.28) !important; transform:translateY(-1px); }',
+      '.ic3-lcard.is-active .ic3-lname { color:#ffffff !important; }',
+      '.ic3-lcard.is-active .ic3-lsub { color:rgba(255,255,255,0.92) !important; }',
+      '@keyframes ic3Glow { 0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0.45),0 4px 12px rgba(245,158,11,0.20);} 50%{box-shadow:0 0 0 4px rgba(245,158,11,0.16),0 6px 18px rgba(245,158,11,0.32);} }',
+      '.ic3-lcard.is-rec:not(.is-active) { border:1.5px solid #f59e0b !important; border-bottom:2.5px solid #d97706 !important; background:#fffbeb !important; animation:ic3Glow 2.2s ease-in-out infinite; }',
+      '.ic3-rec-pill { position:absolute; top:3px; right:5px; background:linear-gradient(90deg,#f59e0b,#ea580c); color:#fff; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:99px; white-space:nowrap; z-index:2; }',
       '.ic3-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:8px 0 0; }',
       '.ic3-tabs.cols-7 { grid-template-columns:repeat(7,minmax(0,1fr)); }',
-      '.ic3-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:8px 6px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:rgba(255,255,255,0.92); color:#334155; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.2px; cursor:pointer; }',
-      '.ic3-tab.is-active { background:linear-gradient(135deg,#0284c7,#0369a1); border-color:#38bdf8; border-bottom-color:#075985; color:#fff; }',
-      '.ic3-tab.is-active[data-col="emerald"] { background:linear-gradient(135deg,#059669,#047857); border-color:#34d399; border-bottom-color:#065f46; }',
-      '.ic3-tab.is-active[data-col="purple"]  { background:linear-gradient(135deg,#7c3aed,#6d28d9); border-color:#a78bfa; border-bottom-color:#4c1d95; }',
-      '.ic3-tab.is-active[data-col="amber"]   { background:linear-gradient(135deg,#d97706,#b45309); border-color:#fbbf24; border-bottom-color:#78350f; }',
-      '.ic3-tab.is-active[data-col="rose"]    { background:linear-gradient(135deg,#e11d48,#be123c); border-color:#fb7185; border-bottom-color:#881337; }',
-      '.ic3-tab small { font-size:10px; font-weight:600; opacity:0.88; }',
+      '.ic3-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2px; padding:8px 6px; border-radius:11px; border:1.5px solid #e2e8f0; border-bottom:2px solid #cbd5e1; background:#ffffff; color:#1e293b; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.4px; cursor:pointer; box-shadow:0 1px 4px rgba(15,23,42,0.04); transition:transform .13s, box-shadow .16s, border-color .16s; }',
+      '.ic3-tab:hover:not(.is-active) { transform:translateY(-1px); background:#f8fafc; border-color:#93c5fd; border-bottom-color:#60a5fa; }',
+      '.ic3-tab.is-active { background:linear-gradient(135deg,#2563eb,#1d4ed8) !important; border:1.5px solid #1d4ed8 !important; border-bottom:2px solid #1e40af !important; color:#ffffff !important; box-shadow:0 5px 14px rgba(37,99,235,0.28) !important; }',
+      '.ic3-tab small { font-size:10.6px; font-weight:600; color:#64748b; line-height:1.25; }',
+      '.ic3-tab.is-active small { color:rgba(255,255,255,0.90) !important; }',
       '.ic3-t3-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }',
-      '.ic3-tcard { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px 11px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4.5px solid #94a3b8; background:#fff; color:#0f172a; text-align:left; cursor:pointer; transition:transform .12s, box-shadow .18s; }',
-      '.ic3-tcard:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(15,23,42,0.12); }',
-      '.ic3-tcard.c-mk  { background:linear-gradient(160deg,#eff6ff,#dbeafe); border-color:#60a5fa; border-bottom-color:#1d4ed8; }',
-      '.ic3-tcard.c-inf { background:linear-gradient(160deg,#fff7ed,#ffedd5); border-color:#fb923c; border-bottom-color:#c2410c; }',
-      '.ic3-tcard.c-trp { background:linear-gradient(160deg,#fefce8,#fef3c7); border-color:#facc15; border-bottom-color:#b45309; }',
-      '.ic3-tcard.c-mb  { background:linear-gradient(160deg,#fff1f2,#ffe4e6); border-color:#fb7185; border-bottom-color:#be123c; }',
-      '.ic3-tcard.is-active { box-shadow:0 0 0 3px rgba(109,40,217,0.36), 0 10px 22px rgba(15,23,42,0.16); transform:translateY(-2px); }',
+      '.ic3-tcard { display:flex; flex-direction:column; align-items:flex-start; gap:5px; padding:11px 12px; border-radius:13px; border:1.5px solid #e2e8f0; border-bottom:2px solid #cbd5e1; background:#ffffff; color:#0f172a; text-align:left; cursor:pointer; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:transform .13s, box-shadow .16s, border-color .16s; }',
+      '.ic3-tcard:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(15,23,42,0.08); }',
+      '.ic3-tcard.c-mk  { background:#f8fbff; border-color:#bfdbfe; border-bottom-color:#93c5fd; }',
+      '.ic3-tcard.c-inf { background:#fffaf5; border-color:#fed7aa; border-bottom-color:#fdba74; }',
+      '.ic3-tcard.c-trp { background:#fefdf5; border-color:#fde68a; border-bottom-color:#fcd34d; }',
+      '.ic3-tcard.c-mb  { background:#fff8f9; border-color:#fecdd3; border-bottom-color:#fda4af; }',
+      '.ic3-tcard.is-active { background:linear-gradient(135deg,#eff6ff,#dbeafe); border-color:#2563eb; border-bottom-color:#1d4ed8; box-shadow:0 0 0 2.5px rgba(37,99,235,0.18), 0 6px 14px rgba(37,99,235,0.12); transform:translateY(-1px); }',
+      '.ic3-thead { display:flex; align-items:flex-start; gap:7px; width:100%; }',
+      '.ic3-tico { font-size:19px; line-height:1.15; flex-shrink:0; }',
+      '.ic3-ttitle { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.8px; color:#0f172a; line-height:1.28; }',
       '.ic3-mb-pill { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; border-radius:99px; background:#e11d48; color:#fff; font-size:11.5px; font-weight:900; margin-left:4px; }',
       /* Eliminator & Flagging & Palette */
       '.ic3-opt-row { display:flex; align-items:stretch; gap:5px; }',
@@ -325,19 +330,23 @@
       '.ic3-diag-box { background:linear-gradient(135deg,#f0f9ff,#ecfdf5); border:2px solid #0ea5e9; border-radius:14px; padding:12px; margin-top:10px; }',
       '.ic3-diag-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:9px 0; }',
       '.ic3-diag-stat { background:#fff; border:1.5px solid #bae6fd; border-radius:11px; padding:8px; text-align:center; }',
-      /* Neon Dark Mode */
-      'body.edtech-dark #ic3-tier1-wrap { background:linear-gradient(135deg,#0f172a,#1e293b); border-color:#38bdf8; box-shadow:0 0 20px rgba(56,189,248,0.22); }',
-      'body.edtech-dark #ic3-tier2-wrap { background:linear-gradient(135deg,#0f172a,#1e293b); border-color:#34d399; box-shadow:0 0 20px rgba(52,211,153,0.20); }',
-      'body.edtech-dark #ic3-tier3-wrap { background:linear-gradient(135deg,#0f172a,#1e293b); border-color:#a78bfa; box-shadow:0 0 20px rgba(167,139,250,0.22); }',
-      'body.edtech-dark #ic3-detail-workspace { background:linear-gradient(180deg,#0f172a,#1e293b); color:#f1f5f9; }',
-      'body.edtech-dark .ic3-title, body.edtech-dark .ic3-ws-h { color:#f8fafc !important; }',
-      'body.edtech-dark .ic3-sub, body.edtech-dark .ic3-lsub { color:#cbd5e1; }',
-      'body.edtech-dark .ic3-lcard:not(.is-active), body.edtech-dark .ic3-tab:not(.is-active), body.edtech-dark .ic3-diag-stat, body.edtech-dark .ic3-shuffle-bar { background:#1e293b; border-color:#475569; color:#f1f5f9; }',
-      'body.edtech-dark .ic3-tcard { background:#1e293b !important; color:#f1f5f9 !important; }',
+      /* Clean Dark Mode */
+      'body.edtech-dark #ic3-tier1-wrap { background:#0f172a; border-color:#334155; border-bottom-color:#1e3a8a; box-shadow:none; }',
+      'body.edtech-dark #ic3-tier2-wrap { background:#0f172a; border-color:#334155; border-bottom-color:#475569; box-shadow:none; }',
+      'body.edtech-dark #ic3-tier3-wrap { background:#0f172a; border-color:#334155; border-bottom-color:#4c1d95; box-shadow:none; }',
+      'body.edtech-dark #ic3-detail-workspace { background:#0f172a; border-color:#334155; color:#f1f5f9; box-shadow:none; }',
+      'body.edtech-dark .ic3-title, body.edtech-dark .ic3-ws-h, body.edtech-dark .ic3-ttitle { color:#f8fafc !important; }',
+      'body.edtech-dark .ic3-sub, body.edtech-dark .ic3-lsub { color:#94a3b8; }',
+      'body.edtech-dark .ic3-lcard:not(.is-active), body.edtech-dark .ic3-tab:not(.is-active), body.edtech-dark .ic3-diag-stat, body.edtech-dark .ic3-shuffle-bar { background:#1e293b; border-color:#334155; border-bottom-color:#475569; color:#f1f5f9; }',
+      'body.edtech-dark .ic3-lcard:not(.is-active) .ic3-lname { color:#f8fafc; }',
+      'body.edtech-dark .ic3-tab:not(.is-active) small { color:#94a3b8; }',
+      'body.edtech-dark .ic3-tcard:not(.is-active) { background:#1e293b !important; border-color:#334155 !important; border-bottom-color:#475569 !important; color:#f1f5f9 !important; }',
+      'body.edtech-dark .ic3-tcard.is-active { background:#1e3a8a !important; border-color:#3b82f6 !important; color:#ffffff !important; }',
+      'body.edtech-dark .ic3-tcard.is-active .ic3-lsub { color:#dbeafe !important; }',
       'body.edtech-dark .ic3-palette { background:rgba(15,23,42,0.96); border-color:#38bdf8; }',
-      'body.edtech-dark .ic3-goal-strip { background:rgba(15,23,42,0.75) !important; border-color:#34d399 !important; color:#d1fae5 !important; }',
+      'body.edtech-dark .ic3-goal-strip { background:#1e293b !important; border-color:#334155 !important; color:#cbd5e1 !important; }',
       '@media (max-width:960px) { .ic3-lvl-grid, .ic3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .ic3-tabs.cols-7 { grid-template-columns:repeat(4,minmax(0,1fr)); } }',
-      '@media (max-width:640px) { .ic3-tier, #ic3-detail-workspace { padding:11px 10px; } .ic3-lvl-grid, .ic3-lvl-grid.cols-3 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .ic3-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .ic3-tabs.cols-7 { grid-template-columns:repeat(3,minmax(0,1fr)); } .ic3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .ic3-diag-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .ic3-cta { width:100%; } }'
+      '@media (max-width:640px) { .ic3-tier, #ic3-detail-workspace { padding:11px 10px; } .ic3-lvl-grid, .ic3-lvl-grid.cols-3 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .ic3-lvl-grid.cols-3 .ic3-lcard:last-child { grid-column:1 / -1; } .ic3-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .ic3-tabs.cols-7 { grid-template-columns:repeat(3,minmax(0,1fr)); } .ic3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .ic3-diag-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .ic3-cta { width:100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -1078,40 +1087,39 @@
     var lvlCards = lvls.map(function(l) {
       var isAct = l.id === curLvl.id, isRec = l.id === st.recommendedLvl;
       return '<button type="button" class="ic3-lcard' + (isAct ? ' is-active' : '') + (isRec ? ' is-rec' : '') + '" data-lvl="' + esc(l.id) + '" onclick="window.ic3SelectLvl(\'' + cert + '\',\'' + esc(l.id) + '\')">' +
-        (isRec ? '<span class="ic3-rec-pill">✨ GỢI Ý CHO BẠN</span>' : '') +
-        '<span style="font-size:20px;line-height:1;">' + l.icon + '</span>' +
-        '<span style="font-weight:800;font-size:12.6px;">' + esc(l.short) + '</span>' +
+        (isRec ? '<span class="ic3-rec-pill">✨ GỢI Ý</span>' : '') +
+        '<span class="ic3-lhead"><span class="ic3-lico">' + l.icon + '</span><span class="ic3-lname">' + esc(l.short) + '</span></span>' +
         '<span class="ic3-lsub">' + esc(l.sub) + '</span>' +
       '</button>';
     }).join('');
     var tabs = cert === 'sat' ? [
-      ['craft', '📖 Craft & Structure', 'Từ ngữ & Cấu trúc', 'blue'],
-      ['info',  '🎯 Information & Ideas', 'Dẫn chứng & Suy luận', 'emerald'],
-      ['conv',  '⚡ Standard English', 'Ngữ pháp & Dấu câu', 'purple'],
-      ['expr',  '✨ Expression of Ideas', 'Liên từ & Synthesis', 'amber']
+      ['craft', '📖', 'Craft & Structure', 'Từ ngữ & Cấu trúc', 'blue'],
+      ['info',  '🎯', 'Information & Ideas', 'Dẫn chứng & Suy luận', 'emerald'],
+      ['conv',  '⚡', 'Standard English', 'Ngữ pháp & Dấu câu', 'purple'],
+      ['expr',  '✨', 'Expression of Ideas', 'Liên từ & Synthesis', 'amber']
     ] : (cert === 'vstep' ? [
-      ['listening', '🎧 Listening', 'Nghe 3 Parts', 'blue'],
-      ['reading',   '📖 Reading', 'Chia đôi + Dạ quang', 'emerald'],
-      ['speaking',  '🎤 Speaking AI', '3 Parts + Giám khảo', 'purple'],
-      ['writing',   '✍️ Writing Lab', '120w/250w + Nâng B2–C1', 'amber']
+      ['listening', '🎧', 'Listening', 'Nghe 3 Parts', 'blue'],
+      ['reading',   '📖', 'Reading', 'Chia đôi + Dạ quang', 'emerald'],
+      ['speaking',  '🎤', 'Speaking AI', '3 Parts + Giám khảo', 'purple'],
+      ['writing',   '✍️', 'Writing Lab', '120w/250w + Nâng B2–C1', 'amber']
     ] : [
-      ['p1', 'Part 1', 'Mô tả tranh', 'blue'],
-      ['p2', 'Part 2', 'Hỏi – Đáp', 'blue'],
-      ['p3', 'Part 3', 'Hội thoại', 'blue'],
-      ['p4', 'Part 4', 'Bài nói ngắn', 'blue'],
-      ['p5', 'Part 5', 'Điền câu ⊘', 'emerald'],
-      ['p6', 'Part 6', 'Split-Screen', 'purple'],
-      ['p7', 'Part 7', 'Split-Screen', 'amber']
+      ['p1', '🖼️', 'Part 1', 'Mô tả tranh', 'blue'],
+      ['p2', '💬', 'Part 2', 'Hỏi – Đáp', 'blue'],
+      ['p3', '🗣️', 'Part 3', 'Hội thoại', 'blue'],
+      ['p4', '🎙️', 'Part 4', 'Bài nói ngắn', 'blue'],
+      ['p5', '✍️', 'Part 5', 'Điền câu ⊘', 'emerald'],
+      ['p6', '📄', 'Part 6', 'Split-Screen', 'purple'],
+      ['p7', '📚', 'Part 7', 'Split-Screen', 'amber']
     ]);
     return '<section id="ic3-tier2-wrap" class="ic3-tier">' +
       '<div class="ic3-head"><div><div class="ic3-title">' + meta.t2Title + '</div><div class="ic3-sub">' + meta.t2Sub + '</div></div></div>' +
       '<div class="ic3-lvl-grid' + (lvls.length === 3 ? ' cols-3' : '') + '">' + lvlCards + '</div>' +
-      '<div class="ic3-goal-strip" style="background:rgba(255,255,255,0.78);border:1px solid #a7f3d0;border-radius:10px;padding:7px 10px;font-size:12px;color:#065f46;margin-bottom:8px;">' +
-        '<b>🎯 Mục tiêu ' + esc(curLvl.short) + ':</b> ' + esc((curLvl.goals || []).join(' • ')) +
+      '<div class="ic3-goal-strip" style="background:rgba(255,255,255,0.78);border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px;font-size:12px;color:#334155;margin-bottom:8px;">' +
+        '<b>🎯 ' + (String(curLvl.short || '').indexOf('Mục') === 0 ? '' : 'Mục tiêu ') + esc(curLvl.short) + ':</b> ' + esc((curLvl.goals || []).join(' • ')) +
       '</div>' +
       '<div class="ic3-tabs' + (tabs.length === 7 ? ' cols-7' : '') + '">' +
         tabs.map(function(t) {
-          return '<button type="button" class="ic3-tab' + (isT2 && st.activeSkill === t[0] ? ' is-active' : '') + '" data-skill="' + t[0] + '" data-col="' + t[3] + '" onclick="window.ic3SelectSkill(\'' + cert + '\',\'' + t[0] + '\')"><span>' + t[1] + '</span><small>' + t[2] + '</small></button>';
+          return '<button type="button" class="ic3-tab' + (isT2 && st.activeSkill === t[0] ? ' is-active' : '') + '" data-skill="' + t[0] + '" data-col="' + t[4] + '" onclick="window.ic3SelectSkill(\'' + cert + '\',\'' + t[0] + '\')"><span class="ic3-tab-top"><span class="ic3-tab-ico">' + t[1] + '</span><span>' + t[2] + '</span></span><small>' + t[3] + '</small></button>';
         }).join('') +
       '</div>' +
     '</section>';
@@ -1122,10 +1130,10 @@
     return '<section id="ic3-tier3-wrap" class="ic3-tier">' +
       '<div class="ic3-head"><div><div class="ic3-title">' + meta.t3Title + '</div><div class="ic3-sub">' + meta.t3Sub + '</div></div></div>' +
       '<div class="ic3-t3-grid">' +
-        '<button type="button" class="ic3-tcard c-mk' + (isT3 && st.t3Tool === 'mock' ? ' is-active' : '') + '" data-t3="mock" onclick="window.ic3OpenT3(\'' + cert + '\',\'mock\')"><span style="font-size:21px;">🎯</span><strong style="font-size:12.8px;">' + meta.mockName + '</strong><span class="ic3-lsub">' + meta.mockSub + '</span></button>' +
-        '<button type="button" class="ic3-tcard c-inf' + (isT3 && st.t3Tool === 'infinite' ? ' is-active' : '') + '" data-t3="infinite" onclick="window.ic3OpenT3(\'' + cert + '\',\'infinite\')"><span style="font-size:21px;">🎲</span><strong style="font-size:12.8px;">Sinh Đề Vô Hạn</strong><span class="ic3-lsub">Khóa câu đã làm • Trộn đề mới không trùng lặp</span></button>' +
-        '<button type="button" class="ic3-tcard c-trp' + (isT3 && st.t3Tool === 'traps' ? ' is-active' : '') + '" data-t3="traps" onclick="window.ic3OpenT3(\'' + cert + '\',\'traps\')"><span style="font-size:21px;">💡</span><strong style="font-size:12.8px;">' + meta.trapName + '</strong><span class="ic3-lsub">' + meta.trapSub + '</span></button>' +
-        '<button type="button" class="ic3-tcard c-mb' + (isT3 && st.t3Tool === 'mistakes' ? ' is-active' : '') + '" data-t3="mistakes" onclick="window.ic3OpenT3(\'' + cert + '\',\'mistakes\')"><span style="font-size:21px;">📕</span><strong style="font-size:12.8px;">' + meta.mbName + ' <span class="ic3-mb-pill ic3-mb-badge-' + cert + '">' + mbCnt + '</span></strong><span class="ic3-lsub">Đồng bộ Firebase • Đúng 2 lần liên tiếp → ✅ Đã Khắc Phục</span></button>' +
+        '<button type="button" class="ic3-tcard c-mk' + (isT3 && st.t3Tool === 'mock' ? ' is-active' : '') + '" data-t3="mock" onclick="window.ic3OpenT3(\'' + cert + '\',\'mock\')"><span class="ic3-thead"><span class="ic3-tico">🎯</span><span class="ic3-ttitle">' + meta.mockName + '</span></span><span class="ic3-lsub">' + meta.mockSub + '</span></button>' +
+        '<button type="button" class="ic3-tcard c-inf' + (isT3 && st.t3Tool === 'infinite' ? ' is-active' : '') + '" data-t3="infinite" onclick="window.ic3OpenT3(\'' + cert + '\',\'infinite\')"><span class="ic3-thead"><span class="ic3-tico">🎲</span><span class="ic3-ttitle">Sinh Đề Vô Hạn</span></span><span class="ic3-lsub">Khóa câu đã làm • Trộn đề mới không trùng lặp</span></button>' +
+        '<button type="button" class="ic3-tcard c-trp' + (isT3 && st.t3Tool === 'traps' ? ' is-active' : '') + '" data-t3="traps" onclick="window.ic3OpenT3(\'' + cert + '\',\'traps\')"><span class="ic3-thead"><span class="ic3-tico">💡</span><span class="ic3-ttitle">' + meta.trapName + '</span></span><span class="ic3-lsub">' + meta.trapSub + '</span></button>' +
+        '<button type="button" class="ic3-tcard c-mb' + (isT3 && st.t3Tool === 'mistakes' ? ' is-active' : '') + '" data-t3="mistakes" onclick="window.ic3OpenT3(\'' + cert + '\',\'mistakes\')"><span class="ic3-thead"><span class="ic3-tico">📕</span><span class="ic3-ttitle">' + meta.mbName + ' <span class="ic3-mb-pill ic3-mb-badge-' + cert + '">' + mbCnt + '</span></span></span><span class="ic3-lsub">Lưu tự động theo tài khoản • Đúng 2 lần liên tiếp → ✅ Đã Khắc Phục</span></button>' +
       '</div>' +
     '</section>';
   }

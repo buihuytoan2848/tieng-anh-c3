@@ -911,18 +911,18 @@ html body #edtech-grade-cards .edtech-gcard.is-active {
   }
 }
 
-/* 10B. Connected 4-Step Pipeline (#g6-tabs-bar.lta-stepper-bar) */
+/* 10B. Connected 4-Step Pipeline (#g6-tabs-bar.lta-stepper-bar) — Clean EdTech (v123) */
 html body #g6-tabs-bar.lta-stepper-bar {
   display: flex !important;
   align-items: stretch !important;
   gap: 0 !important;
   padding: 6px !important;
   margin-bottom: 12px !important;
-  border-radius: 16px !important;
-  background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%) !important;
-  border: 2px solid #bae6fd !important;
-  border-bottom: 4px solid #0284c7 !important;
-  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.12) !important;
+  border-radius: 14px !important;
+  background: #f8fafc !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
   box-sizing: border-box !important;
 }
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn {
@@ -932,11 +932,11 @@ html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn {
   flex-direction: row !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 9px !important;
-  padding: 9px 11px !important;
-  border-radius: 12px !important;
-  border: 1.5px solid #cbd5e1 !important;
-  border-bottom: 3px solid #94a3b8 !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  border-radius: 11px !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
   background: #ffffff !important;
   color: #0f172a !important;
   text-align: left !important;
@@ -944,13 +944,14 @@ html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn {
   transition: transform 0.13s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease !important;
 }
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn:hover {
-  border-color: #38bdf8 !important;
+  border-color: #93c5fd !important;
+  border-bottom-color: #60a5fa !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14) !important;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.10) !important;
 }
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-num {
-  width: 28px !important;
-  height: 28px !important;
+  width: 26px !important;
+  height: 26px !important;
   border-radius: 50% !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -958,10 +959,10 @@ html body #g6-tabs-bar.lta-stepper-bar .lta-step-num {
   flex-shrink: 0 !important;
   font-family: "Plus Jakarta Sans", sans-serif !important;
   font-weight: 800 !important;
-  font-size: 13.5px !important;
-  background: linear-gradient(135deg, #e0f2fe, #bae6fd) !important;
-  color: #0369a1 !important;
-  border: 2px solid #7dd3fc !important;
+  font-size: 13px !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1.5px solid #bfdbfe !important;
   transition: all 0.18s ease !important;
 }
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-txt {
@@ -976,17 +977,17 @@ html body #g6-tabs-bar.lta-stepper-bar .lta-step-mob-tag {
   font-weight: 800 !important;
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  color: #0284c7;
+  color: #2563eb;
 }
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-title {
   font-family: "Plus Jakarta Sans", sans-serif !important;
   font-weight: 800 !important;
-  font-size: 13.4px !important;
+  font-size: 13.2px !important;
   line-height: 1.25 !important;
   color: #0f172a !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
 }
 html body #g6-tabs-bar.lta-stepper-bar .g6-tab-sub {
   font-family: "Plus Jakarta Sans", sans-serif !important;
@@ -994,35 +995,34 @@ html body #g6-tabs-bar.lta-stepper-bar .g6-tab-sub {
   font-weight: 600 !important;
   color: #475569 !important;
   line-height: 1.25 !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
 }
 /* Connecting Arrow Bridge (➔) */
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-conn {
-  flex: 0 0 26px !important;
+  flex: 0 0 22px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-size: 15px !important;
+  font-size: 14px !important;
   font-weight: 900 !important;
-  color: #38bdf8 !important;
+  color: #94a3b8 !important;
   position: relative;
   user-select: none;
   transition: color 0.2s ease, transform 0.2s ease;
 }
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-conn.is-lit {
   color: #10b981 !important;
-  text-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
-  transform: scale(1.12);
+  transform: scale(1.1);
 }
 /* Active Step Highlight */
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn.g6-tab-active {
-  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%) !important;
-  border-color: #38bdf8 !important;
-  border-bottom-color: #1d4ed8 !important;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border-color: #1d4ed8 !important;
+  border-bottom-color: #1e40af !important;
   color: #ffffff !important;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.30) !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
 }
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn.g6-tab-active .lta-step-title,
 html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn.g6-tab-active .lta-step-mob-tag {

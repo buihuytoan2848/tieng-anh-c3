@@ -377,22 +377,22 @@
     st.textContent = [
       '#ielts-3tier-root { display:flex; flex-direction:column; gap:14px; font-family:"Lexend","Plus Jakarta Sans",sans-serif; }',
       '.i3-svg-ico { display:inline-block; vertical-align:-2px; flex-shrink:0; margin-right:4px; }',
-      '.i3-tier { border-radius:18px; padding:14px 15px; position:relative; box-sizing:border-box; transition:box-shadow .2s; }',
-      /* Tier 1: Placement — Ice Emerald-Sky Gradient Glass Card */
-      '#ielts-tier1-wrap { background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%); border:2px solid #38bdf8; border-bottom:5px solid #0284c7; box-shadow:0 10px 24px rgba(2,132,199,0.14); }',
-      /* Tier 2: 5-Band Roadmap — Soft Emerald Gradient Glass Card */
-      '#ielts-tier2-wrap { background:linear-gradient(135deg,#ffffff 0%,#ecfdf5 100%); border:2px solid #34d399; border-bottom:5px solid #059669; box-shadow:0 10px 24px rgba(5,150,105,0.13); }',
-      /* Tier 3: Simulation & Mistake Bank — Royal Lavender Gradient Glass Card */
-      '#ielts-tier3-wrap { background:linear-gradient(135deg,#f5f3ff 0%,#ede9fe 100%); border:2px solid #a78bfa; border-bottom:5px solid #6d28d9; box-shadow:0 10px 26px rgba(109,40,217,0.14); }',
+      '.i3-tier { border-radius:16px; padding:13px 14px; position:relative; box-sizing:border-box; transition:box-shadow .2s; }',
+      /* Tier 1: Placement — Clean Pastel Sky Card */
+      '#ielts-tier1-wrap { background:linear-gradient(135deg,#f8fbff 0%,#eff6ff 100%); border:1.5px solid #bfdbfe; border-bottom:2.5px solid #93c5fd; box-shadow:0 4px 14px rgba(37,99,235,0.06); }',
+      /* Tier 2: 5-Band Roadmap — Clean Minimalist Card */
+      '#ielts-tier2-wrap { background:linear-gradient(135deg,#ffffff 0%,#f8fafc 100%); border:1.5px solid #e2e8f0; border-bottom:2.5px solid #cbd5e1; box-shadow:0 4px 14px rgba(15,23,42,0.05); }',
+      /* Tier 3: Simulation & Mistake Bank — Soft Lavender Pastel Card */
+      '#ielts-tier3-wrap { background:linear-gradient(135deg,#faf8ff 0%,#f3f0ff 100%); border:1.5px solid #ddd6fe; border-bottom:2.5px solid #c4b5fd; box-shadow:0 4px 14px rgba(109,40,217,0.06); }',
       /* Detail Workspace cleanly below all 3 Tiers */
-      '#ielts-detail-workspace { border-radius:18px; padding:14px 15px; background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%); border:2px solid #cbd5e1; border-top:4px solid #0284c7; border-bottom:5px solid #94a3b8; box-shadow:0 12px 28px rgba(15,23,42,0.09); box-sizing:border-box; }',
-      '#ielts-detail-workspace[data-accent="listening"] { border-color:#7dd3fc; border-top-color:#0284c7; border-bottom-color:#0369a1; }',
-      '#ielts-detail-workspace[data-accent="reading"]   { border-color:#6ee7b7; border-top-color:#059669; border-bottom-color:#047857; }',
-      '#ielts-detail-workspace[data-accent="speaking"]  { border-color:#c4b5fd; border-top-color:#7c3aed; border-bottom-color:#5b21b6; }',
-      '#ielts-detail-workspace[data-accent="writing"]   { border-color:#fcd34d; border-top-color:#d97706; border-bottom-color:#b45309; }',
-      '#ielts-detail-workspace[data-accent="freewrite"] { border-color:#fda4af; border-top-color:#e11d48; border-bottom-color:#be123c; }',
-      '#ielts-detail-workspace[data-accent="tier1"]     { border-color:#38bdf8; border-top-color:#0284c7; border-bottom-color:#0284c7; }',
-      '#ielts-detail-workspace[data-accent="tier3"]     { border-color:#a78bfa; border-top-color:#6d28d9; border-bottom-color:#6d28d9; }',
+      '#ielts-detail-workspace { border-radius:16px; padding:14px 15px; background:#ffffff; border:1.5px solid #e2e8f0; border-top:3px solid #2563eb; border-bottom:2.5px solid #cbd5e1; box-shadow:0 6px 18px rgba(15,23,42,0.05); box-sizing:border-box; }',
+      '#ielts-detail-workspace[data-accent="listening"] { border-top-color:#2563eb; }',
+      '#ielts-detail-workspace[data-accent="reading"]   { border-top-color:#059669; }',
+      '#ielts-detail-workspace[data-accent="speaking"]  { border-top-color:#7c3aed; }',
+      '#ielts-detail-workspace[data-accent="writing"]   { border-top-color:#d97706; }',
+      '#ielts-detail-workspace[data-accent="freewrite"] { border-top-color:#e11d48; }',
+      '#ielts-detail-workspace[data-accent="tier1"]     { border-top-color:#0284c7; }',
+      '#ielts-detail-workspace[data-accent="tier3"]     { border-top-color:#6d28d9; }',
       '.i3-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }',
       '.i3-title { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:15.5px; color:#0f172a; line-height:1.3; }',
       '.i3-sub { font-size:12.2px; color:#475569; font-weight:600; margin-top:2px; }',
@@ -404,75 +404,51 @@
       '.i3-cta-btn.is-green { background:linear-gradient(135deg,#10b981,#059669); border-bottom-color:#065f46; box-shadow:0 5px 14px rgba(5,150,105,0.28); }',
       '.i3-cta-btn.is-amber { background:linear-gradient(135deg,#f59e0b,#d97706); border-bottom-color:#92400e; box-shadow:0 5px 14px rgba(217,119,6,0.28); }',
       '.i3-cta-btn.is-rose { background:linear-gradient(135deg,#f43f5e,#e11d48); border-bottom-color:#9f1239; box-shadow:0 5px 14px rgba(225,29,72,0.28); }',
-      /* 5 Band Cards Grid — Pro 3D Multicolor Borders + Shimmer Sweep (v118) */
+      /* 5 Band Cards Grid — Compact Horizontal-Header Clean EdTech UI (v123) */
       '.i3-band-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:10px; }',
-      '.i3-bcard { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:3px; padding:10px 7px; min-height:82px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#ffffff; color:#0f172a; cursor:pointer; font-family:"Plus Jakarta Sans",sans-serif; transition:transform .14s, box-shadow .18s, filter .18s; }',
-      '.i3-bcard::after { content:""; position:absolute; top:0; left:-130%; width:55%; height:100%; background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.52) 50%,rgba(255,255,255,0) 100%); transform:skewX(-20deg); transition:left .55s ease; pointer-events:none; }',
-      '.i3-bcard:hover::after { left:165%; }',
-      '.i3-bcard:hover { transform:translateY(-2px); box-shadow:0 9px 20px rgba(15,23,42,0.14); }',
-      /* Distinct Pastel Gradient + Thick 2px Border + 4px 3D Bevel per Band (Inactive) */
-      '.i3-bcard[data-band="b45"] { background:linear-gradient(155deg,#ffffff 0%,#ecfdf5 100%); border:2px solid #10b981; border-bottom:4px solid #059669; box-shadow:0 4px 12px rgba(16,185,129,0.14); }',
-      '.i3-bcard[data-band="b56"] { background:linear-gradient(155deg,#ffffff 0%,#f0f9ff 100%); border:2px solid #0ea5e9; border-bottom:4px solid #0284c7; box-shadow:0 4px 12px rgba(14,165,233,0.14); }',
-      '.i3-bcard[data-band="b67"] { background:linear-gradient(155deg,#ffffff 0%,#eef2ff 100%); border:2px solid #6366f1; border-bottom:4px solid #4f46e5; box-shadow:0 4px 12px rgba(99,102,241,0.14); }',
-      '.i3-bcard[data-band="b78"] { background:linear-gradient(155deg,#ffffff 0%,#fffbeb 100%); border:2px solid #f59e0b; border-bottom:4px solid #d97706; box-shadow:0 4px 12px rgba(245,158,11,0.15); }',
-      '.i3-bcard[data-band="b89"] { background:linear-gradient(155deg,#ffffff 0%,#fdf2f8 100%); border:2px solid #ec4899; border-bottom:4px solid #be185d; box-shadow:0 4px 12px rgba(236,72,153,0.15); }',
-      '.i3-bcard[data-band="b45"] .i3-bname { color:#065f46; }',
-      '.i3-bcard[data-band="b56"] .i3-bname { color:#0369a1; }',
-      '.i3-bcard[data-band="b67"] .i3-bname { color:#3730a3; }',
-      '.i3-bcard[data-band="b78"] .i3-bname { color:#92400e; }',
-      '.i3-bcard[data-band="b89"] .i3-bname { color:#9d174d; }',
-      /* Vivid Luminous Gradient + Pure White Text when Active */
-      '.i3-bcard.is-active { color:#fff !important; transform:translateY(-2px); }',
-      '.i3-bcard.is-active .i3-bname { color:#fff !important; }',
+      '.i3-bcard { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; text-align:left; gap:4px; padding:9px 10px; border-radius:12px; border:1.5px solid #e2e8f0; border-bottom:2px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer; font-family:"Plus Jakarta Sans",sans-serif; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:transform .14s, box-shadow .18s, border-color .18s, background .18s; }',
+      '.i3-bcard:hover:not(.is-active) { transform:translateY(-1px); background:#f8fafc; border-color:#93c5fd; border-bottom-color:#60a5fa; box-shadow:0 5px 12px rgba(37,99,235,0.08); }',
+      '.i3-bhead { display:flex; align-items:center; gap:6px; width:100%; min-width:0; }',
+      '.i3-bico { font-size:19px; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; line-height:1; }',
+      '.i3-bname { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:13.8px; line-height:1.2; color:#0f172a; white-space:nowrap; }',
+      '.i3-bsub { font-size:11.2px; color:#475569; font-weight:600; line-height:1.32; display:block; width:100%; }',
+      /* ONLY Active Band Card glows with vibrant gradient & crisp white text */
+      '.i3-bcard.is-active { background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%) !important; border:1.5px solid #1d4ed8 !important; border-bottom:2px solid #1e40af !important; color:#ffffff !important; box-shadow:0 6px 16px rgba(37,99,235,0.28) !important; transform:translateY(-1px); }',
+      '.i3-bcard.is-active .i3-bname { color:#ffffff !important; }',
       '.i3-bcard.is-active .i3-bsub { color:rgba(255,255,255,0.92) !important; }',
-      '.i3-bcard.is-active[data-band="b45"] { background:linear-gradient(135deg,#10b981,#059669); border-color:#6ee7b7; border-bottom-color:#065f46; box-shadow:0 0 0 3px rgba(16,185,129,0.28), 0 8px 20px rgba(5,150,105,0.36); }',
-      '.i3-bcard.is-active[data-band="b56"] { background:linear-gradient(135deg,#0ea5e9,#0284c7); border-color:#7dd3fc; border-bottom-color:#075985; box-shadow:0 0 0 3px rgba(14,165,233,0.28), 0 8px 20px rgba(2,132,199,0.36); }',
-      '.i3-bcard.is-active[data-band="b67"] { background:linear-gradient(135deg,#6366f1,#4f46e5); border-color:#a5b4fc; border-bottom-color:#3730a3; box-shadow:0 0 0 3px rgba(99,102,241,0.28), 0 8px 20px rgba(79,70,229,0.36); }',
-      '.i3-bcard.is-active[data-band="b78"] { background:linear-gradient(135deg,#f59e0b,#d97706); border-color:#fde68a; border-bottom-color:#92400e; box-shadow:0 0 0 3px rgba(245,158,11,0.30), 0 8px 20px rgba(217,119,6,0.38); }',
-      '.i3-bcard.is-active[data-band="b89"] { background:linear-gradient(135deg,#ec4899,#be185d); border-color:#f9a8d4; border-bottom-color:#831843; box-shadow:0 0 0 3px rgba(236,72,153,0.30), 0 8px 20px rgba(190,24,93,0.38); }',
-      '@keyframes i3GlowPulse { 0%,100% { box-shadow:0 0 0 0 rgba(245,158,11,0.55), 0 8px 20px rgba(245,158,11,0.28); } 50% { box-shadow:0 0 0 6px rgba(245,158,11,0.18), 0 10px 26px rgba(245,158,11,0.42); } }',
-      '.i3-bcard.is-recommended { border:2.5px solid #f59e0b !important; border-bottom:5px solid #b45309 !important; animation:i3GlowPulse 2s ease-in-out infinite; }',
-      '.i3-rec-pill { position:absolute; top:3px; right:4px; background:linear-gradient(90deg,#f59e0b,#ef4444); color:#fff; font-size:9px; font-weight:900; padding:1.5px 6px; border-radius:99px; white-space:nowrap; box-shadow:0 2px 6px rgba(239,68,68,0.35); letter-spacing:0.2px; z-index:2; }',
-      '.i3-bico { font-size:20px; line-height:1; }',
-      '.i3-bname { font-weight:800; font-size:12.6px; }',
-      '.i3-bsub { font-size:10.4px; color:#475569; font-weight:600; line-height:1.25; }',
-      /* 5 Color-Coded Skill Tabs inside Tier 2 */
-      '.i3-skill-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:8px 0; }',
+      '@keyframes i3GlowPulse { 0%,100% { box-shadow:0 0 0 0 rgba(245,158,11,0.45), 0 4px 12px rgba(245,158,11,0.20); } 50% { box-shadow:0 0 0 4px rgba(245,158,11,0.16), 0 6px 18px rgba(245,158,11,0.32); } }',
+      '.i3-bcard.is-recommended:not(.is-active) { border:1.5px solid #f59e0b !important; border-bottom:2.5px solid #d97706 !important; background:#fffbeb !important; animation:i3GlowPulse 2.2s ease-in-out infinite; }',
+      '.i3-rec-pill { position:absolute; top:3px; right:5px; background:linear-gradient(90deg,#f59e0b,#ea580c); color:#fff; font-size:8.5px; font-weight:800; padding:1px 5px; border-radius:99px; white-space:nowrap; letter-spacing:0.15px; z-index:2; }',
+      /* 5 Clean EdTech Skill Tabs inside Tier 2 */
+      '.i3-skill-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:8px 0 0; }',
       '.i3-drill-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 10px; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:12px; margin-bottom:10px; }',
-      '.i3-drill-btn { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border-radius:10px; border:1.5px solid #93c5fd; border-bottom:3px solid #3b82f6; background:#fff; color:#1e3a8a; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12px; cursor:pointer; }',
-      '.i3-drill-btn.is-active { background:linear-gradient(135deg,#0284c7,#2563eb); border-color:#38bdf8; border-bottom-color:#1e3a8a; color:#fff; }',
+      '.i3-drill-btn { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border-radius:10px; border:1.5px solid #93c5fd; border-bottom:2.5px solid #3b82f6; background:#fff; color:#1e3a8a; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12px; cursor:pointer; }',
+      '.i3-drill-btn.is-active { background:linear-gradient(135deg,#2563eb,#1d4ed8); border-color:#1d4ed8; border-bottom-color:#1e40af; color:#fff; }',
       '.i3-drill-btn.is-done { border-color:#34d399; border-bottom-color:#059669; }',
       '.i3-drill-btn.is-done:not(.is-active) { background:#ecfdf5; color:#065f46; }',
       '#ielts-t2-shuffle-btn { margin-left:auto; display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:10px; border:none; border-bottom:3.5px solid #c2410c; background:linear-gradient(135deg,#f97316,#ea580c); color:#fff; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; }',
       'body.edtech-dark .i3-drill-bar { background:#0f172a; border-color:#334155; }',
       'body.edtech-dark .i3-drill-btn:not(.is-active) { background:#1e293b; color:#e2e8f0; border-color:#475569; }',
-      /* 5 Dual-Tone 3D Bevel Skill Tabs (Color-Coded even when inactive!) */
-      '.i3-stab { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:9px 6px; border-radius:12px; border:2px solid #cbd5e1; border-bottom:4px solid #94a3b8; background:#fff; color:#334155; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.5px; cursor:pointer; transition:transform .13s, box-shadow .18s; }',
-      '.i3-stab:hover { transform:translateY(-2px); box-shadow:0 7px 16px rgba(15,23,42,0.12); }',
-      '.i3-stab > span { display:inline-flex; align-items:center; justify-content:center; }',
-      '.i3-stab[data-skill="listening"] { background:linear-gradient(160deg,#ffffff 0%,#e0f2fe 100%); border:2px solid #0284c7; border-bottom:4px solid #0369a1; color:#0369a1; box-shadow:0 3px 10px rgba(2,132,199,0.13); }',
-      '.i3-stab[data-skill="reading"]   { background:linear-gradient(160deg,#ffffff 0%,#d1fae5 100%); border:2px solid #059669; border-bottom:4px solid #047857; color:#047857; box-shadow:0 3px 10px rgba(5,150,105,0.13); }',
-      '.i3-stab[data-skill="speaking"]  { background:linear-gradient(160deg,#ffffff 0%,#ede9fe 100%); border:2px solid #7c3aed; border-bottom:4px solid #5b21b6; color:#5b21b6; box-shadow:0 3px 10px rgba(124,58,237,0.13); }',
-      '.i3-stab[data-skill="writing"]   { background:linear-gradient(160deg,#ffffff 0%,#fef3c7 100%); border:2px solid #d97706; border-bottom:4px solid #b45309; color:#b45309; box-shadow:0 3px 10px rgba(217,119,6,0.14); }',
-      '.i3-stab[data-skill="freewrite"] { background:linear-gradient(160deg,#ffffff 0%,#ffe4e6 100%); border:2px solid #e11d48; border-bottom:4px solid #be123c; color:#be123c; box-shadow:0 3px 10px rgba(225,29,72,0.14); }',
-      '.i3-stab.is-active[data-skill="listening"] { background:linear-gradient(135deg,#0284c7,#0369a1); border-color:#38bdf8; border-bottom-color:#075985; color:#fff; box-shadow:0 0 0 3px rgba(56,189,248,0.28), 0 6px 16px rgba(2,132,199,0.36); }',
-      '.i3-stab.is-active[data-skill="reading"]   { background:linear-gradient(135deg,#059669,#047857); border-color:#34d399; border-bottom-color:#065f46; color:#fff; box-shadow:0 0 0 3px rgba(52,211,153,0.28), 0 6px 16px rgba(5,150,105,0.36); }',
-      '.i3-stab.is-active[data-skill="speaking"]  { background:linear-gradient(135deg,#7c3aed,#6d28d9); border-color:#a78bfa; border-bottom-color:#4c1d95; color:#fff; box-shadow:0 0 0 3px rgba(167,139,250,0.28), 0 6px 16px rgba(124,58,237,0.36); }',
-      '.i3-stab.is-active[data-skill="writing"]   { background:linear-gradient(135deg,#d97706,#b45309); border-color:#fbbf24; border-bottom-color:#78350f; color:#fff; box-shadow:0 0 0 3px rgba(251,191,36,0.28), 0 6px 16px rgba(217,119,6,0.36); }',
-      '.i3-stab.is-active[data-skill="freewrite"] { background:linear-gradient(135deg,#e11d48,#be123c); border-color:#fb7185; border-bottom-color:#881337; color:#fff; box-shadow:0 0 0 3px rgba(251,113,133,0.28), 0 6px 16px rgba(225,29,72,0.36); }',
-      '.i3-stab small { font-size:10.2px; font-weight:700; opacity:0.88; }',
-      /* Tier 3 4-Tool Grid */
+      /* Clean Minimalist Skill Tabs (Zero rainbow clutter) */
+      '.i3-stab { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:2px; padding:8px 6px; border-radius:11px; border:1.5px solid #e2e8f0; border-bottom:2px solid #cbd5e1; background:#ffffff; color:#1e293b; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.6px; cursor:pointer; box-shadow:0 1px 4px rgba(15,23,42,0.04); transition:transform .13s, box-shadow .16s, border-color .16s; }',
+      '.i3-stab:hover:not(.is-active) { transform:translateY(-1px); background:#f8fafc; border-color:#93c5fd; border-bottom-color:#60a5fa; }',
+      '.i3-stab > span { display:inline-flex; align-items:center; justify-content:center; line-height:1.25; }',
+      '.i3-stab small { font-size:10.6px; font-weight:600; color:#64748b; line-height:1.25; }',
+      '.i3-stab.is-active { background:linear-gradient(135deg,#2563eb,#1d4ed8) !important; border:1.5px solid #1d4ed8 !important; border-bottom:2px solid #1e40af !important; color:#ffffff !important; box-shadow:0 5px 14px rgba(37,99,235,0.28) !important; }',
+      '.i3-stab.is-active small { color:rgba(255,255,255,0.90) !important; }',
+      /* Tier 3 4-Tool Grid — Clean Pastel & Thin 1.5px Borders */
       '.i3-t3-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }',
-      '.i3-tool-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px 11px; border-radius:15px; border:2px solid #cbd5e1; border-bottom:4.5px solid #94a3b8; background:#fff; color:#0f172a; text-align:left; cursor:pointer; transition:transform .12s, box-shadow .18s; }',
-      '.i3-tool-card:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(15,23,42,0.12); }',
-      '.i3-tool-card.t-cam { background:linear-gradient(160deg,#eff6ff,#dbeafe); border-color:#60a5fa; border-bottom-color:#1d4ed8; }',
-      '.i3-tool-card.t-inf { background:linear-gradient(160deg,#fff7ed,#ffedd5); border-color:#fb923c; border-bottom-color:#c2410c; }',
-      '.i3-tool-card.t-trp { background:linear-gradient(160deg,#fefce8,#fef3c7); border-color:#facc15; border-bottom-color:#b45309; }',
-      '.i3-tool-card.t-mb  { background:linear-gradient(160deg,#fff1f2,#ffe4e6); border-color:#fb7185; border-bottom-color:#be123c; }',
-      '.i3-tool-card.is-active { box-shadow:0 0 0 3px rgba(109,40,217,0.36), 0 10px 22px rgba(15,23,42,0.16); transform:translateY(-2px); }',
-      '.i3-tool-ico { font-size:22px; line-height:1; }',
-      '.i3-tool-title { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.8px; color:#0f172a; line-height:1.25; }',
-      '.i3-tool-sub { font-size:11px; color:#475569; font-weight:600; line-height:1.3; }',
+      '.i3-tool-card { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:5px; padding:11px 12px; border-radius:13px; border:1.5px solid #e2e8f0; border-bottom:2px solid #cbd5e1; background:#ffffff; color:#0f172a; text-align:left; cursor:pointer; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:transform .13s, box-shadow .16s, border-color .16s; }',
+      '.i3-tool-card:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(15,23,42,0.08); }',
+      '.i3-tool-card.t-cam { background:#f8fbff; border-color:#bfdbfe; border-bottom-color:#93c5fd; }',
+      '.i3-tool-card.t-inf { background:#fffaf5; border-color:#fed7aa; border-bottom-color:#fdba74; }',
+      '.i3-tool-card.t-trp { background:#fefdf5; border-color:#fde68a; border-bottom-color:#fcd34d; }',
+      '.i3-tool-card.t-mb  { background:#fff8f9; border-color:#fecdd3; border-bottom-color:#fda4af; }',
+      '.i3-tool-card.is-active { background:linear-gradient(135deg,#eff6ff,#dbeafe); border-color:#2563eb; border-bottom-color:#1d4ed8; box-shadow:0 0 0 2.5px rgba(37,99,235,0.18), 0 6px 14px rgba(37,99,235,0.12); transform:translateY(-1px); }',
+      '.i3-tool-head { display:flex; align-items:flex-start; gap:7px; width:100%; }',
+      '.i3-tool-ico { font-size:19px; line-height:1.15; flex-shrink:0; }',
+      '.i3-tool-title { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; font-size:12.8px; color:#0f172a; line-height:1.28; }',
+      '.i3-tool-sub { font-size:11.2px; color:#475569; font-weight:600; line-height:1.35; }',
       '.ielts-mb-cnt-badge { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; border-radius:99px; background:#e11d48; color:#fff; font-size:11.5px; font-weight:900; margin-left:4px; }',
       /* Panels & Diagnostic Box */
       '.i3-panel { background:#ffffff; border:2px solid #cbd5e1; border-radius:15px; padding:13px; margin-top:10px; box-shadow:0 4px 14px rgba(15,23,42,0.06); }',
@@ -481,33 +457,26 @@
       '.i3-topic-pill { padding:6px 11px; border-radius:99px; border:1.5px solid #6ee7b7; background:#ecfdf5; color:#065f46; font-size:12px; font-weight:800; cursor:pointer; }',
       '.i3-topic-pill.is-active { background:#059669; border-color:#047857; color:#fff; }',
       '.i3-streak-pill { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:800; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; }',
-      /* Neon Dark Mode (#0f172a / #1e293b + Soft Neon Glow Borders) */
-      'body.edtech-dark #ielts-tier1-wrap { background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); border-color:#38bdf8; border-bottom-color:#0284c7; box-shadow:0 0 20px rgba(56,189,248,0.22); }',
-      'body.edtech-dark #ielts-tier2-wrap { background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); border-color:#34d399; border-bottom-color:#059669; box-shadow:0 0 20px rgba(52,211,153,0.20); }',
-      'body.edtech-dark #ielts-tier3-wrap { background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); border-color:#a78bfa; border-bottom-color:#7c3aed; box-shadow:0 0 20px rgba(167,139,250,0.22); }',
-      'body.edtech-dark #ielts-detail-workspace { background:linear-gradient(180deg,#0f172a 0%,#1e293b 100%); color:#f1f5f9; box-shadow:0 0 22px rgba(56,189,248,0.14); }',
-      'body.edtech-dark .i3-goal-strip { background:rgba(15,23,42,0.72) !important; border-color:#34d399 !important; color:#d1fae5 !important; }',
+      /* Clean Dark Mode */
+      'body.edtech-dark #ielts-tier1-wrap { background:#0f172a; border-color:#334155; border-bottom-color:#1e3a8a; box-shadow:none; }',
+      'body.edtech-dark #ielts-tier2-wrap { background:#0f172a; border-color:#334155; border-bottom-color:#475569; box-shadow:none; }',
+      'body.edtech-dark #ielts-tier3-wrap { background:#0f172a; border-color:#334155; border-bottom-color:#4c1d95; box-shadow:none; }',
+      'body.edtech-dark #ielts-detail-workspace { background:#0f172a; border-color:#334155; color:#f1f5f9; box-shadow:none; }',
+      'body.edtech-dark .i3-goal-strip { background:#1e293b !important; border-color:#334155 !important; color:#cbd5e1 !important; }',
       'body.edtech-dark .i3-ws-title { color:#f8fafc !important; }',
       'body.edtech-dark .i3-title, body.edtech-dark .i3-tool-title { color:#f8fafc; }',
-      'body.edtech-dark .i3-sub, body.edtech-dark .i3-tool-sub, body.edtech-dark .i3-bsub { color:#cbd5e1; }',
-      'body.edtech-dark .i3-panel, body.edtech-dark .i3-diag-stat { background:#1e293b; border-color:#475569; color:#f1f5f9; }',
-      /* Dark Mode Luminous Multicolor 3D Borders for Band Cards & Skill Tabs */
-      'body.edtech-dark .i3-bcard:not(.is-active) { background:linear-gradient(160deg,#0f172a,#1e293b); color:#f1f5f9; }',
-      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b45"] { border-color:#10b981; border-bottom-color:#059669; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b45"] .i3-bname { color:#6ee7b7; }',
-      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b56"] { border-color:#0ea5e9; border-bottom-color:#0284c7; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b56"] .i3-bname { color:#7dd3fc; }',
-      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b67"] { border-color:#6366f1; border-bottom-color:#4f46e5; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b67"] .i3-bname { color:#a5b4fc; }',
-      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b78"] { border-color:#f59e0b; border-bottom-color:#d97706; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b78"] .i3-bname { color:#fcd34d; }',
-      'body.edtech-dark .i3-bcard:not(.is-active)[data-band="b89"] { border-color:#ec4899; border-bottom-color:#be185d; } body.edtech-dark .i3-bcard:not(.is-active)[data-band="b89"] .i3-bname { color:#f9a8d4; }',
-      'body.edtech-dark .i3-stab:not(.is-active) { background:linear-gradient(160deg,#0f172a,#1e293b); }',
-      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="listening"] { border-color:#38bdf8; border-bottom-color:#0284c7; color:#7dd3fc; }',
-      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="reading"]   { border-color:#34d399; border-bottom-color:#059669; color:#6ee7b7; }',
-      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="speaking"]  { border-color:#a78bfa; border-bottom-color:#7c3aed; color:#c4b5fd; }',
-      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="writing"]   { border-color:#fbbf24; border-bottom-color:#d97706; color:#fde68a; }',
-      'body.edtech-dark .i3-stab:not(.is-active)[data-skill="freewrite"] { border-color:#fb7185; border-bottom-color:#e11d48; color:#fda4af; }',
-      'body.edtech-dark .i3-tool-card { background:#1e293b !important; color:#f1f5f9 !important; }',
+      'body.edtech-dark .i3-sub, body.edtech-dark .i3-tool-sub, body.edtech-dark .i3-bsub { color:#94a3b8; }',
+      'body.edtech-dark .i3-panel, body.edtech-dark .i3-diag-stat { background:#1e293b; border-color:#334155; color:#f1f5f9; }',
+      'body.edtech-dark .i3-bcard:not(.is-active) { background:#1e293b; border-color:#334155; border-bottom-color:#475569; color:#f1f5f9; }',
+      'body.edtech-dark .i3-bcard:not(.is-active) .i3-bname { color:#f8fafc; }',
+      'body.edtech-dark .i3-stab:not(.is-active) { background:#1e293b; border-color:#334155; border-bottom-color:#475569; color:#e2e8f0; }',
+      'body.edtech-dark .i3-stab:not(.is-active) small { color:#94a3b8; }',
+      'body.edtech-dark .i3-tool-card:not(.is-active) { background:#1e293b !important; border-color:#334155 !important; border-bottom-color:#475569 !important; color:#f1f5f9 !important; }',
+      'body.edtech-dark .i3-tool-card.is-active { background:#1e3a8a !important; border-color:#3b82f6 !important; color:#ffffff !important; }',
+      'body.edtech-dark .i3-tool-card.is-active .i3-tool-sub { color:#dbeafe !important; }',
       /* Responsive */
       '@media (max-width:960px) { .i3-band-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .i3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .i3-skill-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); } }',
-      '@media (max-width:640px) { .i3-tier, #ielts-detail-workspace { padding:11px 10px; } .i3-band-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .i3-skill-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .i3-skill-tabs .i3-stab:last-child { grid-column:1 / -1; } #ielts-t2-shuffle-btn { margin-left:0; width:100%; justify-content:center; } .i3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .i3-diag-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .i3-cta-btn { width:100%; } }'
+      '@media (max-width:640px) { .i3-tier, #ielts-detail-workspace { padding:11px 10px; } .i3-band-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .i3-band-grid .i3-bcard:last-child { grid-column:1 / -1; } .i3-skill-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .i3-skill-tabs .i3-stab:last-child { grid-column:1 / -1; } #ielts-t2-shuffle-btn { margin-left:0; width:100%; justify-content:center; } .i3-t3-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; } .i3-diag-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .i3-cta-btn { width:100%; } }'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -1277,13 +1246,12 @@
 
     var isT2Active = (st.activePane === 'tier2');
     var bandCardsHtml = bands.map(function(b) {
-      var isAct = isT2Active && (b.id === curBand.id);
+      var isAct = (b.id === curBand.id);
       var isRec = b.id === st.recommendedBandId;
       var isOk = !!mastered[b.id];
       return '<button type="button" class="i3-bcard' + (isAct ? ' is-active' : '') + (isRec ? ' is-recommended' : '') + '" data-band="' + esc(b.id) + '" onclick="window.ieltsSelectBand(\'' + esc(b.id) + '\')">' +
-        (isRec ? '<span class="i3-rec-pill">✨ GỢI Ý CHO BẠN</span>' : (isOk ? '<span class="i3-rec-pill" style="background:#16a34a;">✅ ĐẠT BAND ' + mastered[b.id] + '</span>' : '')) +
-        '<span class="i3-bico">' + b.icon + '</span>' +
-        '<span class="i3-bname">' + esc(b.short) + '</span>' +
+        (isRec ? '<span class="i3-rec-pill">✨ GỢI Ý</span>' : (isOk ? '<span class="i3-rec-pill" style="background:#16a34a;">✅ ' + mastered[b.id] + '</span>' : '')) +
+        '<span class="i3-bhead"><span class="i3-bico">' + b.icon + '</span><span class="i3-bname">' + esc(b.short) + '</span></span>' +
         '<span class="i3-bsub">' + esc(b.sub) + '</span>' +
       '</button>';
     }).join('');
@@ -1312,11 +1280,11 @@
         '<span id="ielts-band-total-pill" style="background:#dcfce7;color:#14532d;padding:2px 9px;border-radius:99px;font-size:11.2px;font-weight:800;">🔒 60 bài độc lập + Sinh đề vô hạn</span>' +
       '</div>' +
       '<div class="i3-skill-tabs">' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'listening' ? ' is-active' : '') + '" data-skill="listening" onclick="window.ieltsSelectBandSkill(\'listening\')"><span>' + I3_ICO_HEAD + 'Listening</span><small>15 Bài + Dictation</small></button>' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'reading' ? ' is-active' : '') + '" data-skill="reading" onclick="window.ieltsSelectBandSkill(\'reading\')"><span>' + I3_ICO_BOOK + 'Reading</span><small>15 Bài Chia Đôi</small></button>' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'speaking' ? ' is-active' : '') + '" data-skill="speaking" onclick="window.ieltsSelectBandSkill(\'speaking\')"><span>' + I3_ICO_MIC + 'Speaking AI</span><small>15 Đề + Giám Khảo</small></button>' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'writing' ? ' is-active' : '') + '" data-skill="writing" onclick="window.ieltsSelectBandSkill(\'writing\')"><span>' + I3_ICO_PEN + 'Writing Lab</span><small>15 Đề Chuẩn Band</small></button>' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'freewrite' ? ' is-active' : '') + '" data-skill="freewrite" onclick="window.ieltsSelectBandSkill(\'freewrite\')"><span>✨ Tự Viết AI</span><small>Chấm Văn Phong</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'listening' ? ' is-active' : '') + '" data-skill="listening" onclick="window.ieltsSelectBandSkill(\'listening\')"><span class="i3-stab-top"><span class="i3-stab-ico">' + I3_ICO_HEAD + '</span><span>Listening</span></span><small>15 Bài + Dictation</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'reading' ? ' is-active' : '') + '" data-skill="reading" onclick="window.ieltsSelectBandSkill(\'reading\')"><span class="i3-stab-top"><span class="i3-stab-ico">' + I3_ICO_BOOK + '</span><span>Reading</span></span><small>15 Bài Chia Đôi</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'speaking' ? ' is-active' : '') + '" data-skill="speaking" onclick="window.ieltsSelectBandSkill(\'speaking\')"><span class="i3-stab-top"><span class="i3-stab-ico">' + I3_ICO_MIC + '</span><span>Speaking AI</span></span><small>15 Đề + Giám Khảo</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'writing' ? ' is-active' : '') + '" data-skill="writing" onclick="window.ieltsSelectBandSkill(\'writing\')"><span class="i3-stab-top"><span class="i3-stab-ico">' + I3_ICO_PEN + '</span><span>Writing Lab</span></span><small>15 Đề Chuẩn Band</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'freewrite' ? ' is-active' : '') + '" data-skill="freewrite" onclick="window.ieltsSelectBandSkill(\'freewrite\')"><span class="i3-stab-top"><span class="i3-stab-ico">✨</span><span>Tự Viết AI</span></span><small>Chấm Văn Phong</small></button>' +
       '</div>' +
     '</section>';
   }
@@ -1497,24 +1465,20 @@
       '</div>' +
       '<div class="i3-t3-grid">' +
         '<button type="button" class="i3-tool-card t-cam' + (isT3 && (st.t3Tool === 'cambridge' || st.t3Tool === 'writing80') ? ' is-active' : '') + '" data-t3="cambridge" onclick="window.ieltsOpenT3Tool(\'cambridge\')">' +
-          '<span class="i3-tool-ico">🎯</span>' +
-          '<span class="i3-tool-title">20 Bộ Đề Chuẩn Cambridge (Cam 01 → 20)</span>' +
+          '<span class="i3-tool-head"><span class="i3-tool-ico">🎯</span><span class="i3-tool-title">20 Bộ Đề Chuẩn Cambridge (Cam 01 → 20)</span></span>' +
           '<span class="i3-tool-sub">1.600 câu (40L + 40R) • Lọc 10 Chủ đề • Split-Screen • 80 Đề Writing</span>' +
         '</button>' +
         '<button type="button" class="i3-tool-card t-inf' + (isT3 && st.t3Tool === 'infinite' ? ' is-active' : '') + '" data-t3="infinite" onclick="window.ieltsOpenT3Tool(\'infinite\')">' +
-          '<span class="i3-tool-ico">🎲</span>' +
-          '<span class="i3-tool-title">Sinh Đề Thi Mô Phỏng Vô Hạn</span>' +
+          '<span class="i3-tool-head"><span class="i3-tool-ico">🎲</span><span class="i3-tool-title">Sinh Đề Thi Mô Phỏng Vô Hạn</span></span>' +
           '<span class="i3-tool-sub">Tự động trộn đề mới không trùng lặp theo từng kỹ năng L / R</span>' +
         '</button>' +
         '<button type="button" class="i3-tool-card t-trp' + (isT3 && st.t3Tool === 'traps' ? ' is-active' : '') + '" data-t3="traps" onclick="window.ieltsOpenT3Tool(\'traps\')">' +
-          '<span class="i3-tool-ico">💡</span>' +
-          '<span class="i3-tool-title">25 Bí Kíp Tránh Bẫy &amp; 200 Paraphrase</span>' +
+          '<span class="i3-tool-head"><span class="i3-tool-ico">💡</span><span class="i3-tool-title">25 Bí Kíp Tránh Bẫy &amp; 200 Paraphrase</span></span>' +
           '<span class="i3-tool-sub">25 Chiến thuật Cambridge 1–20 + Kho 200 từ Band 8.0+ &amp; Mini-Test 3p</span>' +
         '</button>' +
         '<button type="button" class="i3-tool-card t-mb' + (isT3 && st.t3Tool === 'mistakes' ? ' is-active' : '') + '" data-t3="mistakes" onclick="window.ieltsOpenT3Tool(\'mistakes\')">' +
-          '<span class="i3-tool-ico">📕</span>' +
-          '<span class="i3-tool-title">Sổ Lỗi Sai Tích Lũy Của Nick <span class="ielts-mb-cnt-badge">' + mbCount + '</span></span>' +
-          '<span class="i3-tool-sub">Đồng bộ Firebase • Làm đúng 2 lần liên tiếp tự động ✅ Đã Khắc Phục</span>' +
+          '<span class="i3-tool-head"><span class="i3-tool-ico">📕</span><span class="i3-tool-title">Sổ Lỗi Sai Tích Lũy <span class="ielts-mb-cnt-badge">' + mbCount + '</span></span></span>' +
+          '<span class="i3-tool-sub">Lưu tự động theo tài khoản • Làm đúng 2 lần liên tiếp tự động ✅ Đã Khắc Phục</span>' +
         '</button>' +
       '</div>' +
     '</section>';

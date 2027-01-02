@@ -256,34 +256,94 @@
   }
 </style>
 <link rel="stylesheet" href="mobile_polish_thcs_v3.css?v=40">
-<link rel="stylesheet" href="lta365_glass3d_v84.css?v=122">
-<style id="lta-modern-clean-edtech-v122">
-  /* Modern Clean EdTech Override (v122): Clean 13 Grade Cards + Sleek 6px Progress Bar + Full-Text 4-Step Pipeline */
+<link rel="stylesheet" href="lta365_glass3d_v84.css?v=123">
+<style id="lta-pastel-3d-v125">
+  /* ==================== 3D PASTEL TINTED CARDS & COLORED TACTILE BORDERS (v125) ==================== */
+  @keyframes ltaShimmerSweep {
+    0%   { transform: translateX(-140%) skewX(-22deg); }
+    45%, 100% { transform: translateX(270%) skewX(-22deg); }
+  }
+
+  /* Shimmer light sweep on ALL Active 3D Cards */
+  html body #edtech-grade-cards .edtech-gcard.is-active::after,
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn.g6-tab-active::after,
+  html body .i3-bcard.is-active::after,
+  html body .ic3-lcard.is-active::after,
+  html body .i3-stab.is-active::after,
+  html body .ic3-tab.is-active::after,
+  html body .i3-tool-card.is-active::after,
+  html body .ic3-tcard.is-active::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 0; left: 0;
+    width: 44%; height: 100%;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0) 100%) !important;
+    animation: ltaShimmerSweep 3.2s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+
+  /* ==================== 1. 13 GRADE / TRACK CARDS — 3D PASTEL COLORED BEVEL ==================== */
   html body #edtech-grade-cards .edtech-gcard {
-    background: #ffffff !important;
-    border: 1.5px solid #e2e8f0 !important;
-    border-bottom: 2px solid #cbd5e1 !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
-    color: #1e293b !important;
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    font-family: "Plus Jakarta Sans", sans-serif !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.16s ease !important;
   }
   html body #edtech-grade-cards .edtech-gcard:hover:not(.is-active) {
-    background: #f8fafc !important;
-    border-color: #93c5fd !important;
-    border-bottom-color: #60a5fa !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13), inset 0 1px 0 #ffffff !important;
   }
+  html body #edtech-grade-cards .edtech-gcard:active {
+    transform: translateY(1px) !important;
+  }
+  html body #edtech-grade-cards .edtech-gcard .et-gc-ico {
+    font-size: 18px !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Row 1: Lớp 6, 7, 8, 9, Ôn Thi Vào 10 */
+  html body #edtech-grade-cards .edtech-gcard[data-g="6"]      { background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%) !important; border: 2px solid #0284c7 !important; border-bottom: 4px solid #0369a1 !important; color: #0369a1 !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="7"]      { background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%) !important; border: 2px solid #059669 !important; border-bottom: 4px solid #047857 !important; color: #065f46 !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="8"]      { background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%) !important; border: 2px solid #d97706 !important; border-bottom: 4px solid #b45309 !important; color: #92400e !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="9"]      { background: linear-gradient(180deg, #ffffff 0%, #fee2e2 100%) !important; border: 2px solid #dc2626 !important; border-bottom: 4px solid #b91c1c !important; color: #991b1b !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="10"]     { background: linear-gradient(180deg, #ffffff 0%, #ffedd5 100%) !important; border: 2px solid #b45309 !important; border-bottom: 4px solid #92400e !important; color: #78350f !important; }
+
+  /* Row 2: Lớp 10, 11, 12, Luyện Thi Tốt Nghiệp THPT */
+  html body #edtech-grade-cards .edtech-gcard[data-g="thpt10"] { background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%) !important; border: 2px solid #4f46e5 !important; border-bottom: 4px solid #3730a3 !important; color: #3730a3 !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="thpt11"] { background: linear-gradient(180deg, #ffffff 0%, #ede9fe 100%) !important; border: 2px solid #7c3aed !important; border-bottom: 4px solid #5b21b6 !important; color: #5b21b6 !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="thpt12"] { background: linear-gradient(180deg, #ffffff 0%, #fce7f3 100%) !important; border: 2px solid #db2777 !important; border-bottom: 4px solid #be185d !important; color: #9d174d !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="daihoc"] { background: linear-gradient(180deg, #ffffff 0%, #ffe4e6 100%) !important; border: 2px solid #e11d48 !important; border-bottom: 4px solid #be123c !important; color: #9f1239 !important; }
+
+  /* Row 3: IELTS, Digital SAT, VSTEP, TOEIC */
+  html body #edtech-grade-cards .edtech-gcard[data-g="ielts"]  { background: linear-gradient(180deg, #ffffff 0%, #ccfbf1 100%) !important; border: 2px solid #0d9488 !important; border-bottom: 4px solid #0f766e !important; color: #115e59 !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="sat"]    { background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%) !important; border: 2px solid #2563eb !important; border-bottom: 4px solid #1d4ed8 !important; color: #1e40af !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="vstep"]  { background: linear-gradient(180deg, #ffffff 0%, #dcfce7 100%) !important; border: 2px solid #16a34a !important; border-bottom: 4px solid #15803d !important; color: #166534 !important; }
+  html body #edtech-grade-cards .edtech-gcard[data-g="toeic"]  { background: linear-gradient(180deg, #ffffff 0%, #ffedd5 100%) !important; border: 2px solid #ea580c !important; border-bottom: 4px solid #c2410c !important; color: #9a3412 !important; }
+
+  /* Active Grade Card: Solid Vivid Gradient in Matching Signature Color + Pure White Text */
   html body #edtech-grade-cards .edtech-gcard.is-active {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
-    border: 1.5px solid #1d4ed8 !important;
-    border-bottom: 2px solid #1e40af !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+    transform: translateY(-1px) !important;
   }
-  body.edtech-dark #edtech-grade-cards .edtech-gcard:not(.is-active) {
-    background: #1e293b !important;
-    border: 1.5px solid #334155 !important;
-    border-bottom: 2px solid #475569 !important;
-    color: #e2e8f0 !important;
-  }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="6"]      { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important; border-color: #38bdf8 !important; border-bottom-color: #075985 !important; box-shadow: 0 6px 18px rgba(2, 132, 199, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="7"]      { background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border-color: #34d399 !important; border-bottom-color: #065f46 !important; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="8"]      { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; border-color: #fbbf24 !important; border-bottom-color: #92400e !important; box-shadow: 0 6px 18px rgba(217, 119, 6, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="9"]      { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; border-color: #f87171 !important; border-bottom-color: #991b1b !important; box-shadow: 0 6px 18px rgba(220, 38, 38, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="10"]     { background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important; border-color: #fbbf24 !important; border-bottom-color: #78350f !important; box-shadow: 0 6px 18px rgba(180, 83, 9, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="thpt10"] { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important; border-color: #818cf8 !important; border-bottom-color: #312e81 !important; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="thpt11"] { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important; border-color: #a78bfa !important; border-bottom-color: #4c1d95 !important; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="thpt12"] { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%) !important; border-color: #f472b6 !important; border-bottom-color: #831843 !important; box-shadow: 0 6px 18px rgba(219, 39, 119, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="daihoc"] { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important; border-color: #fb7185 !important; border-bottom-color: #881337 !important; box-shadow: 0 6px 18px rgba(225, 29, 72, 0.36) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="ielts"]  { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important; border-color: #2dd4bf !important; border-bottom-color: #115e59 !important; box-shadow: 0 6px 18px rgba(13, 148, 136, 0.38) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="sat"]    { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important; border-color: #60a5fa !important; border-bottom-color: #1e40af !important; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="vstep"]  { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important; border-color: #4ade80 !important; border-bottom-color: #166534 !important; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.38) !important; }
+  html body #edtech-grade-cards .edtech-gcard.is-active[data-g="toeic"]  { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important; border-color: #fb923c !important; border-bottom-color: #9a3412 !important; box-shadow: 0 6px 18px rgba(234, 88, 12, 0.38) !important; }
+
+  /* 2. Sleek 6px Progress Track */
   html body #edtech-dashboard {
     background: transparent !important;
     border: none !important;
@@ -296,12 +356,483 @@
     border-radius: 99px !important;
     margin-top: 6px !important;
   }
-  body.edtech-dark #edtech-dash-track {
-    background: #334155 !important;
+  body.edtech-dark #edtech-dash-track { background: #334155 !important; }
+
+  /* 3. Connected 4-Step Pipeline — Clean 2-Line Full Text + Tactile Pastel 3D */
+  html body #g6-tabs-bar.lta-stepper-bar {
+    background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%) !important;
+    border: 2px solid #bae6fd !important;
+    border-bottom: 4px solid #38bdf8 !important;
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.10), inset 0 1px 0 #ffffff !important;
   }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn {
+    position: relative !important;
+    overflow: hidden !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+    border: 2px solid #cbd5e1 !important;
+    border-bottom: 4px solid #94a3b8 !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 #ffffff !important;
+  }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn[data-step="1"]:not(.g6-tab-active) { background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%) !important; border-color: #38bdf8 !important; border-bottom-color: #0284c7 !important; }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn[data-step="2"]:not(.g6-tab-active) { background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%) !important; border-color: #34d399 !important; border-bottom-color: #059669 !important; }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn[data-step="3"]:not(.g6-tab-active) { background: linear-gradient(180deg, #ffffff 0%, #ede9fe 100%) !important; border-color: #a78bfa !important; border-bottom-color: #7c3aed !important; }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn[data-step="4"]:not(.g6-tab-active) { background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%) !important; border-color: #fbbf24 !important; border-bottom-color: #d97706 !important; }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn:hover:not(.g6-tab-active) {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12) !important;
+  }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-num {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 9px !important;
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border: 1.5px solid #7dd3fc !important;
+  }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn[data-step="2"]:not(.g6-tab-active) .lta-step-num { background: #d1fae5 !important; color: #047857 !important; border-color: #6ee7b7 !important; }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn[data-step="3"]:not(.g6-tab-active) .lta-step-num { background: #ede9fe !important; color: #6d28d9 !important; border-color: #c4b5fd !important; }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn[data-step="4"]:not(.g6-tab-active) .lta-step-num { background: #fef3c7 !important; color: #b45309 !important; border-color: #fcd34d !important; }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn.g6-tab-active {
+    background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%) !important;
+    border: 2px solid #38bdf8 !important;
+    border-bottom: 4px solid #0369a1 !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.34) !important;
+  }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-btn.g6-tab-active .lta-step-num {
+    background: rgba(255, 255, 255, 0.24) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.48) !important;
+  }
+  html body #g6-tabs-bar.lta-stepper-bar .lta-step-title,
   html body #g6-tabs-bar.lta-stepper-bar .g6-tab-sub {
     overflow: visible !important;
     text-overflow: clip !important;
+  }
+
+  /* 4. Tinted Glassmorphism 3-Tier Containers */
+  html body #ielts-tier1-wrap,
+  html body #ic3-tier1-wrap {
+    background: linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%) !important;
+    border: 2px solid #38bdf8 !important;
+    border-bottom: 4px solid #0284c7 !important;
+    box-shadow: 0 8px 22px rgba(2, 132, 199, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  }
+  html body #ielts-tier2-wrap,
+  html body #ic3-tier2-wrap {
+    background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%) !important;
+    border: 2px solid #34d399 !important;
+    border-bottom: 4px solid #059669 !important;
+    box-shadow: 0 8px 22px rgba(5, 150, 105, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  }
+  html body #ielts-tier3-wrap,
+  html body #ic3-tier3-wrap {
+    background: linear-gradient(180deg, #faf8ff 0%, #ede9fe 100%) !important;
+    border: 2px solid #a78bfa !important;
+    border-bottom: 4px solid #6d28d9 !important;
+    box-shadow: 0 8px 22px rgba(109, 40, 217, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  }
+  html body #ielts-detail-workspace,
+  html body #ic3-detail-workspace {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 2px solid #cbd5e1 !important;
+    border-top: 4px solid #2563eb !important;
+    border-bottom: 4px solid #94a3b8 !important;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
+  }
+
+  /* ==================== 5. BAND / LEVEL CARDS (IELTS, SAT, VSTEP, TOEIC) — 3D PASTEL COLORED BEVEL ==================== */
+  html body .i3-bcard,
+  html body .ic3-lcard {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+    transition: transform 0.14s ease, box-shadow 0.18s ease !important;
+  }
+  html body .i3-bcard:hover:not(.is-active),
+  html body .ic3-lcard:hover:not(.is-active) {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13) !important;
+  }
+  html body .i3-bico,
+  html body .ic3-lico {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 9px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  /* Level 1: Emerald (#059669) */
+  html body .i3-bcard[data-band="b45"],
+  html body .ic3-lcard[data-lvl="s500"],
+  html body .ic3-lcard[data-lvl="b1"],
+  html body .ic3-lcard[data-lvl="t450"] {
+    background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%) !important;
+    border: 2px solid #10b981 !important; border-bottom: 4px solid #059669 !important;
+  }
+  html body .i3-bcard[data-band="b45"] .i3-bname,
+  html body .ic3-lcard[data-lvl="s500"] .ic3-lname,
+  html body .ic3-lcard[data-lvl="b1"] .ic3-lname,
+  html body .ic3-lcard[data-lvl="t450"] .ic3-lname { color: #065f46 !important; }
+
+  /* Level 2: Sky Blue (#0284c7) */
+  html body .i3-bcard[data-band="b56"],
+  html body .ic3-lcard[data-lvl="s600"],
+  html body .ic3-lcard[data-lvl="b2"],
+  html body .ic3-lcard[data-lvl="t600"] {
+    background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%) !important;
+    border: 2px solid #0ea5e9 !important; border-bottom: 4px solid #0284c7 !important;
+  }
+  html body .i3-bcard[data-band="b56"] .i3-bname,
+  html body .ic3-lcard[data-lvl="s600"] .ic3-lname,
+  html body .ic3-lcard[data-lvl="b2"] .ic3-lname,
+  html body .ic3-lcard[data-lvl="t600"] .ic3-lname { color: #0369a1 !important; }
+
+  /* Level 3: Indigo / Violet (#6366f1) */
+  html body .i3-bcard[data-band="b67"],
+  html body .ic3-lcard[data-lvl="s680"],
+  html body .ic3-lcard[data-lvl="c1"],
+  html body .ic3-lcard[data-lvl="t750"] {
+    background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%) !important;
+    border: 2px solid #6366f1 !important; border-bottom: 4px solid #4338ca !important;
+  }
+  html body .i3-bcard[data-band="b67"] .i3-bname,
+  html body .ic3-lcard[data-lvl="s680"] .ic3-lname,
+  html body .ic3-lcard[data-lvl="c1"] .ic3-lname,
+  html body .ic3-lcard[data-lvl="t750"] .ic3-lname { color: #3730a3 !important; }
+
+  /* Level 4: Amber (#d97706) */
+  html body .i3-bcard[data-band="b78"],
+  html body .ic3-lcard[data-lvl="s740"],
+  html body .ic3-lcard[data-lvl="t900"] {
+    background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%) !important;
+    border: 2px solid #f59e0b !important; border-bottom: 4px solid #d97706 !important;
+  }
+  html body .i3-bcard[data-band="b78"] .i3-bname,
+  html body .ic3-lcard[data-lvl="s740"] .ic3-lname,
+  html body .ic3-lcard[data-lvl="t900"] .ic3-lname { color: #92400e !important; }
+
+  /* Level 5: Magenta Rose (#db2777) */
+  html body .i3-bcard[data-band="b89"] {
+    background: linear-gradient(180deg, #ffffff 0%, #fce7f3 100%) !important;
+    border: 2px solid #ec4899 !important; border-bottom: 4px solid #be185d !important;
+  }
+  html body .i3-bcard[data-band="b89"] .i3-bname { color: #9d174d !important; }
+
+  /* Active Band/Level Cards: Saturated Gradient in Signature Color + Pure White Text */
+  html body .i3-bcard.is-active,
+  html body .ic3-lcard.is-active {
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  html body .i3-bcard.is-active .i3-bname,
+  html body .ic3-lcard.is-active .ic3-lname { color: #ffffff !important; }
+  html body .i3-bcard.is-active .i3-bsub,
+  html body .ic3-lcard.is-active .ic3-lsub { color: rgba(255, 255, 255, 0.94) !important; }
+  html body .i3-bcard.is-active .i3-bico,
+  html body .ic3-lcard.is-active .ic3-lico { background: rgba(255, 255, 255, 0.24) !important; border: 1px solid rgba(255, 255, 255, 0.4) !important; box-shadow: none !important; }
+
+  html body .i3-bcard.is-active[data-band="b45"],
+  html body .ic3-lcard.is-active[data-lvl="s500"],
+  html body .ic3-lcard.is-active[data-lvl="b1"],
+  html body .ic3-lcard.is-active[data-lvl="t450"] {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    border-color: #34d399 !important; border-bottom-color: #065f46 !important;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.36) !important;
+  }
+  html body .i3-bcard.is-active[data-band="b56"],
+  html body .ic3-lcard.is-active[data-lvl="s600"],
+  html body .ic3-lcard.is-active[data-lvl="b2"],
+  html body .ic3-lcard.is-active[data-lvl="t600"] {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+    border-color: #38bdf8 !important; border-bottom-color: #075985 !important;
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.36) !important;
+  }
+  html body .i3-bcard.is-active[data-band="b67"],
+  html body .ic3-lcard.is-active[data-lvl="s680"],
+  html body .ic3-lcard.is-active[data-lvl="c1"],
+  html body .ic3-lcard.is-active[data-lvl="t750"] {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+    border-color: #818cf8 !important; border-bottom-color: #312e81 !important;
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.36) !important;
+  }
+  html body .i3-bcard.is-active[data-band="b78"],
+  html body .ic3-lcard.is-active[data-lvl="s740"],
+  html body .ic3-lcard.is-active[data-lvl="t900"] {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    border-color: #fbbf24 !important; border-bottom-color: #92400e !important;
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.38) !important;
+  }
+  html body .i3-bcard.is-active[data-band="b89"] {
+    background: linear-gradient(135deg, #ec4899 0%, #be185d 100%) !important;
+    border-color: #f472b6 !important; border-bottom-color: #831843 !important;
+    box-shadow: 0 6px 18px rgba(190, 24, 93, 0.38) !important;
+  }
+
+  /* ==================== 6. SKILL / DOMAIN / PART TABS — 3D PASTEL COLORED BEVEL ==================== */
+  html body .i3-stab,
+  html body .ic3-tab {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 13px !important;
+    padding: 8px 6px !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    transition: transform 0.14s ease, box-shadow 0.18s ease !important;
+  }
+  html body .i3-stab:hover:not(.is-active),
+  html body .ic3-tab:hover:not(.is-active) {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.12) !important;
+  }
+  html body .i3-stab-top,
+  html body .ic3-tab-top {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    line-height: 1.2 !important;
+  }
+  html body .i3-stab-ico,
+  html body .ic3-tab-ico {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 7px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    font-size: 13.5px !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+  }
+  html body .i3-stab-ico .i3-svg-ico { margin-right: 0 !important; }
+
+  /* Listening / Blue (#0284c7) */
+  html body .i3-stab[data-skill="listening"],
+  html body .ic3-tab[data-col="blue"] {
+    background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%) !important;
+    border: 2px solid #0284c7 !important; border-bottom: 4px solid #0369a1 !important; color: #0369a1 !important;
+  }
+  html body .i3-stab[data-skill="listening"] small,
+  html body .ic3-tab[data-col="blue"] small { color: #0284c7 !important; }
+
+  /* Reading / Emerald (#059669) */
+  html body .i3-stab[data-skill="reading"],
+  html body .ic3-tab[data-col="emerald"] {
+    background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%) !important;
+    border: 2px solid #059669 !important; border-bottom: 4px solid #047857 !important; color: #065f46 !important;
+  }
+  html body .i3-stab[data-skill="reading"] small,
+  html body .ic3-tab[data-col="emerald"] small { color: #047857 !important; }
+
+  /* Speaking AI / Purple (#7c3aed) */
+  html body .i3-stab[data-skill="speaking"],
+  html body .ic3-tab[data-col="purple"] {
+    background: linear-gradient(180deg, #ffffff 0%, #ede9fe 100%) !important;
+    border: 2px solid #7c3aed !important; border-bottom: 4px solid #5b21b6 !important; color: #5b21b6 !important;
+  }
+  html body .i3-stab[data-skill="speaking"] small,
+  html body .ic3-tab[data-col="purple"] small { color: #6d28d9 !important; }
+
+  /* Writing Lab / Amber (#d97706) */
+  html body .i3-stab[data-skill="writing"],
+  html body .ic3-tab[data-col="amber"] {
+    background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%) !important;
+    border: 2px solid #d97706 !important; border-bottom: 4px solid #b45309 !important; color: #92400e !important;
+  }
+  html body .i3-stab[data-skill="writing"] small,
+  html body .ic3-tab[data-col="amber"] small { color: #b45309 !important; }
+
+  /* Tự Viết AI / Rose (#e11d48) */
+  html body .i3-stab[data-skill="freewrite"],
+  html body .ic3-tab[data-col="rose"] {
+    background: linear-gradient(180deg, #ffffff 0%, #ffe4e6 100%) !important;
+    border: 2px solid #e11d48 !important; border-bottom: 4px solid #be123c !important; color: #9f1239 !important;
+  }
+  html body .i3-stab[data-skill="freewrite"] small,
+  html body .ic3-tab[data-col="rose"] small { color: #be123c !important; }
+
+  /* Active Skill Tabs: Vivid Solid Color + Pure White Text */
+  html body .i3-stab.is-active,
+  html body .ic3-tab.is-active { color: #ffffff !important; transform: translateY(-1px) !important; }
+  html body .i3-stab.is-active small,
+  html body .ic3-tab.is-active small { color: rgba(255, 255, 255, 0.92) !important; }
+  html body .i3-stab.is-active .i3-stab-ico,
+  html body .ic3-tab.is-active .ic3-tab-ico { background: rgba(255, 255, 255, 0.24) !important; color: #ffffff !important; }
+
+  html body .i3-stab.is-active[data-skill="listening"],
+  html body .ic3-tab.is-active[data-col="blue"]    { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important; border-color: #38bdf8 !important; border-bottom-color: #075985 !important; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.36) !important; }
+  html body .i3-stab.is-active[data-skill="reading"],
+  html body .ic3-tab.is-active[data-col="emerald"] { background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border-color: #34d399 !important; border-bottom-color: #065f46 !important; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.36) !important; }
+  html body .i3-stab.is-active[data-skill="speaking"],
+  html body .ic3-tab.is-active[data-col="purple"]  { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important; border-color: #a78bfa !important; border-bottom-color: #4c1d95 !important; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.36) !important; }
+  html body .i3-stab.is-active[data-skill="writing"],
+  html body .ic3-tab.is-active[data-col="amber"]   { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; border-color: #fbbf24 !important; border-bottom-color: #92400e !important; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.36) !important; }
+  html body .i3-stab.is-active[data-skill="freewrite"],
+  html body .ic3-tab.is-active[data-col="rose"]    { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important; border-color: #fb7185 !important; border-bottom-color: #881337 !important; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.36) !important; }
+
+  /* ==================== 7. TIER 3 COMPACT HORIZONTAL 3D PASTEL CARDS (-35% HEIGHT) ==================== */
+  html body .i3-tool-card,
+  html body .ic3-tcard {
+    position: relative !important;
+    overflow: hidden !important;
+    padding: 10px 11px !important;
+    gap: 4px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    transition: transform 0.14s ease, box-shadow 0.18s ease !important;
+  }
+  html body .i3-tool-card:hover:not(.is-active),
+  html body .ic3-tcard:hover:not(.is-active) {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.13) !important;
+  }
+  html body .i3-tool-head,
+  html body .ic3-thead {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  html body .i3-tool-ico,
+  html body .ic3-tico {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+    background: rgba(255, 255, 255, 0.86) !important;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08) !important;
+  }
+  html body .i3-tool-title,
+  html body .ic3-ttitle {
+    font-family: "Plus Jakarta Sans", sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 12.8px !important;
+    line-height: 1.25 !important;
+  }
+  html body .i3-tool-sub,
+  html body .ic3-tcard .ic3-lsub {
+    font-size: 11px !important;
+    line-height: 1.32 !important;
+  }
+
+  /* Card 1: Blue (#0284c7) */
+  html body .i3-tool-card.t-cam,
+  html body .ic3-tcard.c-mk {
+    background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%) !important;
+    border: 2px solid #0284c7 !important; border-bottom: 4px solid #0369a1 !important;
+  }
+  html body .i3-tool-card.t-cam .i3-tool-title,
+  html body .ic3-tcard.c-mk .ic3-ttitle { color: #0c4a6e !important; }
+
+  /* Card 2: Amber (#d97706) */
+  html body .i3-tool-card.t-inf,
+  html body .ic3-tcard.c-inf {
+    background: linear-gradient(180deg, #ffffff 0%, #fef3c7 100%) !important;
+    border: 2px solid #d97706 !important; border-bottom: 4px solid #b45309 !important;
+  }
+  html body .i3-tool-card.t-inf .i3-tool-title,
+  html body .ic3-tcard.c-inf .ic3-ttitle { color: #78350f !important; }
+
+  /* Card 3: Royal Purple (#7c3aed) */
+  html body .i3-tool-card.t-trp,
+  html body .ic3-tcard.c-trp {
+    background: linear-gradient(180deg, #ffffff 0%, #ede9fe 100%) !important;
+    border: 2px solid #7c3aed !important; border-bottom: 4px solid #5b21b6 !important;
+  }
+  html body .i3-tool-card.t-trp .i3-tool-title,
+  html body .ic3-tcard.c-trp .ic3-ttitle { color: #4c1d95 !important; }
+
+  /* Card 4: Coral Rose (#e11d48) */
+  html body .i3-tool-card.t-mb,
+  html body .ic3-tcard.c-mb {
+    background: linear-gradient(180deg, #ffffff 0%, #ffe4e6 100%) !important;
+    border: 2px solid #e11d48 !important; border-bottom: 4px solid #be123c !important;
+  }
+  html body .i3-tool-card.t-mb .i3-tool-title,
+  html body .ic3-tcard.c-mb .ic3-ttitle { color: #881337 !important; }
+
+  /* Active Tier 3 Card: Unmistakable Vivid Solid Gradient + Pure White Text! */
+  html body .i3-tool-card.is-active,
+  html body .ic3-tcard.is-active {
+    color: #ffffff !important;
+    transform: translateY(-2px) !important;
+  }
+  html body .i3-tool-card.is-active .i3-tool-title,
+  html body .ic3-tcard.is-active .ic3-ttitle { color: #ffffff !important; }
+  html body .i3-tool-card.is-active .i3-tool-sub,
+  html body .ic3-tcard.is-active .ic3-lsub { color: rgba(255, 255, 255, 0.94) !important; }
+  html body .i3-tool-card.is-active .i3-tool-ico,
+  html body .ic3-tcard.is-active .ic3-tico { background: rgba(255, 255, 255, 0.24) !important; border: 1px solid rgba(255, 255, 255, 0.42) !important; box-shadow: none !important; }
+
+  html body .i3-tool-card.t-cam.is-active,
+  html body .ic3-tcard.c-mk.is-active  { background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important; border-color: #38bdf8 !important; border-bottom-color: #1e3a8a !important; box-shadow: 0 7px 20px rgba(2, 132, 199, 0.38) !important; }
+  html body .i3-tool-card.t-inf.is-active,
+  html body .ic3-tcard.c-inf.is-active { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; border-color: #fbbf24 !important; border-bottom-color: #92400e !important; box-shadow: 0 7px 20px rgba(217, 119, 6, 0.38) !important; }
+  html body .i3-tool-card.t-trp.is-active,
+  html body .ic3-tcard.c-trp.is-active { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important; border-color: #a78bfa !important; border-bottom-color: #4c1d95 !important; box-shadow: 0 7px 20px rgba(109, 40, 217, 0.38) !important; }
+  html body .i3-tool-card.t-mb.is-active,
+  html body .ic3-tcard.c-mb.is-active  { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important; border-color: #fb7185 !important; border-bottom-color: #881337 !important; box-shadow: 0 7px 20px rgba(225, 29, 72, 0.38) !important; }
+
+  /* ==================== 8. DARK MODE — DEEP SLATE + LUMINOUS COLORED 3D BORDERS ==================== */
+  body.edtech-dark #edtech-grade-cards .edtech-gcard:not(.is-active),
+  body.edtech-dark #g6-tabs-bar.lta-stepper-bar .lta-step-btn:not(.g6-tab-active),
+  body.edtech-dark .i3-bcard:not(.is-active),
+  body.edtech-dark .ic3-lcard:not(.is-active),
+  body.edtech-dark .i3-stab:not(.is-active),
+  body.edtech-dark .ic3-tab:not(.is-active),
+  body.edtech-dark .i3-tool-card:not(.is-active),
+  body.edtech-dark .ic3-tcard:not(.is-active) {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+  body.edtech-dark .i3-bcard:not(.is-active) .i3-bname,
+  body.edtech-dark .ic3-lcard:not(.is-active) .ic3-lname,
+  body.edtech-dark .i3-tool-card:not(.is-active) .i3-tool-title,
+  body.edtech-dark .ic3-tcard:not(.is-active) .ic3-ttitle { color: #f8fafc !important; }
+  body.edtech-dark .i3-bcard:not(.is-active) .i3-bsub,
+  body.edtech-dark .ic3-lcard:not(.is-active) .ic3-lsub,
+  body.edtech-dark .i3-stab:not(.is-active) small,
+  body.edtech-dark .ic3-tab:not(.is-active) small,
+  body.edtech-dark .i3-tool-card:not(.is-active) .i3-tool-sub,
+  body.edtech-dark .ic3-tcard:not(.is-active) .ic3-lsub { color: #cbd5e1 !important; }
+  body.edtech-dark .i3-bico,
+  body.edtech-dark .ic3-lico,
+  body.edtech-dark .i3-stab-ico,
+  body.edtech-dark .ic3-tab-ico,
+  body.edtech-dark .i3-tool-ico,
+  body.edtech-dark .ic3-tico { background: rgba(255, 255, 255, 0.12) !important; color: #f8fafc !important; }
+  body.edtech-dark #ielts-tier1-wrap,
+  body.edtech-dark #ic3-tier1-wrap { background: linear-gradient(180deg, #0f172a 0%, #172554 100%) !important; box-shadow: 0 0 20px rgba(56, 189, 248, 0.22) !important; }
+  body.edtech-dark #ielts-tier2-wrap,
+  body.edtech-dark #ic3-tier2-wrap { background: linear-gradient(180deg, #0f172a 0%, #064e3b 100%) !important; box-shadow: 0 0 20px rgba(52, 211, 153, 0.20) !important; }
+  body.edtech-dark #ielts-tier3-wrap,
+  body.edtech-dark #ic3-tier3-wrap { background: linear-gradient(180deg, #0f172a 0%, #2e1065 100%) !important; box-shadow: 0 0 20px rgba(167, 139, 250, 0.22) !important; }
+  body.edtech-dark #ielts-detail-workspace,
+  body.edtech-dark #ic3-detail-workspace { background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important; border-color: #334155 !important; }
+  body.edtech-dark #g6-tabs-bar.lta-stepper-bar { background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important; }
+
+  /* ==================== 9. MOBILE POLISH ==================== */
+  @media (max-width: 640px) {
+    html body .i3-bcard, html body .ic3-lcard, html body .i3-tool-card, html body .ic3-tcard { padding: 9px 10px !important; }
+    html body .i3-bico, html body .ic3-lico, html body .i3-tool-ico, html body .ic3-tico { width: 25px !important; height: 25px !important; border-radius: 7px !important; font-size: 14px !important; }
+    html body .i3-bname, html body .ic3-lname { font-size: 13px !important; }
+    html body .i3-bsub, html body .ic3-lsub { font-size: 10.8px !important; }
+    html body #g6-tabs-bar.lta-stepper-bar .lta-step-num { width: 25px !important; height: 25px !important; border-radius: 7px !important; }
+    html body #g6-tabs-bar.lta-stepper-bar .lta-step-title { font-size: 12.2px !important; white-space: normal !important; }
+    html body #g6-tabs-bar.lta-stepper-bar .g6-tab-sub { font-size: 10.2px !important; white-space: normal !important; }
   }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
@@ -2218,7 +2749,7 @@ document.addEventListener('click', function(ev){
 </section>
 <script src="daily_gamify_v38.js?v=38"></script>
 <script src="intl_thpt_engine.js?v=108"></script>
-<script src="data_lop6_units_master.js?v=122"></script>
+<script src="data_lop6_units_master.js?v=123"></script>
 <script src="unit_patterns_48.js?v=96"></script>
 <script src="grade10_3tier_patterns.js?v=105"></script>
 <script src="thpt_3tier_exam.js?v=107"></script>
@@ -2227,8 +2758,8 @@ document.addEventListener('click', function(ev){
 <script src="ai_writing_style_analyzer.js?v=117"></script>
 <script src="ielts_cd_tools.js?v=116"></script>
 <script src="ielts_cambridge_pro.js?v=119"></script>
-<script src="ielts_3tier_engine.js?v=121"></script>
-<script src="intl_3tier_certs.js?v=121"></script>
+<script src="ielts_3tier_engine.js?v=125"></script>
+<script src="intl_3tier_certs.js?v=125"></script>
 <script src="teacher_vocab_assign.js?v=117"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>

@@ -1000,26 +1000,46 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       titleEl.innerHTML = roadTitles[g] || ('🧭 Lộ Trình Học &amp; Luyện Đề Chuẩn Lớp ' + g + ' (Unit 1–12 &amp; Đề Định Kỳ)');
     }
     var t1 = document.getElementById('g6-tab-1'), t2 = document.getElementById('g6-tab-2'), t3 = document.getElementById('g6-tab-3'), t4 = document.getElementById('g6-tab-4');
+    var _setStepTab = function(el, num, title, sub) {
+      if (!el) return;
+      el.innerHTML =
+        '<span class="lta-step-num" id="lta-snum-' + num + '">' + num + '</span>' +
+        '<span class="lta-step-txt">' +
+          '<span class="lta-step-mob-tag">Bước ' + num + '/4</span>' +
+          '<span class="lta-step-title">' + title + '</span>' +
+          '<span class="g6-tab-sub">' + sub + '</span>' +
+        '</span>';
+    };
     if (g === '10' || g === 'daihoc') {
-      if (t1) t1.innerHTML = '<span>📌 1. Bí Kíp &amp; Từ Vựng</span><span class="g6-tab-sub">Chiến thuật &amp; Collocations</span>';
-      if (t2) t2.innerHTML = '<span>📝 2. Đề Thực Chiến</span><span class="g6-tab-sub">' + (g === 'daihoc' ? '40 câu / 50 phút' : '20–40 câu chuẩn') + '</span>';
-      if (t3) t3.innerHTML = '<span>🎮 3. Đấu Trường</span><span class="g6-tab-sub">Phản xạ 3 game</span>';
-      if (t4) t4.innerHTML = '<span>🎤 4. Luyện Nói AI</span><span class="g6-tab-sub">Phản xạ &amp; Thuyết trình</span>';
-    } else if (g === 'ielts' || g === 'vstep') {
-      if (t1) t1.innerHTML = '<span>✍️ 1. Kiến Thức &amp; Writing Lab</span><span class="g6-tab-sub">Word Counter &amp; Rubric</span>';
-      if (t2) t2.innerHTML = '<span>📝 2. Đề Chuẩn ' + g.toUpperCase() + '</span><span class="g6-tab-sub">' + (g === 'ielts' ? 'Band 4.0–9.0' : 'Bậc B1–B2–C1') + '</span>';
-      if (t3) t3.innerHTML = '<span>🎮 3. Trò Chơi Từ Vựng</span><span class="g6-tab-sub">Ôn nhanh 3 game</span>';
-      if (t4) t4.innerHTML = '<span>🎤 4. Speaking 3 Parts</span><span class="g6-tab-sub">' + (g === 'ielts' ? 'Cue Card 1p+2p AI' : 'Sơ đồ tư duy Mind Map') + '</span>';
-    } else if (g === 'sat' || g === 'toeic') {
-      if (t1) t1.innerHTML = '<span>📌 1. Chiến Thuật &amp; Từ Vựng</span><span class="g6-tab-sub">' + (g === 'sat' ? 'Digital SAT RW' : 'Từ vựng công sở') + '</span>';
-      if (t2) t2.innerHTML = '<span>📝 2. Đề Thực Chiến ' + g.toUpperCase() + '</span><span class="g6-tab-sub">' + (g === 'sat' ? 'Bluebook ⊘ • 200–800' : 'Part 1–7 • L/R 990') + '</span>';
-      if (t3) t3.innerHTML = '<span>🎮 3. Luyện Từ 3D</span><span class="g6-tab-sub">Ôn nhanh 3 game</span>';
-      if (t4) t4.innerHTML = '<span>🎤 4. Luyện Nói AI</span><span class="g6-tab-sub">4 cấp độ chuẩn</span>';
+      _setStepTab(t1, 1, 'Bí Kíp &amp; Từ Vựng', 'Chiến thuật trọng tâm');
+      _setStepTab(t2, 2, 'Đề Thực Chiến', g === 'daihoc' ? '40 câu / 50 phút' : '20–40 câu chuẩn');
+      _setStepTab(t3, 3, 'Đấu Trường', 'Phản xạ 3 game');
+      _setStepTab(t4, 4, 'Luyện Nói AI', 'Phản xạ &amp; Nghe lại');
+    } else if (g === 'ielts') {
+      _setStepTab(t1, 1, 'Test Đầu Vào', 'Định vị Band 20p');
+      _setStepTab(t2, 2, 'Lộ Trình Band', '5 mốc • 300 bài');
+      _setStepTab(t3, 3, 'Cam 01 → 20', 'Thi thử &amp; Writing');
+      _setStepTab(t4, 4, 'Sổ Lỗi Sai', 'Vá lỗ hổng AI');
+    } else if (g === 'sat') {
+      _setStepTab(t1, 1, 'Test Đầu Vào', 'Định vị SAT 18p');
+      _setStepTab(t2, 2, 'Lộ Trình Điểm', '4 mốc 500–800');
+      _setStepTab(t3, 3, 'Thi Bluebook', '54 câu • 2 Module');
+      _setStepTab(t4, 4, 'Sổ Lỗi Sai', 'Vá lỗ hổng SAT');
+    } else if (g === 'vstep') {
+      _setStepTab(t1, 1, 'Test Định Vị', 'Xếp bậc A2–C1');
+      _setStepTab(t2, 2, 'Lộ Trình B1–C1', '4 kỹ năng chuẩn');
+      _setStepTab(t3, 3, 'Thi Thử Full', 'Chuẩn Bộ GD&amp;ĐT');
+      _setStepTab(t4, 4, 'Sổ Lỗi Sai', 'Vá lỗ hổng VSTEP');
+    } else if (g === 'toeic') {
+      _setStepTab(t1, 1, 'Mini-Test 20p', 'Định vị L/R 990');
+      _setStepTab(t2, 2, 'Lộ Trình Điểm', '450+ đến 900+');
+      _setStepTab(t3, 3, 'Thi Format Mới', 'Tách cột L &amp; R');
+      _setStepTab(t4, 4, 'Sổ Lỗi Sai', 'Vá lỗ hổng TOEIC');
     } else {
-      if (t1) t1.innerHTML = '<span>📌 1. Kiến Thức</span><span class="g6-tab-sub">Từ vựng &amp; Ngữ pháp</span>';
-      if (t2) t2.innerHTML = '<span>📝 2. Đề Chuẩn</span><span class="g6-tab-sub">Đủ 6 phần thi thật</span>';
-      if (t3) t3.innerHTML = '<span>🎮 3. Trò Chơi</span><span class="g6-tab-sub">Ôn nhanh 3 game</span>';
-      if (t4) t4.innerHTML = '<span>🎤 4. Luyện Nói AI</span><span class="g6-tab-sub">4 cấp độ</span>';
+      _setStepTab(t1, 1, 'Kiến Thức', 'Từ vựng &amp; Ngữ pháp');
+      _setStepTab(t2, 2, 'Đề Chuẩn', 'Đủ 6 phần thi thật');
+      _setStepTab(t3, 3, 'Trò Chơi', 'Ôn nhanh 3 game');
+      _setStepTab(t4, 4, 'Luyện Nói AI', '4 cấp độ &amp; Nghe lại');
     }
   }
 
@@ -1371,6 +1391,21 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       if (b) b.classList.toggle('g6-tab-active', k === t);
     });
     window.ltaSyncStepperState();
+    var cg = String(window.curGMasterGrade || '');
+    if (cg === 'ielts' && window.IELTS_MASTER && window.ielts3State) {
+      if (t === 1) { var el1 = document.getElementById('ielts-tier1-wrap'); if (el1) el1.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (t === 2 && typeof window.ieltsSelectBandSkill === 'function') { window.ieltsSelectBandSkill(window.ielts3State.activeSkill || 'listening'); }
+      else if (t === 3 && typeof window.ieltsOpenT3Tool === 'function') { window.ieltsOpenT3Tool('cambridge'); }
+      else if (t === 4 && typeof window.ieltsOpenT3Tool === 'function') { window.ieltsOpenT3Tool('mistakes'); }
+      return;
+    }
+    if ((cg === 'sat' || cg === 'vstep' || cg === 'toeic') && window.ic3State && window.ic3State[cg]) {
+      if (t === 1) { var c1 = document.getElementById('ic3-tier1-wrap'); if (c1) c1.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (t === 2 && typeof window.ic3SelectLvl === 'function') { window.ic3SelectLvl(cg, window.ic3State[cg].activeLvl); }
+      else if (t === 3 && typeof window.ic3OpenT3 === 'function') { window.ic3OpenT3(cg, 'mock'); }
+      else if (t === 4 && typeof window.ic3OpenT3 === 'function') { window.ic3OpenT3(cg, 'mistakes'); }
+      return;
+    }
     if (typeof window._g10ShowTopicContent === 'function') window._g10ShowTopicContent();
     window.renderG6Content();
   };
