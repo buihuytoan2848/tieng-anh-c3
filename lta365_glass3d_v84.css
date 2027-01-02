@@ -1122,3 +1122,193 @@ body.edtech-dark #g6-tabs-bar.lta-stepper-bar .lta-step-btn:not(.g6-tab-active) 
 body.edtech-dark #g6-tabs-bar.lta-stepper-bar .lta-step-mob-tag {
   color: #38bdf8 !important;
 }
+
+/* ==================== 11. UNIFIED 1-ROW 3D NAVIGATOR & BAND READINESS METER (v121) ==================== */
+.edtech-nav-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  min-height: 42px;
+  padding: 7px 9px;
+  margin-bottom: 10px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1.5px solid #bae6fd;
+  border-bottom: 3px solid #38bdf8;
+  box-sizing: border-box;
+}
+.edtech-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 310px;
+  min-width: 0;
+}
+.edtech-nav-arrow {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  border: 2px solid #bae6fd !important;
+  border-bottom: 3.5px solid #0284c7 !important;
+  color: #0369a1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 3px 9px rgba(2, 132, 199, 0.13);
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.edtech-nav-arrow:hover:not(:disabled) {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), 0 4px 12px rgba(2, 132, 199, 0.2);
+  transform: translateY(-1px);
+}
+.edtech-nav-arrow:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+.edtech-select-3d-wrap {
+  position: relative !important;
+  flex: 1 1 200px !important;
+  min-width: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+html body select.edtech-select-3d {
+  width: 100% !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  color: #0f172a !important;
+  background-color: #f0f9ff !important;
+  background-image: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
+  border-radius: 14px !important;
+  border: 2px solid #bae6fd !important;
+  border-bottom: 3.5px solid #0284c7 !important;
+  padding: 0 44px 0 13px !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  cursor: pointer !important;
+  text-overflow: ellipsis !important;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.13) !important;
+}
+.edtech-select-3d-badge {
+  position: absolute !important;
+  right: 9px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.30);
+}
+.edtech-inf-btn {
+  height: 42px !important;
+  padding: 0 14px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  border-bottom: 3.5px solid #c2410c !important;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+  color: #ffffff !important;
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  font-weight: 800 !important;
+  font-size: 12.8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.26);
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+.edtech-inf-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 15px rgba(234, 88, 12, 0.35);
+}
+/* Band Readiness Meter (%) */
+.i3-readiness-box {
+  flex: 1 1 280px;
+  min-width: 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+  border: 1.5px solid #6ee7b7;
+  border-left: 4px solid #059669;
+  border-radius: 12px;
+  padding: 7px 11px;
+  box-sizing: border-box;
+}
+.i3-readiness-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: #065f46;
+}
+.i3-readiness-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.i3-readiness-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: #d1fae5;
+  overflow: hidden;
+  margin-top: 5px;
+}
+.i3-readiness-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #0ea5e9);
+  transition: width 0.35s ease;
+}
+body.edtech-dark .edtech-nav-bar {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-color: #38bdf8;
+}
+body.edtech-dark .edtech-nav-arrow {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+  border-color: #38bdf8 !important;
+  border-bottom-color: #0284c7 !important;
+  color: #7dd3fc !important;
+}
+body.edtech-dark select.edtech-select-3d {
+  color: #f1f5f9 !important;
+  background-color: #0f172a !important;
+  background-image: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+  border-color: #38bdf8 !important;
+  border-bottom-color: #0284c7 !important;
+}
+body.edtech-dark .i3-readiness-box {
+  background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+  border-color: #34d399;
+}
+body.edtech-dark .i3-readiness-top { color: #a7f3d0; }
+body.edtech-dark .i3-readiness-sub { color: #cbd5e1; }
+body.edtech-dark .i3-readiness-track { background: #1e293b; }
+@media (max-width: 640px) {
+  .edtech-nav-group { flex: 1 1 100%; gap: 6px; }
+  html body select.edtech-select-3d { font-size: 13px !important; padding: 0 38px 0 10px !important; }
+  .edtech-inf-btn { width: 100% !important; }
+}

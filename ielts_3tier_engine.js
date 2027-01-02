@@ -16,6 +16,10 @@
   var I3_ICO_PEN = '<svg class="i3-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
   var I3_ICO_WRENCH = '<svg class="i3-svg-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
   var I3_ICO_LIST = '<svg class="i3-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
+  var I3_ICO_CHEV_L = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+  var I3_ICO_CHEV_R = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+  var I3_ICO_CHEV_D_W = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  var I3_ICO_SPIN_W = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -267,6 +271,46 @@
       localStorage.setItem(k, JSON.stringify(m));
     } catch (e) {}
   }
+  function loadBandScores() {
+    try {
+      var k = 'lta_ielts_band_scores_' + (getCurUid() || 'guest');
+      return JSON.parse(localStorage.getItem(k) || '{}') || {};
+    } catch (e) { return {}; }
+  }
+  function saveBandScore(bandId, drillId, score10) {
+    if (!bandId || !drillId) return;
+    var sc = loadBandScores();
+    var prev = sc[drillId];
+    var best = prev && typeof prev.score10 === 'number' ? Math.max(prev.score10, score10) : score10;
+    sc[drillId] = { bandId: bandId, score10: Math.round(best * 10) / 10, at: Date.now() };
+    try {
+      var k = 'lta_ielts_band_scores_' + (getCurUid() || 'guest');
+      localStorage.setItem(k, JSON.stringify(sc));
+    } catch (e) {}
+  }
+  function computeBandReadiness(bandId) {
+    var pxMap = { b45: 'B45_', b56: 'B56_', b67: 'B67_', b78: 'B78_', b89: 'B89_' };
+    var px = pxMap[bandId] || '';
+    var doneMap = loadDoneDrills();
+    var scoreMap = loadBandScores();
+    var doneIds = {};
+    Object.keys(doneMap).forEach(function(id) { if (px && id.indexOf(px) === 0) doneIds[id] = true; });
+    Object.keys(scoreMap).forEach(function(id) {
+      if ((scoreMap[id] && scoreMap[id].bandId === bandId) || (px && id.indexOf(px) === 0)) doneIds[id] = true;
+    });
+    var ids = Object.keys(doneIds);
+    var doneCnt = ids.length;
+    if (!doneCnt) return { doneCnt: 0, avg10: 0, pct: 0, ready: false };
+    var sum = 0;
+    ids.forEach(function(id) {
+      sum += (scoreMap[id] && typeof scoreMap[id].score10 === 'number') ? scoreMap[id].score10 : 8.0;
+    });
+    var avg10 = Math.round((sum / doneCnt) * 10) / 10;
+    var volPart = Math.min(1, doneCnt / 10) * 50;
+    var scPart = Math.min(1, avg10 / 7.5) * 50;
+    var pct = Math.min(100, Math.round(volPart + scPart));
+    return { doneCnt: doneCnt, avg10: avg10, pct: pct, ready: doneCnt >= 10 && avg10 >= 7.5 };
+  }
 
   window.ielts3State = {
     // Active detail workspace pane below all 3 tiers: default to Tier 3 Cambridge 01->20 open immediately!
@@ -289,6 +333,8 @@
     t2ListenMode: 'mcq', // mcq | dictation
     t2SpeakMode: 'practice', // practice | examiner
     t2DrillIdx: { listening: 0, reading: 0, speaking: 0, writing: 0 },
+    t2InfDrill: null, // dynamically generated infinite drill for active band/skill
+    t2InfSeed: 100,
     t2ShuffledQs: null,
     t2ShuffleKey: '',
     t2Ans: {},
@@ -721,7 +767,9 @@
     st.activeBandId = bandId;
     st.activeTopicId = '';
     st.activeSkill = 'listening';
+    st.t2ListenMode = 'mcq';
     st.t2DrillIdx = { listening: 0, reading: 0, speaking: 0, writing: 0 };
+    st.t2InfDrill = null;
     st.t2ShuffledQs = null;
     st.t2ShuffleKey = '';
     st.t2Ans = {};
@@ -734,11 +782,58 @@
     var st = window.ielts3State;
     st.activePane = 'tier2';
     if (!st.t2DrillIdx) st.t2DrillIdx = { listening: 0, reading: 0, speaking: 0, writing: 0 };
-    st.t2DrillIdx[st.activeSkill] = Number(idx) || 0;
+    st.t2DrillIdx[st.activeSkill] = Math.max(0, Number(idx) || 0);
+    st.t2InfDrill = null;
     st.t2ShuffledQs = null;
     st.t2ShuffleKey = '';
     st.t2Ans = {};
     st.t2Graded = false;
+    window._renderIelts3Tier();
+  };
+
+  // Infinite Band-Matrix Drill Generator (white SVG rotating arrows button)
+  window.ieltsGenBandInfiniteDrill = function() {
+    var im = window.IELTS_MASTER;
+    var st = window.ielts3State;
+    var bank = getBandBank(im, st.activeBandId);
+    if (!bank) return;
+    var sk = st.activeSkill;
+    st.t2InfSeed = (st.t2InfSeed || 100) + 1;
+    st.t2Ans = {};
+    st.t2Graded = false;
+    st.t2ShuffledQs = null;
+    st.t2ShuffleKey = '';
+    var code = (st.activeBandId || 'b45').toUpperCase() + '_INF' + st.t2InfSeed;
+
+    if (sk === 'listening') {
+      var lPool = [];
+      (bank.listening || []).forEach(function(dr) {
+        if (!dr.isDictation) prepareT2Questions(dr, true, true).forEach(function(q) { lPool.push(q); });
+      });
+      var picked = shuf(lPool).slice(0, 6);
+      st.t2InfDrill = {
+        bandId: st.activeBandId,
+        skill: 'listening',
+        id: code,
+        title: 'Đề Listening Tổng Hợp Sinh Tự Động #' + st.t2InfSeed + ' (Chuẩn ' + st.activeBandId.toUpperCase() + ')',
+        questions: picked
+      };
+    } else if (sk === 'reading') {
+      var rArr = bank.reading || [];
+      var pickR = rArr[Math.floor(Math.random() * rArr.length)];
+      st.t2InfDrill = {
+        bandId: st.activeBandId,
+        skill: 'reading',
+        id: code,
+        title: 'Bài Reading Trộn Mới #' + st.t2InfSeed + ': ' + (pickR ? pickR.title : ''),
+        passage: pickR ? pickR.passage : '',
+        questions: pickR ? prepareT2Questions(pickR, false, true) : []
+      };
+    } else {
+      st.t2InfDrill = null;
+      window.ieltsSmartNextDrill();
+      return;
+    }
     window._renderIelts3Tier();
   };
 
@@ -775,6 +870,7 @@
 
   window.ieltsMarkT2DrillDone = function(drillId) {
     saveDoneDrill(drillId);
+    saveBandScore(window.ielts3State.activeBandId, drillId, 8.2);
     if (typeof window.awardThcsPoints === 'function') window.awardThcsPoints(10, 'Hoàn thành bài IELTS ' + drillId);
     window._renderIelts3Tier();
   };
@@ -783,10 +879,12 @@
     var st = window.ielts3State;
     st.activePane = 'tier2';
     st.activeSkill = skill;
+    st.t2InfDrill = null;
     st.t2Ans = {};
     st.t2Graded = false;
     st.t2ShuffledQs = null;
     st.t2ShuffleKey = '';
+    if (skill === 'writing' && window.icpState) window.icpState.wMode = 'band';
     if (skill === 'levelup') {
       var im = window.IELTS_MASTER;
       var bank = getBandBank(im, st.activeBandId);
@@ -823,7 +921,10 @@
       if (st.t2Ans[qi] === q.ans) ok++;
       else window.ieltsMistakeBank.recordQuestionMistake(q);
     });
-    if (window._ieltsCurDrillId) saveDoneDrill(window._ieltsCurDrillId);
+    if (window._ieltsCurDrillId) {
+      saveDoneDrill(window._ieltsCurDrillId);
+      saveBandScore(st.activeBandId, window._ieltsCurDrillId, (ok / Math.max(1, qs.length)) * 10);
+    }
     if (typeof window.awardThcsPoints === 'function' && ok > 0) {
       window.awardThcsPoints(ok * 3, 'Luyện IELTS ' + (window._ieltsCurDrillId || st.activeBandId));
     }
@@ -1143,19 +1244,27 @@
   };
 
   function renderDrillBar(drills, activeIdx, doneMap, skillLabel) {
-    var btns = (drills || []).map(function(dr, i) {
-      var num = (i < 9 ? '0' : '') + (i + 1);
+    var list = drills || [];
+    var tot = list.length;
+    var cur = Math.max(0, Math.min(Math.max(0, tot - 1), Number(activeIdx) || 0));
+    var optsHtml = list.map(function(dr, i) {
+      var num2 = (i < 9 ? '0' : '') + (i + 1);
+      var tot2 = (tot < 10 ? '0' : '') + tot;
+      var shortTitle = String(dr.title || '').replace(/\s*\(Band [^)]+\)\s*$/i, '');
+      if (shortTitle.length > 46) shortTitle = shortTitle.slice(0, 45) + '…';
       var isDone = !!doneMap[dr.id];
-      var cls = 'i3-drill-btn' + (i === activeIdx ? ' is-active' : '') + (isDone ? ' is-done' : '');
-      return '<button type="button" class="' + cls + '" data-drill-id="' + esc(dr.id) + '" onclick="window.ieltsSelectT2Drill(' + i + ')" title="' + esc(dr.title) + '">' +
-        (isDone ? '✅ ' : '') + 'Bài Luyện ' + num +
-      '</button>';
+      return '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + (isDone ? '✅ ' : '') + 'Bài ' + num2 + '/' + tot2 + ' • ' + esc(shortTitle) + '</option>';
     }).join('');
-    var doneCnt = (drills || []).filter(function(dr) { return !!doneMap[dr.id]; }).length;
-    return '<div class="i3-drill-bar" id="ielts-t2-drill-bar">' +
-      '<span style="font-size:11.8px;font-weight:900;color:#0369a1;">📂 ' + esc(skillLabel) + ' (' + doneCnt + '/' + (drills || []).length + ' xong):</span>' +
-      btns +
-      '<button type="button" id="ielts-t2-shuffle-btn" onclick="window.ieltsSmartNextDrill()">🔄 Đổi Bài Luyện Mới</button>' +
+    return '<div class="edtech-nav-bar" id="ielts-t2-drill-bar">' +
+      '<div class="edtech-nav-group">' +
+        '<button type="button" id="ielts-t2-prev-btn" class="edtech-nav-arrow" title="Bài trước"' + (cur <= 0 ? ' disabled' : '') + ' onclick="window.ieltsSelectT2Drill(' + (cur - 1) + ')">' + I3_ICO_CHEV_L + '</button>' +
+        '<div class="edtech-select-3d-wrap">' +
+          '<select id="ielts-t2-lesson-sel" class="edtech-select-3d" aria-label="Chọn bài luyện ' + esc(skillLabel) + '" onchange="window.ieltsSelectT2Drill(this.value)">' + optsHtml + '</select>' +
+          '<span class="edtech-select-3d-badge" aria-hidden="true">' + I3_ICO_CHEV_D_W + '</span>' +
+        '</div>' +
+        '<button type="button" id="ielts-t2-next-btn" class="edtech-nav-arrow" title="Bài kế tiếp"' + (cur >= tot - 1 ? ' disabled' : '') + ' onclick="window.ieltsSelectT2Drill(' + (cur + 1) + ')">' + I3_ICO_CHEV_R + '</button>' +
+      '</div>' +
+      '<button type="button" id="ielts-t2-infinite-btn" class="edtech-inf-btn" onclick="window.ieltsGenBandInfiniteDrill()">' + I3_ICO_SPIN_W + '<span>Sinh Bài Luyện Mới Vô Hạn</span></button>' +
     '</div>';
   }
 
@@ -1163,6 +1272,8 @@
     var bands = im.band_levels || [];
     var mastered = loadMasteredBands();
     var curBand = bands.find(function(b) { return b.id === st.activeBandId; }) || bands[0];
+    var nextBandObj = bands.find(function(b) { return b.id === curBand.nextBandId; }) || curBand;
+    var rd = computeBandReadiness(curBand.id);
 
     var isT2Active = (st.activePane === 'tier2');
     var bandCardsHtml = bands.map(function(b) {
@@ -1180,21 +1291,31 @@
     return '<section id="ielts-tier2-wrap" class="i3-tier">' +
       '<div class="i3-head">' +
         '<div>' +
-          '<div class="i3-title">📈 Tầng 2 — Lộ Trình Luyện Tập Nâng Band (5 Cấp Độ Độc Lập 0% Trùng Lặp)</div>' +
-          '<div class="i3-sub">Mỗi mốc Band có kho riêng (5 Listening • 5 Reading • 8 Speaking AI • 5 Writing Lab) + Tự Viết AI 3 lớp.</div>' +
+          '<div class="i3-title">📈 Tầng 2 — Lộ Trình Luyện Tập Nâng Band (5 Cấp Độ Độc Lập • 300 Bài 0% Trùng Lặp)</div>' +
+          '<div class="i3-sub">Mỗi mốc Band có 60 bài riêng (15 Listening • 15 Reading • 15 Speaking AI • 15 Writing Lab) + Sinh đề vô hạn.</div>' +
         '</div>' +
-        '<button type="button" id="ielts-levelup-btn" class="i3-cta-btn is-amber" style="padding:8px 13px;font-size:12.4px;" onclick="window.ieltsSelectBandSkill(\'levelup\')">🔄 Thi Đánh Giá Lên Band (' + esc(curBand.short) + ')</button>' +
       '</div>' +
       '<div class="i3-band-grid">' + bandCardsHtml + '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;">' +
+        '<div id="ielts-band-readiness" class="i3-readiness-box">' +
+          '<div class="i3-readiness-top">' +
+            '<span>📊 Độ sẵn sàng lên ' + esc(nextBandObj.short) + ': <b id="ielts-rd-pct" style="color:#0284c7;">' + rd.pct + '%</b></span>' +
+            '<span style="font-size:11.2px;color:' + (rd.ready ? '#15803d' : '#0369a1') + ';">' + (rd.ready ? '🚀 Đủ điều kiện bứt phá Band!' : ('Đã xong ' + rd.doneCnt + '/10 bài • TB: ' + rd.avg10.toFixed(1) + '/10')) + '</span>' +
+          '</div>' +
+          '<div class="i3-readiness-track"><div class="i3-readiness-fill" style="width:' + rd.pct + '%;"></div></div>' +
+          '<div class="i3-readiness-sub">Hoàn thành ≥ 10 bài với điểm TB ≥ 7.5 để sẵn sàng bứt phá Band.</div>' +
+        '</div>' +
+        '<button type="button" id="ielts-levelup-btn" class="i3-cta-btn is-amber" style="padding:10px 14px;font-size:12.6px;" onclick="window.ieltsSelectBandSkill(\'levelup\')">🔄 Thi Đánh Giá Lên Band (' + esc(curBand.short) + ')</button>' +
+      '</div>' +
       '<div class="i3-goal-strip" style="background:rgba(255,255,255,0.75);border:1px solid #a7f3d0;border-radius:10px;padding:7px 10px;font-size:12px;color:#065f46;margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">' +
         '<span><b>🎯 Mục tiêu ' + esc(curBand.short) + ':</b> ' + esc((curBand.goals || []).join(' • ')) + '</span>' +
-        '<span style="background:#dcfce7;color:#14532d;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">🔒 23 bài độc lập</span>' +
+        '<span id="ielts-band-total-pill" style="background:#dcfce7;color:#14532d;padding:2px 9px;border-radius:99px;font-size:11.2px;font-weight:800;">🔒 60 bài độc lập + Sinh đề vô hạn</span>' +
       '</div>' +
       '<div class="i3-skill-tabs">' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'listening' ? ' is-active' : '') + '" data-skill="listening" onclick="window.ieltsSelectBandSkill(\'listening\')"><span>' + I3_ICO_HEAD + 'Listening</span><small>5 Bài + Dictation</small></button>' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'reading' ? ' is-active' : '') + '" data-skill="reading" onclick="window.ieltsSelectBandSkill(\'reading\')"><span>' + I3_ICO_BOOK + 'Reading</span><small>5 Bài Chia Đôi</small></button>' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'speaking' ? ' is-active' : '') + '" data-skill="speaking" onclick="window.ieltsSelectBandSkill(\'speaking\')"><span>' + I3_ICO_MIC + 'Speaking AI</span><small>8 Đề + Giám Khảo</small></button>' +
-        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'writing' ? ' is-active' : '') + '" data-skill="writing" onclick="window.ieltsSelectBandSkill(\'writing\')"><span>' + I3_ICO_PEN + 'Writing Lab</span><small>5 Đề Chuẩn Band</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'listening' ? ' is-active' : '') + '" data-skill="listening" onclick="window.ieltsSelectBandSkill(\'listening\')"><span>' + I3_ICO_HEAD + 'Listening</span><small>15 Bài + Dictation</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'reading' ? ' is-active' : '') + '" data-skill="reading" onclick="window.ieltsSelectBandSkill(\'reading\')"><span>' + I3_ICO_BOOK + 'Reading</span><small>15 Bài Chia Đôi</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'speaking' ? ' is-active' : '') + '" data-skill="speaking" onclick="window.ieltsSelectBandSkill(\'speaking\')"><span>' + I3_ICO_MIC + 'Speaking AI</span><small>15 Đề + Giám Khảo</small></button>' +
+        '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'writing' ? ' is-active' : '') + '" data-skill="writing" onclick="window.ieltsSelectBandSkill(\'writing\')"><span>' + I3_ICO_PEN + 'Writing Lab</span><small>15 Đề Chuẩn Band</small></button>' +
         '<button type="button" class="i3-stab' + (isT2Active && st.activeSkill === 'freewrite' ? ' is-active' : '') + '" data-skill="freewrite" onclick="window.ieltsSelectBandSkill(\'freewrite\')"><span>✨ Tự Viết AI</span><small>Chấm Văn Phong</small></button>' +
       '</div>' +
     '</section>';
@@ -1209,46 +1330,48 @@
 
     var skillBody = '';
     if (st.activeSkill === 'listening' && bank) {
-      var modeSwitchL =
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">' +
-          '<button type="button" id="ielts-lmode-mcq" class="i3-drill-btn' + (st.t2ListenMode !== 'dictation' ? ' is-active' : '') + '" onclick="window.ielts3State.t2ListenMode=\'mcq\';window._renderIelts3Tier();">' + I3_ICO_HEAD + 'Luyện Nghe Trắc Nghiệm (5 Bài)</button>' +
-          '<button type="button" id="ielts-lmode-dict" class="i3-drill-btn' + (st.t2ListenMode === 'dictation' ? ' is-active' : '') + '" onclick="window.ielts3State.t2ListenMode=\'dictation\';window._renderIelts3Tier();">' + I3_ICO_PEN + 'Nghe Chép Chính Tả (Dictation)</button>' +
-        '</div>';
-      if (st.t2ListenMode === 'dictation' && typeof window.icdRenderDictationPanel === 'function') {
-        skillBody = modeSwitchL + window.icdRenderDictationPanel(bank, curBand.short);
+      var lDrills = bank.listening || [];
+      var li = (st.t2DrillIdx.listening || 0) % Math.max(1, lDrills.length);
+      var useInfL = st.t2InfDrill && st.t2InfDrill.bandId === curBand.id && st.t2InfDrill.skill === 'listening';
+      var lDr = useInfL ? st.t2InfDrill : lDrills[li];
+      var isDictLesson = !useInfL && lDr && lDr.isDictation;
+      var navBarL = renderDrillBar(lDrills, li, doneMap, 'Listening ' + curBand.short);
+      if (isDictLesson && typeof window.icdRenderDictationPanel === 'function') {
+        if (window.icdState && typeof lDr.dictationIdx === 'number') window.icdState.dictIdx = lDr.dictationIdx;
+        skillBody = navBarL +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">' +
+            '<strong style="font-size:13.5px;color:#0369a1;">✍️ [' + esc(lDr.id) + '] ' + esc(lDr.title) + '</strong>' +
+            '<button type="button" onclick="window.ieltsMarkT2DrillDone(\'' + esc(lDr.id) + '\')" style="background:#16a34a;color:#fff;border:none;border-bottom:3px solid #15803d;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11.8px;cursor:pointer;">' + (doneMap[lDr.id] ? '✅ Đã Hoàn Thành' : '☑️ Đánh Dấu Hoàn Thành') + '</button>' +
+          '</div>' +
+          window.icdRenderDictationPanel(bank, curBand.short);
       } else {
-        var lDrills = bank.listening || [];
-        var li = (st.t2DrillIdx.listening || 0) % Math.max(1, lDrills.length);
-        var lDr = lDrills[li];
         var lKey = curBand.id + '|listening|' + (lDr ? lDr.id : '');
-        var lQs = (st.t2ShuffleKey === lKey && Array.isArray(st.t2ShuffledQs))
-          ? st.t2ShuffledQs
-          : prepareT2Questions(lDr, true, false);
+        var lQs = useInfL ? (lDr.questions || [])
+          : ((st.t2ShuffleKey === lKey && Array.isArray(st.t2ShuffledQs)) ? st.t2ShuffledQs : prepareT2Questions(lDr, true, false));
         window._ieltsCurT2Qs = lQs;
         window._ieltsCurDrillId = lDr ? lDr.id : '';
         var lOk = lQs.filter(function(q, i) { return st.t2Ans[i] === q.ans; }).length;
         skillBody =
-          modeSwitchL +
+          navBarL +
           (typeof window.icdRenderAccentBar === 'function' ? window.icdRenderAccentBar() : '') +
-          renderDrillBar(lDrills, li, doneMap, 'Listening ' + curBand.short) +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">' +
             '<strong style="font-size:13.5px;color:#0369a1;">🎧 [' + esc(lDr.id) + '] ' + esc(lDr.title) + ' (' + lQs.length + ' câu • Độc lập 100%)</strong>' +
-            (st.t2ShuffleKey === lKey ? '<span style="background:#ffedd5;color:#c2410c;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">🎲 Đã xáo trộn câu hỏi &amp; đáp án</span>' : '') +
+            (useInfL ? '<span style="background:#ffedd5;color:#c2410c;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;">🎲 Đề tự sinh vô hạn theo ma trận ' + esc(curBand.short) + '</span>' : '') +
           '</div>' +
           renderMcqList(lQs, st.t2Ans, st.t2Graded, 'ieltsPickT2', 'ielts_t2') +
           '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
-            '<button type="button" id="ielts-t2-grade-btn" class="i3-cta-btn is-green" onclick="window.ieltsGradeT2()">✅ Chấm Điểm Listening &amp; Đánh Dấu Hoàn Thành</button>' +
+            '<button type="button" id="ielts-t2-grade-btn" class="i3-cta-btn is-green" onclick="window.ieltsGradeT2()">✅ Chấm Điểm Listening &amp; Cập Nhật Độ Sẵn Sàng</button>' +
             (st.t2Graded ? '<span style="font-weight:900;color:#15803d;font-size:13.8px;">🏆 Đạt ' + lOk + '/' + lQs.length + ' câu (Band ' + pctToIeltsBand(lOk / Math.max(1, lQs.length)).toFixed(1) + ') • Đã tích xanh ✅ ' + esc(lDr.id) + '!</span>' : '') +
           '</div>';
       }
     } else if (st.activeSkill === 'reading' && bank) {
       var rDrills = bank.reading || [];
       var ri = (st.t2DrillIdx.reading || 0) % Math.max(1, rDrills.length);
-      var rDr = rDrills[ri];
+      var useInfR = st.t2InfDrill && st.t2InfDrill.bandId === curBand.id && st.t2InfDrill.skill === 'reading';
+      var rDr = useInfR ? st.t2InfDrill : rDrills[ri];
       var rKey = curBand.id + '|reading|' + (rDr ? rDr.id : '');
-      var rQs = (st.t2ShuffleKey === rKey && Array.isArray(st.t2ShuffledQs))
-        ? st.t2ShuffledQs
-        : prepareT2Questions(rDr, false, false);
+      var rQs = useInfR ? (rDr.questions || [])
+        : ((st.t2ShuffleKey === rKey && Array.isArray(st.t2ShuffledQs)) ? st.t2ShuffledQs : prepareT2Questions(rDr, false, false));
       window._ieltsCurT2Qs = rQs;
       window._ieltsCurDrillId = rDr ? rDr.id : '';
       var rOk = rQs.filter(function(q, i) { return st.t2Ans[i] === q.ans; }).length;
@@ -1262,7 +1385,7 @@
         : (renderMcqList(rQs, st.t2Ans, st.t2Graded, 'ieltsPickT2', 'ielts_t2') + rGradeHtml);
       skillBody =
         renderDrillBar(rDrills, ri, doneMap, 'Reading ' + curBand.short) +
-        (st.t2ShuffleKey === rKey ? '<div style="margin-bottom:6px;"><span style="background:#ffedd5;color:#c2410c;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;">🎲 Đã xáo trộn câu hỏi &amp; đáp án</span></div>' : '') +
+        (useInfR ? '<div style="margin-bottom:6px;"><span style="background:#ffedd5;color:#c2410c;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;">🎲 Đề Reading tự sinh &amp; xáo trộn câu hỏi + đáp án</span></div>' : '') +
         rContent;
     } else if (st.activeSkill === 'speaking' && bank) {
       var sDrills = bank.speaking || [];
@@ -1282,7 +1405,7 @@
         : ((typeof window.ltaRenderSpeakingSimHtml === 'function' ? window.ltaRenderSpeakingSimHtml('ielts', sDr) : '') + '<div id="g6-spk-result" style="margin-top:8px;"></div>');
       skillBody =
         spModeBar +
-        renderDrillBar(sDrills, si, doneMap, 'Speaking AI (8 Bộ Đề ' + curBand.short + ')') +
+        renderDrillBar(sDrills, si, doneMap, 'Speaking AI (15 Đề ' + curBand.short + ')') +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;">' +
           '<strong style="font-size:13.5px;color:#6d28d9;">🎤 [' + esc(sDr.id) + '] ' + esc(sDr.title) + ' (Part 1 • Cue Card 1p/2p • Part 3 • Nghe Lại Giọng Em)</strong>' +
           '<button type="button" onclick="window.ieltsMarkT2DrillDone(\'' + esc(sDr.id) + '\')" style="background:#16a34a;color:#fff;border:none;border-bottom:3px solid #15803d;padding:5px 10px;border-radius:9px;font-weight:800;font-size:11.8px;cursor:pointer;">' + (doneMap[sDr.id] ? '✅ Đã Hoàn Thành' : '☑️ Đánh Dấu Đã Luyện Nói') + '</button>' +
@@ -1293,8 +1416,8 @@
       var wUse80 = window.icpState && window.icpState.wMode === 'bank80';
       var modeToggle =
         '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">' +
-          '<button type="button" id="icp-t2-wmode-80" class="g10-set-btn' + (wUse80 ? ' is-active' : '') + '" onclick="if(window.icpState)window.icpState.wMode=\'bank80\';window._renderIelts3Tier();">📚 Kho 80 Đề Writing Chuẩn Cambridge (40 T1 + 40 T2 • 2-Way AI)</button>' +
-          '<button type="button" id="icp-t2-wmode-band" class="g10-set-btn' + (!wUse80 ? ' is-active' : '') + '" onclick="if(window.icpState)window.icpState.wMode=\'band\';window._renderIelts3Tier();">✍️ 5 Đề Riêng Mốc ' + esc(curBand.short) + '</button>' +
+          '<button type="button" id="icp-t2-wmode-band" class="g10-set-btn' + (!wUse80 ? ' is-active' : '') + '" onclick="if(window.icpState)window.icpState.wMode=\'band\';window._renderIelts3Tier();">✍️ 15 Đề Chuẩn ' + esc(curBand.short) + ' (7 T1 + 8 T2)</button>' +
+          '<button type="button" id="icp-t2-wmode-80" class="g10-set-btn' + (wUse80 ? ' is-active' : '') + '" onclick="if(window.icpState)window.icpState.wMode=\'bank80\';window._renderIelts3Tier();">📚 Kho 80 Đề Writing Chuẩn Cambridge (2-Way AI)</button>' +
         '</div>';
       if (wUse80 && typeof window.icpRenderWriting80Panel === 'function') {
         skillBody = modeToggle + window.icpRenderWriting80Panel();
@@ -1354,7 +1477,7 @@
     return '<div id="ielts-t2-workspace">' +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;padding-bottom:8px;border-bottom:1.5px dashed #cbd5e1;">' +
         '<strong class="i3-ws-title" style="font-size:14.2px;color:#0f172a;">' + esc(curBand.title) + '</strong>' +
-        '<span style="background:#dcfce7;color:#14532d;padding:3px 9px;border-radius:99px;font-size:11.4px;font-weight:800;">🔒 Kho riêng ' + esc(curBand.short) + ' • 23 bài độc lập</span>' +
+        '<span style="background:#dcfce7;color:#14532d;padding:3px 9px;border-radius:99px;font-size:11.4px;font-weight:800;">🔒 Kho riêng ' + esc(curBand.short) + ' • 60 bài độc lập + Sinh đề vô hạn</span>' +
       '</div>' +
       '<div id="ielts-t2-skill-body">' + skillBody + '</div>' +
     '</div>';
@@ -1409,9 +1532,9 @@
       }
     } else if (st.t3Tool === 'writing80') {
       panelHtml = '<div id="ielts-t3-panel">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:9px;">' +
-          '<strong style="font-size:15px;color:#b45309;">✍️ Kho 80 Đề Writing Chuẩn Cambridge (40 Task 1 + 40 Task 2 • Liên Kết 2 Chiều)</strong>' +
-          '<button type="button" class="g10-set-btn" onclick="window.ieltsOpenT3Tool(\'cambridge\')">⬅️ Quay lại 20 Đề Cambridge</button>' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
+          '<strong id="icp-w80-main-title" style="flex:1 1 240px;min-width:0;font-size:15px;color:#1e3a8a;word-wrap:break-word;overflow-wrap:break-word;white-space:normal;line-height:1.4;">✍️ Kho 80 Đề Writing Chuẩn Cambridge (40 Task 1 + 40 Task 2 • Liên Kết 2 Chiều)</strong>' +
+          '<button type="button" class="g10-set-btn" style="flex-shrink:0;" onclick="window.ieltsOpenT3Tool(\'cambridge\')">⬅️ Quay lại 20 Đề Cambridge</button>' +
         '</div>' +
         (typeof window.icpRenderWriting80Panel === 'function' ? window.icpRenderWriting80Panel() : '') +
       '</div>';

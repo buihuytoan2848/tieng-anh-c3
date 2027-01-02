@@ -1341,38 +1341,79 @@
           '</div>' + (typeof window.icdRenderToeicAccentBar === 'function' ? window.icdRenderToeicAccentBar() : '');
         }
 
+        var svgChevL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+        var svgChevR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+        var svgChevDW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+        var svgSpinW = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
+
         // Split-Screen Reading for VSTEP Reading & TOEIC Part 6–7!
         var useSplit = ((cert === 'vstep' && sk === 'reading') || (cert === 'toeic' && (sk === 'p6' || sk === 'p7'))) && typeof window.ltaRenderCdReadingShell === 'function';
+        var unifiedNav = '';
         if (useSplit) {
           var groups = groupByPassage(qs).filter(function(g) { return g.passage && g.passage.trim().length > 20; });
           if (groups.length) {
-            var pi = (st.passageIdx || 0) % groups.length;
+            var pi = Math.max(0, Math.min(groups.length - 1, Number(st.passageIdx) || 0));
             var grp = groups[pi];
             window._ic3CurT2Qs = grp.qs;
             var gOk = grp.qs.filter(function(q, i) { return st.t2Ans[i] === q.ans; }).length;
-            var pNav = groups.length > 1 ? ('<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">' +
-              groups.map(function(g, i) { return '<button type="button" class="g10-set-btn' + (i === pi ? ' is-active' : '') + '" onclick="window.ic3State.' + cert + '.passageIdx=' + i + ';window.ic3State.' + cert + '.t2Ans={};window.ic3State.' + cert + '.t2Graded=false;window._renderIntl3Certs();">📖 Bài Đọc 0' + (i + 1) + ' (' + g.qs.length + ' câu)</button>'; }).join('') +
-            '</div>') : '';
+            var pOpts = groups.map(function(g, i) {
+              var n2 = (i < 9 ? '0' : '') + (i + 1);
+              var t2 = (groups.length < 10 ? '0' : '') + groups.length;
+              return '<option value="' + i + '"' + (i === pi ? ' selected' : '') + '>Bài ' + n2 + '/' + t2 + ' • ' + cert.toUpperCase() + ' ' + sk.toUpperCase() + ' (' + g.qs.length + ' câu)</option>';
+            }).join('');
+            unifiedNav = '<div class="edtech-nav-bar" id="ic3-unified-nav">' +
+              '<div class="edtech-nav-group">' +
+                '<button type="button" class="edtech-nav-arrow"' + (pi <= 0 ? ' disabled' : '') + ' onclick="window.ic3State.' + cert + '.passageIdx=' + (pi - 1) + ';window.ic3State.' + cert + '.t2Ans={};window.ic3State.' + cert + '.t2Graded=false;window._renderIntl3Certs();">' + svgChevL + '</button>' +
+                '<div class="edtech-select-3d-wrap">' +
+                  '<select id="ic3-lesson-sel" class="edtech-select-3d" onchange="window.ic3State.' + cert + '.passageIdx=Number(this.value)||0;window.ic3State.' + cert + '.t2Ans={};window.ic3State.' + cert + '.t2Graded=false;window._renderIntl3Certs();">' + pOpts + '</select>' +
+                  '<span class="edtech-select-3d-badge" aria-hidden="true">' + svgChevDW + '</span>' +
+                '</div>' +
+                '<button type="button" class="edtech-nav-arrow"' + (pi >= groups.length - 1 ? ' disabled' : '') + ' onclick="window.ic3State.' + cert + '.passageIdx=' + (pi + 1) + ';window.ic3State.' + cert + '.t2Ans={};window.ic3State.' + cert + '.t2Graded=false;window._renderIntl3Certs();">' + svgChevR + '</button>' +
+              '</div>' +
+              '<button type="button" id="ic3-smart-next-btn" class="edtech-inf-btn" onclick="window.ic3SmartNextDrill(\'' + cert + '\')">' + svgSpinW + '<span>Sinh Bài Mới Vô Hạn</span></button>' +
+            '</div>';
             var gBtn = '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">' +
               '<button type="button" id="ic3-t2-grade-btn" class="ic3-cta is-green" onclick="window.ic3GradeT2(\'' + cert + '\')">✅ Chấm Điểm &amp; Mở Dẫn Chứng Trong Bài</button>' +
               (st.t2Graded ? '<span style="font-weight:900;color:#15803d;font-size:13.6px;">🏆 Đạt ' + gOk + '/' + grp.qs.length + ' câu!</span>' : '') +
             '</div>';
             accent = cert === 'vstep' ? 'emerald' : (sk === 'p6' ? 'purple' : 'amber');
-            html = shuffleBar + pNav + window.ltaRenderCdReadingShell('ic3_cd_t2', cert.toUpperCase() + ' ' + sk.toUpperCase() + ' — Bài Đọc 0' + (pi + 1), grp.passage, grp.qs, st.t2Ans, st.t2Graded, 'ic3PickT2', gBtn, { cert: cert, enableElim: true, startIdx: 0 });
+            html = unifiedNav + (st.t2CustomNote ? '<div id="ic3-custom-note" style="margin-bottom:8px;padding:6px 10px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:9px;font-size:12px;font-weight:800;color:#065f46;">' + esc(st.t2CustomNote) + '</div>' : '') + window.ltaRenderCdReadingShell('ic3_cd_t2', cert.toUpperCase() + ' ' + sk.toUpperCase() + ' — Bài Đọc 0' + (pi + 1), grp.passage, grp.qs, st.t2Ans, st.t2Graded, 'ic3PickT2', gBtn, { cert: cert, enableElim: true, startIdx: 0 });
           } else {
             useSplit = false;
           }
         }
         if (!useSplit) {
           accent = (sk === 'reading' || sk === 'info' || sk === 'p5') ? 'emerald' : ((sk === 'conv' || sk === 'p6') ? 'purple' : ((sk === 'expr' || sk === 'p7') ? 'amber' : 'blue'));
-          window._ic3CurT2Qs = qs;
-          var ok = qs.filter(function(q, i) { return st.t2Ans[i] === q.ans; }).length;
+          // Chunk into clean 5-question lessons navigable via unified [◀] + [Dropdown 3D ⌄] + [▶]
+          var chunkSz = 5;
+          var totalSets = Math.max(1, Math.ceil(qs.length / chunkSz));
+          var curSet = Math.max(0, Math.min(totalSets - 1, Number(st.passageIdx) || 0));
+          var shownSetQs = qs.slice(curSet * chunkSz, (curSet + 1) * chunkSz);
+          if (!shownSetQs.length) shownSetQs = qs;
+          var setOpts = Array.from({ length: totalSets }, function(_, idx) {
+            var n2 = (idx < 9 ? '0' : '') + (idx + 1);
+            var t2 = (totalSets < 10 ? '0' : '') + totalSets;
+            return '<option value="' + idx + '"' + (idx === curSet ? ' selected' : '') + '>Bài ' + n2 + '/' + t2 + ' • ' + esc(lvlObj.short) + ' (' + sk.toUpperCase() + ')</option>';
+          }).join('');
+          unifiedNav = '<div class="edtech-nav-bar" id="ic3-unified-nav">' +
+            '<div class="edtech-nav-group">' +
+              '<button type="button" class="edtech-nav-arrow"' + (curSet <= 0 ? ' disabled' : '') + ' onclick="window.ic3State.' + cert + '.passageIdx=' + (curSet - 1) + ';window.ic3State.' + cert + '.t2Ans={};window.ic3State.' + cert + '.t2Graded=false;window._renderIntl3Certs();">' + svgChevL + '</button>' +
+              '<div class="edtech-select-3d-wrap">' +
+                '<select id="ic3-lesson-sel" class="edtech-select-3d" onchange="window.ic3State.' + cert + '.passageIdx=Number(this.value)||0;window.ic3State.' + cert + '.t2Ans={};window.ic3State.' + cert + '.t2Graded=false;window._renderIntl3Certs();">' + setOpts + '</select>' +
+                '<span class="edtech-select-3d-badge" aria-hidden="true">' + svgChevDW + '</span>' +
+              '</div>' +
+              '<button type="button" class="edtech-nav-arrow"' + (curSet >= totalSets - 1 ? ' disabled' : '') + ' onclick="window.ic3State.' + cert + '.passageIdx=' + (curSet + 1) + ';window.ic3State.' + cert + '.t2Ans={};window.ic3State.' + cert + '.t2Graded=false;window._renderIntl3Certs();">' + svgChevR + '</button>' +
+            '</div>' +
+            '<button type="button" id="ic3-smart-next-btn" class="edtech-inf-btn" onclick="window.ic3SmartNextDrill(\'' + cert + '\')">' + svgSpinW + '<span>Sinh Bài Mới Vô Hạn</span></button>' +
+          '</div>';
+          window._ic3CurT2Qs = shownSetQs;
+          var ok = shownSetQs.filter(function(q, i) { return st.t2Ans[i] === q.ans; }).length;
           var allowElim = isSat || (cert === 'toeic' && ['p5', 'p6', 'p7'].indexOf(sk) !== -1) || (cert === 'vstep' && sk === 'reading');
-          html = toeicLTop + shuffleBar +
-            renderMcqList(cert, qs, st.t2Ans, st.t2Graded, 'ic3PickT2', 'ic3_t2', allowElim, 0, true) +
+          html = toeicLTop + unifiedNav + (st.t2CustomNote ? '<div id="ic3-custom-note" style="margin-bottom:8px;padding:6px 10px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:9px;font-size:12px;font-weight:800;color:#065f46;">' + esc(st.t2CustomNote) + '</div>' : '') +
+            renderMcqList(cert, shownSetQs, st.t2Ans, st.t2Graded, 'ic3PickT2', 'ic3_t2', allowElim, 0, true) +
             '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;">' +
               '<button type="button" id="ic3-t2-grade-btn" class="ic3-cta is-green" onclick="window.ic3GradeT2(\'' + cert + '\')">✅ Chấm Điểm, Khóa Câu Đã Làm &amp; Lưu Lỗi Sai</button>' +
-              (st.t2Graded ? '<span style="font-weight:900;color:#15803d;font-size:13.8px;">🏆 Đạt ' + ok + '/' + qs.length + ' câu!</span>' : '') +
+              (st.t2Graded ? '<span style="font-weight:900;color:#15803d;font-size:13.8px;">🏆 Đạt ' + ok + '/' + shownSetQs.length + ' câu!</span>' : '') +
             '</div>';
         }
       }
