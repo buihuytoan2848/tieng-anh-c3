@@ -1316,12 +1316,50 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     });
     try { localStorage.setItem('edtech_last_grade', String(window.curGMasterGrade || '6')); localStorage.setItem('edtech_last_node_' + String(window.curGMasterGrade || '6'), String(i)); } catch (e) {}
     window._g6UpdateRoadmapLabels();
+    if (typeof window.ltaSyncStepperState === 'function') window.ltaSyncStepperState();
     if (typeof window._g10ShowTopicContent === 'function') window._g10ShowTopicContent();
     if (typeof window._edtechUpdateDashboard === 'function') window._edtechUpdateDashboard();
     window.renderG6Content();
   };
 
+  function ltaGetStepKey() {
+    return 'lta_steps_' + String(window.curGMasterGrade || '6') + '_' + String(window.curG6Node || 0);
+  }
+  function ltaLoadStepMap() {
+    try { return JSON.parse(localStorage.getItem(ltaGetStepKey()) || '{}') || {}; } catch (e) { return {}; }
+  }
+  window.ltaMarkStepDone = function(stepNum) {
+    var k = Number(stepNum);
+    if (k < 1 || k > 4) return;
+    var map = ltaLoadStepMap();
+    map[k] = true;
+    try { localStorage.setItem(ltaGetStepKey(), JSON.stringify(map)); } catch (e) {}
+    window.ltaSyncStepperState();
+  };
+  window.ltaSyncStepperState = function() {
+    var map = ltaLoadStepMap();
+    // Auto-credit Step 2 if current unit already has a recorded exam score
+    try {
+      var ms = window.G6_ROADMAP && window.G6_ROADMAP[window.curG6Node];
+      if (ms && typeof window._gGetScore === 'function' && window._gGetScore(window.curGMasterGrade || '6', ms.id) !== null) {
+        map[2] = true;
+      }
+    } catch (e) {}
+    [1, 2, 3, 4].forEach(function(k) {
+      var done = !!map[k];
+      var btn = document.getElementById('g6-tab-' + k);
+      var num = document.getElementById('lta-snum-' + k);
+      var conn = document.getElementById('lta-sconn-' + k);
+      if (btn) btn.classList.toggle('is-done', done);
+      if (num) num.textContent = done ? '✓' : String(k);
+      if (conn) conn.classList.toggle('is-lit', done);
+    });
+  };
+
   window.selectG6Tab = function(t) {
+    var prevT = Number(window.curG6Tab || 0);
+    if (prevT === 1 && t > 1) window.ltaMarkStepDone(1);
+    if (prevT === 3 && t === 4) window.ltaMarkStepDone(3);
     window.stopG6Audio();
     if (t !== 2) g6StopExamTimer();
     else window.g6ExamStartTime = Date.now();
@@ -1332,6 +1370,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
       var b = document.getElementById('g6-tab-' + k);
       if (b) b.classList.toggle('g6-tab-active', k === t);
     });
+    window.ltaSyncStepperState();
     if (typeof window._g10ShowTopicContent === 'function') window._g10ShowTopicContent();
     window.renderG6Content();
   };
@@ -1405,6 +1444,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
     });
 
     window.curG6Graded = true;
+    if (typeof window.ltaMarkStepDone === 'function') window.ltaMarkStepDone(2);
     if (!isRetry && typeof window._gClearDraft === 'function') window._gClearDraft();
 
     document.querySelectorAll('.g6-ts-btn').forEach(function(btn) {
@@ -1883,6 +1923,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
   };
 
   window.g6EvaluateSpeech = function(targetTxt, spokenTxt, panelId) {
+    if (typeof window.ltaMarkStepDone === 'function') window.ltaMarkStepDone(4);
     var out = document.getElementById(panelId || 'g6-spk-result');
     if (!out) return null;
     var rawTokens = String(targetTxt || '').split(/\s+/).filter(Boolean);
@@ -3378,11 +3419,26 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           '<div id="g6-badge-strip"></div>' +
         '</div>' +
         '<div id="g6-road-strip">' + rBtns + '</div>' +
-        '<div id="g6-tabs-bar">' +
-          '<button type="button" class="g6-tab-btn" id="g6-tab-1" onclick="selectG6Tab(1)"><span>📌 1. Kiến Thức</span><span class="g6-tab-sub">Từ vựng &amp; Ngữ pháp</span></button>' +
-          '<button type="button" class="g6-tab-btn" id="g6-tab-2" onclick="selectG6Tab(2)"><span>📝 2. Đề Chuẩn</span><span class="g6-tab-sub">Đủ 6 phần thi thật</span></button>' +
-          '<button type="button" class="g6-tab-btn" id="g6-tab-3" onclick="selectG6Tab(3)"><span>🎮 3. Trò Chơi</span><span class="g6-tab-sub">Ôn nhanh 3 game</span></button>' +
-          '<button type="button" class="g6-tab-btn" id="g6-tab-4" onclick="selectG6Tab(4)"><span>🎤 4. Luyện Nói AI</span><span class="g6-tab-sub">4 cấp độ</span></button>' +
+        '<div id="g6-tabs-bar" class="lta-stepper-bar">' +
+          '<button type="button" class="g6-tab-btn lta-step-btn" id="g6-tab-1" data-step="1" onclick="selectG6Tab(1)">' +
+            '<span class="lta-step-num" id="lta-snum-1">1</span>' +
+            '<span class="lta-step-txt"><span class="lta-step-mob-tag">Bước 1/4</span><span class="lta-step-title">Kiến Thức</span><span class="g6-tab-sub">Từ vựng, Ngữ pháp &amp; Mẫu câu</span></span>' +
+          '</button>' +
+          '<span class="lta-step-conn" id="lta-sconn-1" aria-hidden="true">➔</span>' +
+          '<button type="button" class="g6-tab-btn lta-step-btn" id="g6-tab-2" data-step="2" onclick="selectG6Tab(2)">' +
+            '<span class="lta-step-num" id="lta-snum-2">2</span>' +
+            '<span class="lta-step-txt"><span class="lta-step-mob-tag">Bước 2/4</span><span class="lta-step-title">Đề Chuẩn</span><span class="g6-tab-sub">Đủ 6 phần thi thật</span></span>' +
+          '</button>' +
+          '<span class="lta-step-conn" id="lta-sconn-2" aria-hidden="true">➔</span>' +
+          '<button type="button" class="g6-tab-btn lta-step-btn" id="g6-tab-3" data-step="3" onclick="selectG6Tab(3)">' +
+            '<span class="lta-step-num" id="lta-snum-3">3</span>' +
+            '<span class="lta-step-txt"><span class="lta-step-mob-tag">Bước 3/4</span><span class="lta-step-title">Trò Chơi</span><span class="g6-tab-sub">Ôn nhanh 3 game</span></span>' +
+          '</button>' +
+          '<span class="lta-step-conn" id="lta-sconn-3" aria-hidden="true">➔</span>' +
+          '<button type="button" class="g6-tab-btn lta-step-btn" id="g6-tab-4" data-step="4" onclick="selectG6Tab(4)">' +
+            '<span class="lta-step-num" id="lta-snum-4">4</span>' +
+            '<span class="lta-step-txt"><span class="lta-step-mob-tag">Bước 4/4</span><span class="lta-step-title">Luyện Nói AI</span><span class="g6-tab-sub">4 cấp độ &amp; Nghe lại giọng</span></span>' +
+          '</button>' +
         '</div>' +
         '<div id="g6-stage-body"></div>' +
       '</div>';
