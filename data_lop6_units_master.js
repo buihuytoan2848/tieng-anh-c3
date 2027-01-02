@@ -3422,7 +3422,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
         '<div id="g6-tabs-bar" class="lta-stepper-bar">' +
           '<button type="button" class="g6-tab-btn lta-step-btn" id="g6-tab-1" data-step="1" onclick="selectG6Tab(1)">' +
             '<span class="lta-step-num" id="lta-snum-1">1</span>' +
-            '<span class="lta-step-txt"><span class="lta-step-mob-tag">Bước 1/4</span><span class="lta-step-title">Kiến Thức</span><span class="g6-tab-sub">Từ vựng, Ngữ pháp &amp; Mẫu câu</span></span>' +
+            '<span class="lta-step-txt"><span class="lta-step-mob-tag">Bước 1/4</span><span class="lta-step-title">Kiến Thức</span><span class="g6-tab-sub">Từ vựng &amp; Ngữ pháp</span></span>' +
           '</button>' +
           '<span class="lta-step-conn" id="lta-sconn-1" aria-hidden="true">➔</span>' +
           '<button type="button" class="g6-tab-btn lta-step-btn" id="g6-tab-2" data-step="2" onclick="selectG6Tab(2)">' +
@@ -3437,7 +3437,7 @@ window._makeG6Ms = function(id, lbl, uIds, isFY, gOpt) {
           '<span class="lta-step-conn" id="lta-sconn-3" aria-hidden="true">➔</span>' +
           '<button type="button" class="g6-tab-btn lta-step-btn" id="g6-tab-4" data-step="4" onclick="selectG6Tab(4)">' +
             '<span class="lta-step-num" id="lta-snum-4">4</span>' +
-            '<span class="lta-step-txt"><span class="lta-step-mob-tag">Bước 4/4</span><span class="lta-step-title">Luyện Nói AI</span><span class="g6-tab-sub">4 cấp độ &amp; Nghe lại giọng</span></span>' +
+            '<span class="lta-step-txt"><span class="lta-step-mob-tag">Bước 4/4</span><span class="lta-step-title">Luyện Nói AI</span><span class="g6-tab-sub">4 cấp độ &amp; Nghe lại</span></span>' +
           '</button>' +
         '</div>' +
         '<div id="g6-stage-body"></div>' +
@@ -3612,21 +3612,15 @@ window.edtechInjectProUI = function() {
     /* 5 Center Grade Cards */
     '#edtech-hero-wrap { max-width:980px; margin:12px auto 8px; padding:0 10px; }',
     '#edtech-grade-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:10px; }',
-    '.edtech-gcard { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:66px; padding:10px 6px; border-radius:16px; border:2px solid var(--et-border); border-bottom:5px solid #94a3b8; background:var(--et-card); color:var(--et-text); font-weight:800; font-size:13.5px; cursor:pointer; box-shadow:0 4px 12px var(--et-shadow); transition:transform 0.1s ease, box-shadow 0.15s ease; }',
-    '.edtech-gcard:active { transform:translateY(2px); border-bottom-width:2px; }',
-    '.edtech-gcard .et-gc-ico { font-size:21px; line-height:1; }',
-    '.edtech-gcard .et-gc-sub { font-size:10px; font-weight:700; opacity:0.85; }',
-    '.edtech-gcard[data-g="6"].is-active { background:linear-gradient(180deg,#38bdf8,#0ea5e9); border-color:#0284c7; border-bottom-color:#0369a1; color:#fff; }',
-    '.edtech-gcard[data-g="7"].is-active { background:linear-gradient(180deg,#4ade80,#22c55e); border-color:#16a34a; border-bottom-color:#15803d; color:#fff; }',
-    '.edtech-gcard[data-g="8"].is-active { background:linear-gradient(180deg,#fbbf24,#f59e0b); border-color:#d97706; border-bottom-color:#b45309; color:#fff; }',
-    '.edtech-gcard[data-g="9"].is-active { background:linear-gradient(180deg,#f87171,#ef4444); border-color:#dc2626; border-bottom-color:#b91c1c; color:#fff; }',
-    '.edtech-gcard[data-g="10"] { background:linear-gradient(135deg,#fff7ed,#fef3c7); border-color:#f59e0b; border-bottom-color:#dc2626; color:#991b1b; }',
-    'body.edtech-dark .edtech-gcard[data-g="10"] { background:linear-gradient(135deg,#451a03,#7f1d1d); border-color:#f59e0b; border-bottom-color:#ef4444; color:#fef08a; }',
-    '.edtech-gcard[data-g="10"].is-active { background:linear-gradient(135deg,#f59e0b,#dc2626); border-color:#b91c1c; border-bottom-color:#7f1d1d; color:#fff; box-shadow:0 6px 18px rgba(220,38,38,0.35); }',
-    /* Progress Dashboard */
-    '#edtech-dashboard { background:var(--et-card); border:2px solid var(--et-border); border-bottom:4px solid #0ea5e9; border-radius:15px; padding:10px 13px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 4px 14px var(--et-shadow); }',
+    '.edtech-gcard { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:8px 12px; border-radius:12px; border:1.5px solid #e2e8f0; border-bottom:2px solid #cbd5e1; background:#ffffff; color:#1e293b; font-weight:700; font-size:13px; cursor:pointer; box-shadow:0 2px 6px rgba(15,23,42,0.04); transition:transform 0.1s ease, box-shadow 0.15s ease; }',
+    '.edtech-gcard:active { transform:translateY(1px); }',
+    '.edtech-gcard .et-gc-ico { font-size:17px; line-height:1; }',
+    '.edtech-gcard .et-gc-sub { display:none; }',
+    '.edtech-gcard.is-active { background:linear-gradient(135deg,#2563eb,#1d4ed8); border-color:#1d4ed8; border-bottom-color:#1e40af; color:#ffffff; box-shadow:0 4px 12px rgba(37,99,235,0.28); }',
+    /* Clean Progress Bar (no clunky outer white box) */
+    '#edtech-dashboard { background:transparent; border:none; border-radius:0; padding:6px 2px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; box-shadow:none; }',
     '#edtech-dash-bar-wrap { flex:1; min-width:200px; }',
-    '#edtech-dash-track { height:10px; background:var(--et-card2); border-radius:99px; overflow:hidden; margin-top:5px; }',
+    '#edtech-dash-track { height:6px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-top:6px; }',
     '#edtech-dash-fill { height:100%; width:0%; background:linear-gradient(90deg,#0ea5e9,#22c55e); border-radius:99px; transition:width 0.35s ease; }',
     '#edtech-continue-btn { background:linear-gradient(180deg,#4ade80,#16a34a); color:#fff; border:none; border-bottom:4px solid #15803d; padding:9px 14px; min-height:42px; border-radius:12px; font-weight:800; font-size:12.5px; cursor:pointer; white-space:nowrap; }',
     /* Paragraph ordering box Light/Dark */

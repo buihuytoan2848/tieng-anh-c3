@@ -1,5 +1,5 @@
 /* Service Worker for LuyenTiengAnh365.com (v95) */
-const CACHE_NAME = 'lta365-v121';
+const CACHE_NAME = 'lta365-v122';
 const CORE_ASSETS = [
   '/',
   '/index.html',

@@ -76,11 +76,11 @@ html body #g6-roadmap-box {
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95), 0 12px 28px rgba(14, 165, 233, 0.16) !important;
 }
 html body #edtech-dashboard {
-  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
-  border: 2.5px solid #38bdf8 !important;
-  border-bottom: 5px solid #0284c7 !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 1px 0 #ffffff, 0 8px 20px rgba(14, 165, 233, 0.12) !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 2px !important;
 }
 html body #seo-guide-box {
   background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%) !important;
@@ -447,53 +447,35 @@ html body #edtech-grade-cards.edtech-3row-wrap {
 .edtech-grade-row.row-thpt { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .edtech-grade-row.row-intl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
+/* Modern Clean EdTech 13-Track Cards (v122 — zero rainbow borders!) */
 .edtech-grade-row .edtech-gcard {
   position: relative;
   overflow: hidden;
-  border-width: 2.5px !important;
-  border-bottom-width: 5px !important;
-  border-radius: 16px !important;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 6px 16px rgba(15,23,42,0.1) !important;
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  color: #1e293b !important;
 }
-.edtech-grade-row .edtech-gcard::after {
-  content: "";
-  position: absolute;
-  top: 0; left: 0; width: 42%; height: 100%;
-  background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.6) 48%, rgba(251,191,36,0.22) 55%, transparent 100%);
-  transform: translateX(-140%) skewX(-20deg);
-  pointer-events: none;
-  opacity: 0;
+.edtech-grade-row .edtech-gcard:hover:not(.is-active) {
+  border-color: #93c5fd !important;
+  border-bottom-color: #60a5fa !important;
+  background: #f8fafc !important;
 }
-.edtech-grade-row .edtech-gcard:hover::after { animation: shimmerGlow 0.78s ease forwards; }
-
-/* Row 2: THPT & Đại Học */
-.edtech-gcard[data-g="thpt10"] { background: linear-gradient(180deg,#ffffff 0%,#eef2ff 100%); border-color: #818cf8; border-bottom-color: #4f46e5; color: #312e81; }
-.edtech-gcard[data-g="thpt10"].is-active { background: linear-gradient(135deg,#6366f1,#4338ca); border-color: #3730a3; border-bottom-color: #312e81; color: #fff; box-shadow: 0 6px 18px rgba(79,70,229,0.34) !important; }
-.edtech-gcard[data-g="thpt11"] { background: linear-gradient(180deg,#ffffff 0%,#f5f3ff 100%); border-color: #a78bfa; border-bottom-color: #7c3aed; color: #4c1d95; }
-.edtech-gcard[data-g="thpt11"].is-active { background: linear-gradient(135deg,#8b5cf6,#6d28d9); border-color: #5b21b6; border-bottom-color: #4c1d95; color: #fff; box-shadow: 0 6px 18px rgba(124,58,237,0.34) !important; }
-.edtech-gcard[data-g="thpt12"] { background: linear-gradient(180deg,#ffffff 0%,#fdf2f8 100%); border-color: #f472b6; border-bottom-color: #db2777; color: #831843; }
-.edtech-gcard[data-g="thpt12"].is-active { background: linear-gradient(135deg,#ec4899,#be185d); border-color: #9d174d; border-bottom-color: #831843; color: #fff; box-shadow: 0 6px 18px rgba(219,39,119,0.34) !important; }
-.edtech-gcard[data-g="daihoc"] { background: linear-gradient(135deg,#fff1f2 0%,#ffe4e6 100%); border-color: #fb7185; border-bottom-color: #e11d48; color: #881337; }
-.edtech-gcard[data-g="daihoc"].is-active { background: linear-gradient(135deg,#f43f5e,#be123c); border-color: #9f1239; border-bottom-color: #881337; color: #fff; box-shadow: 0 6px 20px rgba(225,29,72,0.38) !important; }
-
-/* Row 3: International Certificates */
-.edtech-gcard[data-g="ielts"] { background: linear-gradient(180deg,#ffffff 0%,#ecfeff 100%); border-color: #22d3ee; border-bottom-color: #0891b2; color: #164e63; }
-.edtech-gcard[data-g="ielts"].is-active { background: linear-gradient(135deg,#06b6d4,#0e7490); border-color: #155e75; border-bottom-color: #164e63; color: #fff; box-shadow: 0 6px 18px rgba(8,145,178,0.35) !important; }
-.edtech-gcard[data-g="sat"] { background: linear-gradient(180deg,#ffffff 0%,#eef2ff 100%); border-color: #60a5fa; border-bottom-color: #1d4ed8; color: #1e3a8a; }
-.edtech-gcard[data-g="sat"].is-active { background: linear-gradient(135deg,#2563eb,#1e40af); border-color: #1e3a8a; border-bottom-color: #172554; color: #fff; box-shadow: 0 6px 18px rgba(37,99,235,0.35) !important; }
-.edtech-gcard[data-g="vstep"] { background: linear-gradient(180deg,#ffffff 0%,#ecfdf5 100%); border-color: #34d399; border-bottom-color: #059669; color: #064e3b; }
-.edtech-gcard[data-g="vstep"].is-active { background: linear-gradient(135deg,#10b981,#047857); border-color: #065f46; border-bottom-color: #064e3b; color: #fff; box-shadow: 0 6px 18px rgba(5,150,105,0.35) !important; }
-.edtech-gcard[data-g="toeic"] { background: linear-gradient(180deg,#ffffff 0%,#fff7ed 100%); border-color: #fb923c; border-bottom-color: #ea580c; color: #7c2d12; }
-.edtech-gcard[data-g="toeic"].is-active { background: linear-gradient(135deg,#f97316,#c2410c); border-color: #9a3412; border-bottom-color: #7c2d12; color: #fff; box-shadow: 0 6px 18px rgba(234,88,12,0.35) !important; }
-
-body.edtech-dark .edtech-gcard[data-g="thpt10"]:not(.is-active) { background: linear-gradient(180deg,#1e1b4b,#0f172a); color: #c7d2fe; border-color: #6366f1; }
-body.edtech-dark .edtech-gcard[data-g="thpt11"]:not(.is-active) { background: linear-gradient(180deg,#2e1065,#0f172a); color: #ddd6fe; border-color: #8b5cf6; }
-body.edtech-dark .edtech-gcard[data-g="thpt12"]:not(.is-active) { background: linear-gradient(180deg,#500724,#0f172a); color: #fbcfe8; border-color: #ec4899; }
-body.edtech-dark .edtech-gcard[data-g="daihoc"]:not(.is-active) { background: linear-gradient(180deg,#4c0519,#0f172a); color: #fecdd3; border-color: #f43f5e; }
-body.edtech-dark .edtech-gcard[data-g="ielts"]:not(.is-active) { background: linear-gradient(180deg,#083344,#0f172a); color: #a5f3fc; border-color: #22d3ee; }
-body.edtech-dark .edtech-gcard[data-g="sat"]:not(.is-active) { background: linear-gradient(180deg,#172554,#0f172a); color: #bfdbfe; border-color: #60a5fa; }
-body.edtech-dark .edtech-gcard[data-g="vstep"]:not(.is-active) { background: linear-gradient(180deg,#022c22,#0f172a); color: #a7f3d0; border-color: #34d399; }
-body.edtech-dark .edtech-gcard[data-g="toeic"]:not(.is-active) { background: linear-gradient(180deg,#431407,#0f172a); color: #fed7aa; border-color: #fb923c; }
+.edtech-grade-row .edtech-gcard.is-active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  border: 1.5px solid #1d4ed8 !important;
+  border-bottom: 2px solid #1e40af !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28) !important;
+}
+body.edtech-dark .edtech-grade-row .edtech-gcard:not(.is-active) {
+  background: #1e293b !important;
+  border: 1.5px solid #334155 !important;
+  border-bottom: 2px solid #475569 !important;
+  color: #e2e8f0 !important;
+}
 
 /* Tab 1 Focus Box, Grammar Link, Vocab Cards (POS + Example) */
 .g6-focus-sec { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #bae6fd; }
@@ -871,9 +853,9 @@ html body #edtech-grade-cards .edtech-gcard {
   padding: 8px 12px !important;
   min-height: 44px !important;
   height: auto !important;
-  border-radius: 13px !important;
-  border-width: 2px !important;
-  border-bottom-width: 3.5px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-bottom: 2px solid #cbd5e1 !important;
   font-family: "Plus Jakarta Sans", sans-serif !important;
   font-weight: 700 !important;
   font-size: 13.2px !important;
